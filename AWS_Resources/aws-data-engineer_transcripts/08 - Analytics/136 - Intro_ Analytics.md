@@ -1,0 +1,21 @@
+# Intro: Analytics
+
+> **Khóa học (Course):** AWS Certified Data Engineer Associate 2026 - Hands On!  
+> **Chương (Section):** 08 - Analytics  
+> **Bài giảng (Lecture):** 136  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-data-engineer/learn/lecture/40332226)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:44]
+
+-: This next section is a whopper. AWS has a wide variety of technologies in the data analytics space. In fact, there's a whole specialty level certification exam on data analytics you could take as well. As you might expect, there's a lot of overlap between that exam and this one, and you might wanna consider preparing for the AWS certified Data Analytics specialty exam once you're done with the data engineering one. There's a lot to cover here and we'll be switching off between myself and Stefan in this section in order to get through it all. AWS glue is a very important component of your data engineering pipelines, especially when dealing with data lakes and as a whole ecosystem of technology surrounding glue will dive into. AWS Lake formation is also something you'll be expected to know about, as well as Amazon Athena.
+
+### ⏱️ [00:44 - 01:29]
+
+I'll also cover Amazon EMR with you as well as Amazon Open Search, which is Amazon's version of Elasticsearch. Finally, I'll touch on using Amazon QuickSight for visualizing data at the end. For some reason, the exam guide classified Amazon Kinesis under analytics, so Stefan will cover that with you here, as well as Amazon managed streaming for Apache Kafka, which performs a similar role. Kinesis is really more about data ingestion, but it also has the ability to transform and perform some analytics while its streams data where it needs to go. I'll jump in and talk about Amazon Managed Service for Apache Flink, which is another tool you can use for data analytics on streaming data. As usual, we'll wrap up with a quiz that will challenge you to apply these technologies to real world problems.
+
+### ⏱️ [01:29 - 01:32]
+
+There's a lot to cover here, so let's get started.

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udemy Bulk Transcript Downloader</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../../icons/icon48.png" alt="Logo" class="brand-icon" />
+        <div>
+          <h1>Udemy Transcripts</h1>
+          <p class="subtitle">Bulk Downloader for Edge</p>
+        </div>
+      </div>
+      <button id="refreshBtn" class="icon-btn" title="Tải lại danh sách bài giảng" aria-label="Reload">
+        ↻
+      </button>
+    </header>
+
+    <!-- Status / Error Banner -->
+    <section id="statusBanner" class="banner hidden"></section>
+
+    <!-- Course Meta Card -->
+    <section id="courseCard" class="card hidden">
+      <div class="course-title" id="courseTitle">—</div>
+      <div class="course-meta">
+        <span class="badge" id="courseStats">0 chương · 0 video</span>
+        <span class="badge badge-muted" id="courseIdBadge">ID: —</span>
+      </div>
+    </section>
+
+    <!-- Configuration Panel -->
+    <section id="configPanel" class="card hidden">
+      <div class="grid-2">
+        <label class="field">
+          <span>Ngôn ngữ phụ đề</span>
+          <select id="localeSelect"></select>
+        </label>
+
+        <label class="field">
+          <span>Định dạng xuất</span>
+          <select id="formatSelect">
+            <option value="md_timed">Markdown + Timestamp (.md)</option>
+            <option value="md_clean">Markdown sạch (.md)</option>
+            <option value="txt">Plain Text (.txt)</option>
+            <option value="vtt">WebVTT gốc (.vtt)</option>
+            <option value="srt">SubRip (.srt)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Chế độ lưu</span>
+          <select id="downloadModeSelect">
+            <option value="zip">Gộp 1 file ZIP (Khuyên dùng)</option>
+            <option value="individual">Từng file vào thư mục</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Độ trễ giữa request (ms)</span>
+          <input id="delayInput" type="number" min="0" max="5000" step="50" value="350" />
+        </label>
+      </div>
+
+      <div class="toggles">
+        <label class="checkbox-row">
+          <input id="preferManualChk" type="checkbox" checked />
+          <span>Ưu tiên phụ đề gốc (thủ công) hơn Auto-generated</span>
+        </label>
+        <label class="checkbox-row">
+          <input id="includeMergedChk" type="checkbox" />
+          <span>Xuất thêm 1 file gộp toàn bộ khóa học (_ALL_...)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Curriculum Selection -->
+    <section id="curriculumPanel" class="card hidden">
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Tìm chương hoặc bài giảng..." />
+        <div class="toolbar-actions">
+          <button id="selectAllBtn" class="btn-link" type="button">Chọn hết</button>
+          <button id="selectNoneBtn" class="btn-link" type="button">Bỏ chọn</button>
+        </div>
+      </div>
+
+      <div id="selectedSummary" class="selected-summary">Đã chọn: 0 / 0 video</div>
+      <div id="sectionsContainer" class="sections-list"></div>
+    </section>
+
+    <!-- Progress Panel -->
+    <section id="progressPanel" class="card hidden">
+      <div class="progress-header">
+        <span id="progressStatusLabel" class="progress-status">Đang tải...</span>
+        <span id="progressNumbers" class="progress-numbers">0 / 0</span>
+      </div>
+      <div class="progress-bar-track">
+        <div id="progressBarFill" class="progress-bar-fill"></div>
+      </div>
+      <div id="currentLectureLabel" class="current-lecture"></div>
+      <div class="progress-counters">
+        <span class="counter ok">Thành công: <strong id="cntDownloaded">0</strong></span>
+        <span class="counter warn">Bỏ qua: <strong id="cntSkipped">0</strong></span>
+        <span class="counter err">Lỗi: <strong id="cntFailed">0</strong></span>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </section>
+
+    <!-- Footer Actions -->
+    <footer class="footer">
+      <button id="startBtn" class="btn-primary hidden" type="button">
+        Bắt đầu tải transcript
+      </button>
+      <div id="runningControls" class="btn-group hidden">
+        <button id="pauseResumeBtn" class="btn-secondary" type="button">Tạm dừng</button>
+        <button id="cancelBtn" class="btn-danger" type="button">Hủy</button>
+      </div>
+      <button id="resetBtn" class="btn-secondary hidden" type="button">
+        Quay lại danh sách bài giảng
+      </button>
+    </footer>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
