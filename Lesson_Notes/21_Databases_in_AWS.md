@@ -267,11 +267,11 @@ graph TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [230 - Choosing the right database.md](../AWS_Resources/21%20-%20Databases%20in%20AWS/230%20-%20Choosing%20the%20right%20database.md)
-  - [236 - DocumentDB.md](../AWS_Resources/21%20-%20Databases%20in%20AWS/236%20-%20DocumentDB.md)
-  - [237 - Neptune.md](../AWS_Resources/21%20-%20Databases%20in%20AWS/237%20-%20Neptune.md)
-  - [238 - Keyspaces (for Apache Cassandra).md](../AWS_Resources/21%20-%20Databases%20in%20AWS/238%20-%20Keyspaces%20%28for%20Apache%20Cassandra%29.md)
-  - [239 - Timestream.md](../AWS_Resources/21%20-%20Databases%20in%20AWS/239%20-%20Timestream.md)
+  - [230 - Choosing the right database.md](../AWS_Resources/aws-solution-architecture_transcripts/21%20-%20Databases%20in%20AWS/230%20-%20Choosing%20the%20right%20database.md)
+  - [236 - DocumentDB.md](../AWS_Resources/aws-solution-architecture_transcripts/21%20-%20Databases%20in%20AWS/236%20-%20DocumentDB.md)
+  - [237 - Neptune.md](../AWS_Resources/aws-solution-architecture_transcripts/21%20-%20Databases%20in%20AWS/237%20-%20Neptune.md)
+  - [238 - Keyspaces (for Apache Cassandra).md](../AWS_Resources/aws-solution-architecture_transcripts/21%20-%20Databases%20in%20AWS/238%20-%20Keyspaces%20%28for%20Apache%20Cassandra%29.md)
+  - [239 - Timestream.md](../AWS_Resources/aws-solution-architecture_transcripts/21%20-%20Databases%20in%20AWS/239%20-%20Timestream.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Amazon RDS, Aurora & Modern Databases](../AWS_Services/RDS_Aurora_Databases.md)
   - [Chuyên đề Master: Amazon DynamoDB & Cơ Sở Dữ Liệu NoSQL](../AWS_Services/DynamoDB_NoSQL_Databases.md)

@@ -3,10 +3,10 @@
 > **Khóa học**: Ultimate AWS Certified Solutions Architect Associate  
 > **Chương**: 31 - WhitePapers and Architectures  
 > **Các bài giảng bao gồm**: 
-> - [382 - WhitePaper Section Introduction](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/382%20-%20WhitePaper%20Section%20Introduction.md)
-> - [383 - AWS Well-Architected Framework & Well-Architected Tool](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/383%20-%20AWS%20Well-Architected%20Framework%20&%20Well-Architecte.md)
-> - [384 - AWS Trusted Advisor Overview + Hands-On](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/384%20-%20AWS%20Trusted%20Advisor%20Overview%20+%20Hands-On.md)
-> - [385 - Examples of Architecture - AWS Certified Solutions Architect Associate](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/385%20-%20Examples%20of%20Architecture%20-%20AWS%20Certified%20Solutio.md)
+> - [382 - WhitePaper Section Introduction](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/382%20-%20WhitePaper%20Section%20Introduction.md)
+> - [383 - AWS Well-Architected Framework & Well-Architected Tool](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/383%20-%20AWS%20Well-Architected%20Framework%20&%20Well-Architecte.md)
+> - [384 - AWS Trusted Advisor Overview + Hands-On](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/384%20-%20AWS%20Trusted%20Advisor%20Overview%20+%20Hands-On.md)
+> - [385 - Examples of Architecture - AWS Certified Solutions Architect Associate](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/385%20-%20Examples%20of%20Architecture%20-%20AWS%20Certified%20Solutio.md)
 
 ---
 
@@ -216,10 +216,10 @@ graph TD
 
 ## 8. Nguồn Tham Chiếu (Source References)
 
-- **Source Transcript**: [382 - WhitePaper Section Introduction.md](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/382%20-%20WhitePaper%20Section%20Introduction.md) [00:00 - 00:53]
-- **Source Transcript**: [383 - AWS Well-Architected Framework & Well-Architecte.md](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/383%20-%20AWS%20Well-Architected%20Framework%20&%20Well-Architecte.md) [00:00 - 06:07]
-- **Source Transcript**: [384 - AWS Trusted Advisor Overview + Hands-On.md](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/384%20-%20AWS%20Trusted%20Advisor%20Overview%20+%20Hands-On.md) [00:00 - 03:18]
-- **Source Transcript**: [385 - Examples of Architecture - AWS Certified Solutio.md](../AWS_Resources/31%20-%20WhitePapers%20and%20Architectures/385%20-%20Examples%20of%20Architecture%20-%20AWS%20Certified%20Solutio.md) [00:00 - 04:17]
+- **Source Transcript**: [382 - WhitePaper Section Introduction.md](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/382%20-%20WhitePaper%20Section%20Introduction.md) [00:00 - 00:53]
+- **Source Transcript**: [383 - AWS Well-Architected Framework & Well-Architecte.md](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/383%20-%20AWS%20Well-Architected%20Framework%20&%20Well-Architecte.md) [00:00 - 06:07]
+- **Source Transcript**: [384 - AWS Trusted Advisor Overview + Hands-On.md](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/384%20-%20AWS%20Trusted%20Advisor%20Overview%20+%20Hands-On.md) [00:00 - 03:18]
+- **Source Transcript**: [385 - Examples of Architecture - AWS Certified Solutio.md](../AWS_Resources/aws-solution-architecture_transcripts/31%20-%20WhitePapers%20and%20Architectures/385%20-%20Examples%20of%20Architecture%20-%20AWS%20Certified%20Solutio.md) [00:00 - 04:17]
 - **Tài liệu chính thức từ AWS**:
   - [AWS Well-Architected Framework Whitepaper](https://aws.amazon.com/architecture/well-architected/)
   - [AWS Trusted Advisor Best Practices](https://aws.amazon.com/premiumsupport/technology/trusted-advisor/)

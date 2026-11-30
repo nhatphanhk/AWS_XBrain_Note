@@ -279,13 +279,13 @@ graph TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [351 - Disaster Recovery in AWS.md](../AWS_Resources/28%20-%20Disaster%20Recovery%20&%20Migrations/351%20-%20Disaster%20Recovery%20in%20AWS.md)
-  - [352 - Elastic Disaster Recovery (DRS).md](../AWS_Resources/28%20-%20Disaster%20Recovery%20&%20Migrations/352%20-%20Elastic%20Disaster%20Recovery%20%28DRS%29.md)
-  - [353 - Database Migration Service (DMS).md](../AWS_Resources/28%20-%20Disaster%20Recovery%20&%20Migrations/353%20-%20Database%20Migration%20Service%20%28DMS%29.md)
-  - [355 - RDS & Aurora Migrations.md](../AWS_Resources/28%20-%20Disaster%20Recovery%20&%20Migrations/355%20-%20RDS%20%26%20Aurora%20Migrations.md)
-  - [357 - AWS Backup.md](../AWS_Resources/28%20-%20Disaster%20Recovery%20&%20Migrations/357%20-%20AWS%20Backup.md)
-  - [359 - Application Migration Service (MGN).md](../AWS_Resources/28%20-%20Disaster%20Recovery%20&%20Migrations/359%20-%20Application%20Migration%20Service%20%28MGN%29.md)
-  - [360 - Transferring Large Datasets into AWS.md](../AWS_Resources/28%20-%20Disaster%20Recovery%20&%20Migrations/360%20-%20Transferring%20Large%20Datasets%20into%20AWS.md)
+  - [351 - Disaster Recovery in AWS.md](../AWS_Resources/aws-solution-architecture_transcripts/28%20-%20Disaster%20Recovery%20&%20Migrations/351%20-%20Disaster%20Recovery%20in%20AWS.md)
+  - [352 - Elastic Disaster Recovery (DRS).md](../AWS_Resources/aws-solution-architecture_transcripts/28%20-%20Disaster%20Recovery%20&%20Migrations/352%20-%20Elastic%20Disaster%20Recovery%20%28DRS%29.md)
+  - [353 - Database Migration Service (DMS).md](../AWS_Resources/aws-solution-architecture_transcripts/28%20-%20Disaster%20Recovery%20&%20Migrations/353%20-%20Database%20Migration%20Service%20%28DMS%29.md)
+  - [355 - RDS & Aurora Migrations.md](../AWS_Resources/aws-solution-architecture_transcripts/28%20-%20Disaster%20Recovery%20&%20Migrations/355%20-%20RDS%20%26%20Aurora%20Migrations.md)
+  - [357 - AWS Backup.md](../AWS_Resources/aws-solution-architecture_transcripts/28%20-%20Disaster%20Recovery%20&%20Migrations/357%20-%20AWS%20Backup.md)
+  - [359 - Application Migration Service (MGN).md](../AWS_Resources/aws-solution-architecture_transcripts/28%20-%20Disaster%20Recovery%20&%20Migrations/359%20-%20Application%20Migration%20Service%20%28MGN%29.md)
+  - [360 - Transferring Large Datasets into AWS.md](../AWS_Resources/aws-solution-architecture_transcripts/28%20-%20Disaster%20Recovery%20&%20Migrations/360%20-%20Transferring%20Large%20Datasets%20into%20AWS.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Khắc Phục Thảm Họa & Di Chuyển Lên Đám Mây (DR & Migration)](../AWS_Services/Disaster_Recovery_Migration.md)
   - [Chuyên đề Master: Amazon RDS, Aurora & Databases](../AWS_Services/RDS_Aurora_Databases.md)

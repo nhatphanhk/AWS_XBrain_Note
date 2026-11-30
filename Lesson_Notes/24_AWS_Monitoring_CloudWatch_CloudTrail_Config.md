@@ -298,14 +298,14 @@ graph TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [265 - CloudWatch Metrics.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/265%20-%20CloudWatch%20Metrics.md)
-  - [266 - CloudWatch Logs.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/266%20-%20CloudWatch%20Logs.md)
-  - [269 - CloudWatch Agent & CloudWatch Logs Agent.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/269%20-%20CloudWatch%20Agent%20%26%20CloudWatch%20Logs%20Agent.md)
-  - [270 - CloudWatch Alarms.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/270%20-%20CloudWatch%20Alarms.md)
-  - [272 - CloudWatch Network Synthetic Monitor.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/272%20-%20CloudWatch%20Network%20Synthetic%20Monitor.md)
-  - [276 - CloudTrail Overview.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/276%20-%20CloudTrail%20Overview.md)
-  - [279 - AWS Config - Overview.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/279%20-%20AWS%20Config%20-%20Overview.md)
-  - [281 - CloudTrail vs CloudWatch vs Config.md](../AWS_Resources/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/281%20-%20CloudTrail%20vs%20CloudWatch%20vs%20Config.md)
+  - [265 - CloudWatch Metrics.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/265%20-%20CloudWatch%20Metrics.md)
+  - [266 - CloudWatch Logs.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/266%20-%20CloudWatch%20Logs.md)
+  - [269 - CloudWatch Agent & CloudWatch Logs Agent.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/269%20-%20CloudWatch%20Agent%20%26%20CloudWatch%20Logs%20Agent.md)
+  - [270 - CloudWatch Alarms.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/270%20-%20CloudWatch%20Alarms.md)
+  - [272 - CloudWatch Network Synthetic Monitor.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/272%20-%20CloudWatch%20Network%20Synthetic%20Monitor.md)
+  - [276 - CloudTrail Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/276%20-%20CloudTrail%20Overview.md)
+  - [279 - AWS Config - Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/279%20-%20AWS%20Config%20-%20Overview.md)
+  - [281 - CloudTrail vs CloudWatch vs Config.md](../AWS_Resources/aws-solution-architecture_transcripts/24%20-%20AWS%20Monitoring%20&%20Audit_%20CloudW/281%20-%20CloudTrail%20vs%20CloudWatch%20vs%20Config.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Amazon CloudWatch, CloudTrail & AWS Config](../AWS_Services/CloudWatch_CloudTrail_Observability.md)
   - [Chuyên đề Master: Amazon EC2](../AWS_Services/EC2_Elastic_Compute_Cloud.md)

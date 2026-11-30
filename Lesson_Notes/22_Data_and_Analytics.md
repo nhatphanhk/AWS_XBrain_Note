@@ -280,14 +280,14 @@ flowchart TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [240 - Athena.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/240%20-%20Athena.md)
-  - [241 - Athena Hands On.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/241%20-%20Athena%20Hands%20On.md)
-  - [242 - Redshift.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/242%20-%20Redshift.md)
-  - [243 - OpenSearch %28ex_%20ElasticSearch%29.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/243%20-%20OpenSearch%20%28ex_%20ElasticSearch%29.md)
-  - [244 - EMR.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/244%20-%20EMR.md)
-  - [245 - QuickSight.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/245%20-%20QuickSight.md)
-  - [246 - Glue.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/246%20-%20Glue.md)
-  - [251 - Big Data Ingestion Pipeline.md](../AWS_Resources/22%20-%20Data%20&%20Analytics/251%20-%20Big%20Data%20Ingestion%20Pipeline.md)
+  - [240 - Athena.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/240%20-%20Athena.md)
+  - [241 - Athena Hands On.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/241%20-%20Athena%20Hands%20On.md)
+  - [242 - Redshift.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/242%20-%20Redshift.md)
+  - [243 - OpenSearch %28ex_%20ElasticSearch%29.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/243%20-%20OpenSearch%20%28ex_%20ElasticSearch%29.md)
+  - [244 - EMR.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/244%20-%20EMR.md)
+  - [245 - QuickSight.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/245%20-%20QuickSight.md)
+  - [246 - Glue.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/246%20-%20Glue.md)
+  - [251 - Big Data Ingestion Pipeline.md](../AWS_Resources/aws-solution-architecture_transcripts/22%20-%20Data%20&%20Analytics/251%20-%20Big%20Data%20Ingestion%20Pipeline.md)
 - **Tài liệu tham chiếu nội bộ**:
   - [Bảng Thuật Ngữ Kỹ Thuật GLOSSARY.md](../GLOSSARY.md)
   - [AWS Service Document: RDS & Aurora Databases](../AWS_Services/RDS_Aurora_Databases.md)

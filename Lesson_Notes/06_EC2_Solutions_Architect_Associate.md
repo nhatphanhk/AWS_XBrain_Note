@@ -281,10 +281,10 @@ graph TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [47 - Private vs Public vs Elastic IP.md](../AWS_Resources/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/47%20-%20Private%20vs%20Public%20vs%20Elastic%20IP.md)
-  - [49 - EC2 Placement Groups.md](../AWS_Resources/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/49%20-%20EC2%20Placement%20Groups.md)
-  - [51 - Elastic Network Interfaces (ENI) - Overview.md](../AWS_Resources/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/51%20-%20Elastic%20Network%20Interfaces%20%28ENI%29%20-%20Overview.md)
-  - [54 - EC2 Hibernate.md](../AWS_Resources/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/54%20-%20EC2%20Hibernate.md)
+  - [47 - Private vs Public vs Elastic IP.md](../AWS_Resources/aws-solution-architecture_transcripts/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/47%20-%20Private%20vs%20Public%20vs%20Elastic%20IP.md)
+  - [49 - EC2 Placement Groups.md](../AWS_Resources/aws-solution-architecture_transcripts/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/49%20-%20EC2%20Placement%20Groups.md)
+  - [51 - Elastic Network Interfaces (ENI) - Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/51%20-%20Elastic%20Network%20Interfaces%20%28ENI%29%20-%20Overview.md)
+  - [54 - EC2 Hibernate.md](../AWS_Resources/aws-solution-architecture_transcripts/06%20-%20EC2%20-%20Solutions%20Architect%20Asso/54%20-%20EC2%20Hibernate.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Amazon Elastic Compute Cloud (EC2)](../AWS_Services/EC2_Elastic_Compute_Cloud.md)
   - [Chuyên đề Master: Amazon VPC & Mạng Phân Tán](../AWS_Services/VPC_Networking.md)

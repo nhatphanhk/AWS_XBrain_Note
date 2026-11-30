@@ -307,12 +307,12 @@ graph TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [198 - Docker Introduction.md](../AWS_Resources/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/198%20-%20Docker%20Introduction.md)
-  - [199 - Amazon ECS.md](../AWS_Resources/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/199%20-%20Amazon%20ECS.md)
-  - [202 - Amazon ECS - Auto Scaling.md](../AWS_Resources/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/202%20-%20Amazon%20ECS%20-%20Auto%20Scaling.md)
-  - [203 - Amazon ECS - Solutions Architectures.md](../AWS_Resources/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/203%20-%20Amazon%20ECS%20-%20Solutions%20Architectures.md)
-  - [205 - Amazon ECR.md](../AWS_Resources/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/205%20-%20Amazon%20ECR.md)
-  - [206 - Amazon EKS - Overview.md](../AWS_Resources/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/206%20-%20Amazon%20EKS%20-%20Overview.md)
+  - [198 - Docker Introduction.md](../AWS_Resources/aws-solution-architecture_transcripts/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/198%20-%20Docker%20Introduction.md)
+  - [199 - Amazon ECS.md](../AWS_Resources/aws-solution-architecture_transcripts/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/199%20-%20Amazon%20ECS.md)
+  - [202 - Amazon ECS - Auto Scaling.md](../AWS_Resources/aws-solution-architecture_transcripts/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/202%20-%20Amazon%20ECS%20-%20Auto%20Scaling.md)
+  - [203 - Amazon ECS - Solutions Architectures.md](../AWS_Resources/aws-solution-architecture_transcripts/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/203%20-%20Amazon%20ECS%20-%20Solutions%20Architectures.md)
+  - [205 - Amazon ECR.md](../AWS_Resources/aws-solution-architecture_transcripts/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/205%20-%20Amazon%20ECR.md)
+  - [206 - Amazon EKS - Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/18%20-%20Containers%20on%20AWS_%20ECS,%20Fargat/206%20-%20Amazon%20EKS%20-%20Overview.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Amazon ECS, Fargate & Containers](../AWS_Services/ECS_Fargate_Containers.md)
   - [Chuyên đề Master: Amazon VPC & Mạng Phân Tán](../AWS_Services/VPC_Networking.md)

@@ -246,14 +246,14 @@ flowchart TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [172 - AWS Snow Family Overview.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/172%20-%20AWS%20Snow%20Family%20Overview.md)
-  - [173 - AWS Snow Family Hands On.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/173%20-%20AWS%20Snow%20Family%20Hands%20On.md)
-  - [174 - Architecture_ Snowball into Glacier.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/174%20-%20Architecture_%20Snowball%20into%20Glacier.md)
-  - [175 - Amazon FSx.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/175%20-%20Amazon%20FSx.md)
-  - [177 - Storage Gateway Overview.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/177%20-%20Storage%20Gateway%20Overview.md)
-  - [179 - AWS Transfer Family.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/179%20-%20AWS%20Transfer%20Family.md)
-  - [180 - DataSync - Overview.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/180%20-%20DataSync%20-%20Overview.md)
-  - [181 - All AWS Storage Options Compared.md](../AWS_Resources/16%20-%20AWS%20Storage%20Extras/181%20-%20All%20AWS%20Storage%20Options%20Compared.md)
+  - [172 - AWS Snow Family Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/172%20-%20AWS%20Snow%20Family%20Overview.md)
+  - [173 - AWS Snow Family Hands On.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/173%20-%20AWS%20Snow%20Family%20Hands%20On.md)
+  - [174 - Architecture_ Snowball into Glacier.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/174%20-%20Architecture_%20Snowball%20into%20Glacier.md)
+  - [175 - Amazon FSx.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/175%20-%20Amazon%20FSx.md)
+  - [177 - Storage Gateway Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/177%20-%20Storage%20Gateway%20Overview.md)
+  - [179 - AWS Transfer Family.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/179%20-%20AWS%20Transfer%20Family.md)
+  - [180 - DataSync - Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/180%20-%20DataSync%20-%20Overview.md)
+  - [181 - All AWS Storage Options Compared.md](../AWS_Resources/aws-solution-architecture_transcripts/16%20-%20AWS%20Storage%20Extras/181%20-%20All%20AWS%20Storage%20Options%20Compared.md)
 - **Tài liệu tham chiếu nội bộ**:
   - [AWS Service Document: EBS & EFS Storage](../AWS_Services/EBS_EFS_Storage.md)
   - [AWS Service Document: S3 & CloudFront Storage](../AWS_Services/S3_and_CloudFront_Storage.md)

@@ -273,11 +273,11 @@ graph TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [165 - CloudFront Overview.md](../AWS_Resources/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/165%20-%20CloudFront%20Overview.md)
-  - [167 - CloudFront - ALB_EC2 as an Origin.md](../AWS_Resources/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/167%20-%20CloudFront%20-%20ALB_EC2%20as%20an%20Origin.md)
-  - [168 - CloudFront - Geo Restriction.md](../AWS_Resources/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/168%20-%20CloudFront%20-%20Geo%20Restriction.md)
-  - [169 - CloudFront - Cache Invalidation.md](../AWS_Resources/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/169%20-%20CloudFront%20-%20Cache%20Invalidation.md)
-  - [170 - AWS Global Accelerator - Overview.md](../AWS_Resources/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/170%20-%20AWS%20Global%20Accelerator%20-%20Overview.md)
+  - [165 - CloudFront Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/165%20-%20CloudFront%20Overview.md)
+  - [167 - CloudFront - ALB_EC2 as an Origin.md](../AWS_Resources/aws-solution-architecture_transcripts/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/167%20-%20CloudFront%20-%20ALB_EC2%20as%20an%20Origin.md)
+  - [168 - CloudFront - Geo Restriction.md](../AWS_Resources/aws-solution-architecture_transcripts/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/168%20-%20CloudFront%20-%20Geo%20Restriction.md)
+  - [169 - CloudFront - Cache Invalidation.md](../AWS_Resources/aws-solution-architecture_transcripts/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/169%20-%20CloudFront%20-%20Cache%20Invalidation.md)
+  - [170 - AWS Global Accelerator - Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/15%20-%20CloudFront%20&%20AWS%20Global%20Accele/170%20-%20AWS%20Global%20Accelerator%20-%20Overview.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Amazon S3 & CloudFront](../AWS_Services/S3_and_CloudFront_Storage.md)
   - [Chuyên đề Master: Amazon Route 53 & Edge Networking](../AWS_Services/Route53_DNS.md)

@@ -293,12 +293,12 @@ graph TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [87 - Amazon RDS Overview.md](../AWS_Resources/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/87%20-%20Amazon%20RDS%20Overview.md)
-  - [88 - RDS Read Replicas vs Multi AZ.md](../AWS_Resources/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/88%20-%20RDS%20Read%20Replicas%20vs%20Multi%20AZ.md)
-  - [91 - Amazon Aurora.md](../AWS_Resources/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/91%20-%20Amazon%20Aurora.md)
-  - [94 - RDS & Aurora - Backup and Monitoring.md](../AWS_Resources/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/94%20-%20RDS%20%26%20Aurora%20-%20Backup%20and%20Monitoring.md)
-  - [96 - RDS Proxy.md](../AWS_Resources/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/96%20-%20RDS%20Proxy.md)
-  - [97 - ElastiCache Overview.md](../AWS_Resources/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/97%20-%20ElastiCache%20Overview.md)
-  - [100 - List of Ports to be familiar with.md](../AWS_Resources/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/100%20-%20List%20of%20Ports%20to%20be%20familiar%20with.md)
+  - [87 - Amazon RDS Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/87%20-%20Amazon%20RDS%20Overview.md)
+  - [88 - RDS Read Replicas vs Multi AZ.md](../AWS_Resources/aws-solution-architecture_transcripts/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/88%20-%20RDS%20Read%20Replicas%20vs%20Multi%20AZ.md)
+  - [91 - Amazon Aurora.md](../AWS_Resources/aws-solution-architecture_transcripts/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/91%20-%20Amazon%20Aurora.md)
+  - [94 - RDS & Aurora - Backup and Monitoring.md](../AWS_Resources/aws-solution-architecture_transcripts/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/94%20-%20RDS%20%26%20Aurora%20-%20Backup%20and%20Monitoring.md)
+  - [96 - RDS Proxy.md](../AWS_Resources/aws-solution-architecture_transcripts/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/96%20-%20RDS%20Proxy.md)
+  - [97 - ElastiCache Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/97%20-%20ElastiCache%20Overview.md)
+  - [100 - List of Ports to be familiar with.md](../AWS_Resources/aws-solution-architecture_transcripts/09%20-%20AWS%20Fundamentals_%20RDS%20+%20Aurora/100%20-%20List%20of%20Ports%20to%20be%20familiar%20with.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Amazon RDS, Aurora & Modern Databases](../AWS_Services/RDS_Aurora_Databases.md)

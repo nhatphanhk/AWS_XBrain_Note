@@ -246,8 +246,8 @@ Với tổng thời gian **160 phút** (đã bật ESL +30) cho **65 câu hỏi*
 ## 4. Nguồn Tham Chiếu (Source References)
 
 - **Source Transcripts**:
-  - [387 - State of Learning Checkpoint - AWS Certified Sol.md](../AWS_Resources/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/387%20-%20State%20of%20Learning%20Checkpoint%20-%20AWS%20Certified%20Sol.md)
-  - [388 - Exam Tips - AWS Certified Solutions Architect As.md](../AWS_Resources/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/388%20-%20Exam%20Tips%20-%20AWS%20Certified%20Solutions%20Architect%20As.md)
-  - [391 - Save 50% on your AWS Exam Cost!.md](../AWS_Resources/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/391%20-%20Save%2050%25%20on%20your%20AWS%20Exam%20Cost!.md)
-  - [392 - Get an Extra 30 Minutes on your AWS Exam - Non N.md](../AWS_Resources/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/392%20-%20Get%20an%20Extra%2030%20Minutes%20on%20your%20AWS%20Exam%20-%20Non%20N.md)
-  - [393 - How does the exam work_.md](../AWS_Resources/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/393%20-%20How%20does%20the%20exam%20work_.md)
+  - [387 - State of Learning Checkpoint - AWS Certified Sol.md](../AWS_Resources/aws-solution-architecture_transcripts/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/387%20-%20State%20of%20Learning%20Checkpoint%20-%20AWS%20Certified%20Sol.md)
+  - [388 - Exam Tips - AWS Certified Solutions Architect As.md](../AWS_Resources/aws-solution-architecture_transcripts/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/388%20-%20Exam%20Tips%20-%20AWS%20Certified%20Solutions%20Architect%20As.md)
+  - [391 - Save 50% on your AWS Exam Cost!.md](../AWS_Resources/aws-solution-architecture_transcripts/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/391%20-%20Save%2050%25%20on%20your%20AWS%20Exam%20Cost!.md)
+  - [392 - Get an Extra 30 Minutes on your AWS Exam - Non N.md](../AWS_Resources/aws-solution-architecture_transcripts/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/392%20-%20Get%20an%20Extra%2030%20Minutes%20on%20your%20AWS%20Exam%20-%20Non%20N.md)
+  - [393 - How does the exam work_.md](../AWS_Resources/aws-solution-architecture_transcripts/32%20-%20Preparing%20for%20the%20Exam%20+%20Pract/393%20-%20How%20does%20the%20exam%20work_.md)

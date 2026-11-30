@@ -238,11 +238,11 @@ flowchart TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [362 - Event Processing in AWS.md](../AWS_Resources/29%20-%20More%20Solution%20Architectures/362%20-%20Event%20Processing%20in%20AWS.md)
-  - [363 - Caching Strategies in AWS.md](../AWS_Resources/29%20-%20More%20Solution%20Architectures/363%20-%20Caching%20Strategies%20in%20AWS.md)
-  - [364 - Blocking an IP Address in AWS.md](../AWS_Resources/29%20-%20More%20Solution%20Architectures/364%20-%20Blocking%20an%20IP%20Address%20in%20AWS.md)
-  - [366 - EC2 Instance High Availability.md](../AWS_Resources/29%20-%20More%20Solution%20Architectures/366%20-%20EC2%20Instance%20High%20Availability.md)
-  - [365 - High Performance Computing %28HPC%29 on AWS.md](../AWS_Resources/29%20-%20More%20Solution%20Architectures/365%20-%20High%20Performance%20Computing%20%28HPC%29%20on%20AWS.md)
+  - [362 - Event Processing in AWS.md](../AWS_Resources/aws-solution-architecture_transcripts/29%20-%20More%20Solution%20Architectures/362%20-%20Event%20Processing%20in%20AWS.md)
+  - [363 - Caching Strategies in AWS.md](../AWS_Resources/aws-solution-architecture_transcripts/29%20-%20More%20Solution%20Architectures/363%20-%20Caching%20Strategies%20in%20AWS.md)
+  - [364 - Blocking an IP Address in AWS.md](../AWS_Resources/aws-solution-architecture_transcripts/29%20-%20More%20Solution%20Architectures/364%20-%20Blocking%20an%20IP%20Address%20in%20AWS.md)
+  - [366 - EC2 Instance High Availability.md](../AWS_Resources/aws-solution-architecture_transcripts/29%20-%20More%20Solution%20Architectures/366%20-%20EC2%20Instance%20High%20Availability.md)
+  - [365 - High Performance Computing %28HPC%29 on AWS.md](../AWS_Resources/aws-solution-architecture_transcripts/29%20-%20More%20Solution%20Architectures/365%20-%20High%20Performance%20Computing%20%28HPC%29%20on%20AWS.md)
 - **Tài liệu tham chiếu nội bộ**:
   - [AWS Service Document: Decoupling & Messaging](../AWS_Services/SQS_SNS_EventBridge_Decoupling.md)
   - [AWS Service Document: EBS & EFS Storage](../AWS_Services/EBS_EFS_Storage.md)

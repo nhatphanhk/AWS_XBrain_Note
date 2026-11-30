@@ -294,12 +294,12 @@ graph LR
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [32 - EC2 Basics.md](../AWS_Resources/05%20-%20EC2%20Fundamentals/32%20-%20EC2%20Basics.md)
-  - [33 - Create an EC2 Instance with EC2 User Data to hav.md](../AWS_Resources/05%20-%20EC2%20Fundamentals/33%20-%20Create%20an%20EC2%20Instance%20with%20EC2%20User%20Data%20to%20hav.md)
-  - [34 - EC2 Instance Types Basics.md](../AWS_Resources/05%20-%20EC2%20Fundamentals/34%20-%20EC2%20Instance%20Types%20Basics.md)
-  - [35 - Security Groups & Classic Ports Overview.md](../AWS_Resources/05%20-%20EC2%20Fundamentals/35%20-%20Security%20Groups%20%26%20Classic%20Ports%20Overview.md)
-  - [41 - SSH Troubleshooting.md](../AWS_Resources/05%20-%20EC2%20Fundamentals/41%20-%20SSH%20Troubleshooting.md)
-  - [44 - EC2 Instance Purchasing Options.md](../AWS_Resources/05%20-%20EC2%20Fundamentals/44%20-%20EC2%20Instance%20Purchasing%20Options.md)
-  - [45 - Spot Instances & Spot Fleet.md](../AWS_Resources/05%20-%20EC2%20Fundamentals/45%20-%20Spot%20Instances%20%26%20Spot%20Fleet.md)
+  - [32 - EC2 Basics.md](../AWS_Resources/aws-solution-architecture_transcripts/05%20-%20EC2%20Fundamentals/32%20-%20EC2%20Basics.md)
+  - [33 - Create an EC2 Instance with EC2 User Data to hav.md](../AWS_Resources/aws-solution-architecture_transcripts/05%20-%20EC2%20Fundamentals/33%20-%20Create%20an%20EC2%20Instance%20with%20EC2%20User%20Data%20to%20hav.md)
+  - [34 - EC2 Instance Types Basics.md](../AWS_Resources/aws-solution-architecture_transcripts/05%20-%20EC2%20Fundamentals/34%20-%20EC2%20Instance%20Types%20Basics.md)
+  - [35 - Security Groups & Classic Ports Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/05%20-%20EC2%20Fundamentals/35%20-%20Security%20Groups%20%26%20Classic%20Ports%20Overview.md)
+  - [41 - SSH Troubleshooting.md](../AWS_Resources/aws-solution-architecture_transcripts/05%20-%20EC2%20Fundamentals/41%20-%20SSH%20Troubleshooting.md)
+  - [44 - EC2 Instance Purchasing Options.md](../AWS_Resources/aws-solution-architecture_transcripts/05%20-%20EC2%20Fundamentals/44%20-%20EC2%20Instance%20Purchasing%20Options.md)
+  - [45 - Spot Instances & Spot Fleet.md](../AWS_Resources/aws-solution-architecture_transcripts/05%20-%20EC2%20Fundamentals/45%20-%20Spot%20Instances%20%26%20Spot%20Fleet.md)
 - **Tài liệu chuyên sâu liên quan**:
   - [Chuyên đề Master: Amazon Elastic Compute Cloud (EC2)](../AWS_Services/EC2_Elastic_Compute_Cloud.md)

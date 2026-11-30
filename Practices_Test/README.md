@@ -1,6 +1,6 @@
 # 🎯 Tổng Kho Đề Thi Thực Hành AWS Certified Solutions Architect (Practices Test Hub)
 
-> **Tổng quan**: Thư mục lưu trữ toàn bộ hệ thống **1,129+ câu hỏi thực chiến** phục vụ luyện thi chứng chỉ **AWS Certified Solutions Architect Associate (SAA-C03)** và **Professional (SAP-C02)**.  
+> **Tổng quan**: Thư mục lưu trữ toàn bộ hệ thống **1,129 câu hỏi SAA + 75 câu SAP** phục vụ luyện thi chứng chỉ **AWS Certified Solutions Architect Associate (SAA-C03)** và **Professional (SAP-C02, bộ Cloud Mentor PT6, 75 câu — nay là SAP-C03)**.  
 > Toàn bộ câu hỏi đã được chuẩn hóa cấu trúc, dịch thuật và phân tích bẫy thi bằng tiếng Việt chuyên ngành, giữ nguyên thuật ngữ kỹ thuật AWS chuẩn quốc tế.
 
 ---
@@ -21,7 +21,7 @@
 | **Tutorials Dojo (Jon Bonso)** | 7 Sets (Set 1–6 & Set 8) | **414 câu** | Phân tích sâu từng phương án đúng/sai, sơ đồ kiến trúc chuẩn AWS, cheat sheets liên quan | [📂 Xem thư mục Dojo](./Dojo/) |
 | **Cloud Mentor** | 6 Sets (PT1–PT6) | **390 câu** | Các kịch bản tình huống doanh nghiệp phức tạp, kiến trúc hybrid, security & governance | [📂 Xem thư mục Cloud_Mentor](./Cloud_Mentor/) |
 | **Udemy (Stephane Maarek)** | 5 Sets (PT1–PT4 & PT6) | **325 câu** | Bám sát cấu trúc ra đề chính thức của AWS, cập nhật các dịch vụ và tính năng mới nhất | [📂 Xem thư mục Udemy](./Udemy/) |
-| **Tổng cộng** | **18 đề thi** | **1,129+ câu** | **Độ phủ 100% kiến thức SAA-C03 / SAP-C02** | |
+| **Tổng cộng** | **18 đề thi** | **1,129+ câu** | Dành cho SAA-C03; các chứng chỉ khác xem `Certifications/` | |
 
 ---
 

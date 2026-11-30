@@ -1,8 +1,22 @@
 # SageMaker AI từ dữ liệu huấn luyện đến mô hình đang phục vụ
 
+**Mục tiêu ôn thi:** File phục vụ **AWS Certified Machine Learning Engineer – Associate (MLA-C02)**, trọng tâm **Domain 3 – Deployment and Orchestration of ML Workflows** (chọn hạ tầng inference, tạo/scale hạ tầng, CI/CD cho ML) và **Domain 4 – ML Solution Monitoring, Maintenance, and Security** (giám sát model và hạ tầng, chi phí, bảo mật tài nguyên ML). Phần training job và tuning hỗ trợ thêm Domain 2. Đối chiếu danh sách task trong [exam guide MLA-C02](https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/). Phần chuẩn bị dữ liệu và thuật toán nằm ở [ML_Data_Prep_Feature_Engineering_Training.md](ML_Data_Prep_Feature_Engineering_Training.md).
+
 ## 1. Xác định tiêu chí nghiệp vụ trước khi train
 
 Cửa hàng dự đoán đơn dễ bị giao trễ để nhân viên gọi xác nhận. False negative (FN) làm mất cơ hội can thiệp. False positive (FP) làm tăng số cuộc gọi và tải của đội vận hành. Chia tập test theo thời điểm, thống nhất chi phí FN/FP và quy định chính sách phê duyệt trước khi so model. Ghi thêm latency và số dự đoán/giây mà hệ thống thật cần. Bài phục vụ các phần chuẩn bị dữ liệu, phát triển model, triển khai và vận hành trong [exam guide MLA-C02](https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/).
+
+### Bản đồ quyết định của một ML engineer
+
+| Câu hỏi đề bài | Nhóm tính năng cần nghĩ tới | Mục trong file |
+|---|---|---|
+| Train nhanh hơn, rẻ hơn, chịu được gián đoạn | Input mode, Managed Spot Training + checkpoint, distributed training, warm pools | 2 |
+| Tìm hyperparameter tốt với ngân sách giới hạn | Automatic Model Tuning: Bayesian, Hyperband, early stopping, warm start | 2 |
+| Tái tạo được thí nghiệm, ai duyệt model nào | MLflow/Experiments, Model Registry, approval status | 2, 4 |
+| Tự động hóa train → đánh giá → đăng ký → deploy | SageMaker Pipelines, EventBridge, CodePipeline, SageMaker Projects | 3, 4 |
+| Phục vụ dự đoán đúng SLO với chi phí hợp lý | Real-time, serverless, async, batch, MME/MCE, inference components, autoscaling | 5, 6 |
+| Đổi model mà không làm hỏng production | Shadow test, blue/green canary/linear, auto-rollback bằng CloudWatch alarm | 5 |
+| Phát hiện model xuống cấp | Model Monitor: data quality, model quality, bias drift, feature attribution drift | 4, 7 |
 
 ## 2. Chuỗi dữ liệu, training và đánh giá
 
@@ -17,6 +31,51 @@ Cửa hàng dự đoán đơn dễ bị giao trễ để nhân viên gọi xác 
 | Đánh giá | So với baseline nghiệp vụ, dựng confusion matrix, đo precision/recall theo từng vùng bán hàng. Với nhãn hiếm, xem precision-recall khi thay đổi threshold. Clarify hỗ trợ phân tích bias và attribution; các chênh lệch cần kiểm tra phân bố mẫu, chất lượng nhãn và tác động thật. | Báo cáo metrics/slice, ngưỡng chọn, điều kiện đưa model vào registry và người duyệt. |
 
 Với tác vụ dùng foundation model, chốt bộ ví dụ đánh giá cố định và tiêu chí chất lượng đầu ra. Nếu lỗi do thiếu dữ kiện mới, đánh giá retrieval trước khi quyết định fine-tune. Khi so nhiều mô hình, ghi cả chất lượng, latency, chi phí mỗi yêu cầu cùng phiên bản prompt và dữ liệu. [RAG và nền tảng dữ liệu](../Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md)
+
+### 2.1. Training job chuyên sâu
+
+Một training job gồm: container image (built-in, framework hoặc BYOC), input channels, instance type/count, output path S3, hyperparameters, execution role và tùy chọn VPC/KMS. Container đọc dữ liệu tại `/opt/ml/input/data/<channel>` và ghi model vào `/opt/ml/model`; SageMaker nén thư mục này thành `model.tar.gz` trên S3. [Cách SageMaker chạy training](https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-training.html)
+
+| Input mode | Cơ chế | Khi nào chọn |
+|---|---|---|
+| **File** (mặc định) | Tải toàn bộ channel từ S3 xuống storage của instance trước khi train bắt đầu | Dataset vừa với volume, thuật toán đọc file nhiều lần, cần đơn giản |
+| **FastFile** | Mount S3 dưới dạng hệ thống file POSIX, stream dữ liệu khi được đọc; job bắt đầu gần như ngay | Dataset lớn, đọc tuần tự, muốn giữ code đọc file như cũ mà không chờ tải hết |
+| **Pipe** | Stream dữ liệu từ S3 qua named pipe (FIFO) vào container | Thuật toán/framework hỗ trợ Pipe, dữ liệu dạng RecordIO-protobuf hoặc TFRecord; đề cũ hay gắn với "giảm thời gian khởi động, giảm dung lượng EBS" |
+| **FSx for Lustre / EFS** làm data source | Mount file system có sẵn trong VPC | Train lặp nhiều epoch trên dữ liệu rất lớn, cần throughput cao và tái sử dụng giữa nhiều job; FSx for Lustre có thể liên kết với bucket S3 |
+
+[Chọn nguồn dữ liệu và input mode](https://docs.aws.amazon.com/sagemaker/latest/dg/model-access-training-data.html)
+
+**Managed Spot Training + checkpoint.** Bật `EnableManagedSpotTraining`, đặt `MaxWaitTimeInSeconds` lớn hơn hoặc bằng `MaxRuntimeInSeconds` (thời gian chờ có Spot + thời gian chạy). Khai báo `CheckpointConfig.S3Uri`; script lưu checkpoint vào thư mục local (mặc định `/opt/ml/checkpoints`), SageMaker đồng bộ lên S3 và khôi phục về khi job tiếp tục sau gián đoạn. Script phải tự đọc checkpoint mới nhất khi khởi động, nếu không job sẽ train lại từ đầu. Billable time chỉ tính thời gian chạy thật; xem chỉ số tiết kiệm trong `describe-training-job`. [Managed Spot Training](https://docs.aws.amazon.com/sagemaker/latest/dg/model-managed-spot-training.html) · [Checkpoints](https://docs.aws.amazon.com/sagemaker/latest/dg/model-checkpoints.html)
+
+**Distributed training.**
+
+| Vấn đề | Kỹ thuật | Ghi chú |
+|---|---|---|
+| Dataset lớn, model vừa bộ nhớ một GPU | **Data parallel**: mỗi GPU giữ bản sao model, xử lý một phần mini-batch, all-reduce gradient | SageMaker distributed data parallel library (SMDDP) tối ưu collective trên hạ tầng AWS; có thể dùng PyTorch DDP/torchrun |
+| Model quá lớn cho bộ nhớ một GPU | **Model parallel**: chia tham số/lớp/tensor giữa nhiều thiết bị; sharded data parallel giảm bộ nhớ trạng thái optimizer | SageMaker model parallelism library (SMP v2) dựa trên PyTorch FSDP |
+| Cluster dài ngày cho foundation model, cần tự phục hồi node lỗi | **SageMaker HyperPod** | Cluster bền vững, phát hiện và thay node lỗi, tiếp tục từ checkpoint |
+
+Tăng số instance chỉ có lợi khi thời gian giao tiếp gradient không lấn át thời gian tính toán; đo throughput mẫu/giây khi scale. [Distributed training](https://docs.aws.amazon.com/sagemaker/latest/dg/distributed-training.html)
+
+**Warm pools.** Đặt `KeepAlivePeriodInSeconds` trong `ResourceConfig` để giữ lại hạ tầng sau khi job xong; job kế tiếp có cấu hình tương thích (instance type, count, role, VPC, image...) tái sử dụng cluster đó và bỏ qua thời gian khởi tạo. Phù hợp vòng lặp thử nghiệm nhanh. Warm pool **vẫn tính tiền** trong thời gian giữ, và cần service quota warm pool riêng. [Warm pools](https://docs.aws.amazon.com/sagemaker/latest/dg/train-warm-pools.html)
+
+### 2.2. Automatic Model Tuning (AMT)
+
+| Chiến lược | Cách hoạt động | Khi nào chọn |
+|---|---|---|
+| **Bayesian** (mặc định) | Xem kết quả các job trước để chọn cấu hình tiếp theo | Ngân sách số job có hạn, muốn hiệu quả trên số lần thử |
+| **Random** | Chọn ngẫu nhiên, các job độc lập | Muốn chạy song song tối đa mà không giảm chất lượng tìm kiếm |
+| **Grid** | Duyệt toàn bộ tổ hợp, chỉ dùng tham số categorical | Không gian nhỏ, cần phủ đủ mọi tổ hợp |
+| **Hyperband** | Cấp tài nguyên theo vòng, dừng sớm cấu hình kém dựa trên metric trung gian | Job dài theo epoch, muốn giảm thời gian tuning; có cơ chế dừng sớm nội tại |
+
+- `TrainingJobEarlyStoppingType=Auto` cho phép AMT dừng job có metric trung gian kém hơn các job trước (thuật toán phải phát metric theo epoch). Không dùng cùng Hyperband vì Hyperband đã tự dừng sớm.
+- **Warm start**: tái sử dụng kết quả của tuning job cũ (`IDENTICAL_DATA_AND_ALGORITHM` hoặc `TRANSFER_LEARNING`) khi chỉ đổi dải tham số hoặc dữ liệu.
+- Chọn **scaling type** Logarithmic cho tham số trải nhiều bậc độ lớn như learning rate.
+- Objective metric đọc từ log bằng regex (với container tùy chỉnh) hoặc metric định nghĩa sẵn (built-in). Đặt `MaxNumberOfTrainingJobs`, `MaxParallelTrainingJobs` và có thể giới hạn thời gian tổng. [AMT](https://docs.aws.amazon.com/sagemaker/latest/dg/automatic-model-tuning.html)
+
+### 2.3. Experiments và MLflow trên SageMaker
+
+SageMaker Experiments (bản trong Studio Classic) ghi run, parameter, metric. Hướng hiện tại là **Amazon SageMaker AI with MLflow**: tạo MLflow tracking server (hoặc serverless MLflow app theo tài liệu hiện hành), log bằng API MLflow chuẩn, đăng ký model trong MLflow Model Registry và đồng bộ sang SageMaker Model Registry. Tracking server được quản lý và tính phí theo thời gian chạy, nên dừng khi không dùng. Ghi tối thiểu: data version/manifest, code commit, image digest, hyperparameters, seed, metric validation và artifact URI. [MLflow trên SageMaker AI](https://docs.aws.amazon.com/sagemaker/latest/dg/mlflow.html)
 
 ## 3. Pipeline và lab chọn ngưỡng triển khai
 
@@ -65,6 +124,66 @@ foreach ($threshold in 0.40, 0.80) {
 
 **Nghiệm thu.** Chọn 0,40 khi chỉ tối thiểu hóa chi phí sai số trong hai ứng viên. Nếu ca trực chỉ thực hiện được hai cuộc gọi, giải thích vì sao 0,80 khả thi trong hai ngưỡng đã thử. Ghi quyết định vào một báo cáo cùng giới hạn là tập validation chỉ có sáu đơn. Tập test tách riêng sẽ cho ước lượng cuối trước khi triển khai. **Dọn dẹp:** đóng phiên PowerShell. Lab không tạo tài nguyên AWS.
 
+### 3.1. SageMaker Pipelines: step, điều kiện và caching
+
+| Step | Dùng để | Bẫy hay gặp |
+|---|---|---|
+| `ProcessingStep` | Làm sạch, feature engineering, evaluation script | Ghi rõ output dạng `PropertyFile` nếu ConditionStep cần đọc JSON |
+| `TrainingStep` / `TuningStep` | Train hoặc tuning; tuning trả về top model | Lấy artifact của best training job qua property |
+| `ModelStep` | Tạo model hoặc đăng ký vào Model Registry (thay cho CreateModelStep/RegisterModel cũ) | Đặt `approval_status` mặc định `PendingManualApproval` |
+| `ConditionStep` | Rẽ nhánh theo metric, ví dụ recall ≥ ngưỡng | Chỉ so sánh với giá trị đọc được từ property/parameter |
+| `FailStep` | Dừng pipeline với trạng thái thất bại và thông điệp rõ | Giúp alert thay vì pipeline "Succeeded" mà không đăng ký model |
+| `TransformStep` | Batch Transform trong pipeline | Dùng cho batch scoring định kỳ |
+| `LambdaStep` / `CallbackStep` | Gọi Lambda ngắn, hoặc chờ hệ thống ngoài gửi token qua SQS | Callback cho phê duyệt hoặc job ngoài SageMaker |
+| `QualityCheckStep` / `ClarifyCheckStep` | Tính baseline và kiểm tra drift/bias so với baseline đã đăng ký | Liên quan tới Model Monitor và Clarify |
+| `EMRStep`, `NotebookJobStep` | Chạy step trên EMR hoặc notebook | Pipeline vẫn là DAG, phụ thuộc theo data dependency |
+
+**Caching**: bật `CacheConfig(enable_caching=True, expire_after="P30D")`; khi các thuộc tính đầu vào của step không đổi, pipeline dùng lại kết quả lần chạy thành công trước. Nếu step đọc S3 URI cố định mà nội dung file đã đổi, cache vẫn có thể bị dùng lại vì tham số không đổi; hãy đưa phiên bản dữ liệu vào URI hoặc parameter. **Pipeline parameters** (`ParameterString`, `ParameterFloat`...) cho phép chạy lại cùng định nghĩa với dữ liệu/ngưỡng khác. Có thể kích hoạt pipeline bằng EventBridge Scheduler/rule hoặc API `StartPipelineExecution`. [Pipelines steps](https://docs.aws.amazon.com/sagemaker/latest/dg/build-and-manage-steps.html) · [Caching](https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-caching.html)
+
+### 3.2. Lab 2: phê duyệt model kích hoạt sự kiện triển khai
+
+```mermaid
+flowchart LR
+    P[Pipeline đăng ký version] --> R[Model Registry PendingManualApproval]
+    R -->|Người duyệt đổi Approved| E[EventBridge rule]
+    E --> C[CodePipeline hoặc Lambda deploy]
+    C --> S[Endpoint staging]
+    S -->|Smoke test đạt| PR[Endpoint production blue/green]
+```
+
+Lab chỉ tạo **model package group** và **EventBridge rule** để kiểm tra event pattern; hai tài nguyên này không có phí duy trì đáng kể, nhưng vẫn phải xóa. Dùng CloudShell, role có quyền `sagemaker:*ModelPackageGroup*` và `events:*Rule`.
+
+```bash
+group=lab-late-delivery
+aws sagemaker create-model-package-group --model-package-group-name "$group" \
+  --model-package-group-description "Lab MLA approval flow"
+
+aws events put-rule --name lab-model-approved --state DISABLED --event-pattern '{
+  "source": ["aws.sagemaker"],
+  "detail-type": ["SageMaker Model Package State Change"],
+  "detail": {"ModelPackageGroupName": ["lab-late-delivery"],
+             "ModelApprovalStatus": ["Approved"]}}'
+
+# Kiểm tra pattern với một event mẫu, không cần tạo model thật
+aws events test-event-pattern --event-pattern "$(aws events describe-rule \
+  --name lab-model-approved --query EventPattern --output text)" --event '{
+  "id":"1","account":"111122223333","source":"aws.sagemaker","time":"2026-11-01T00:00:00Z",
+  "region":"us-east-1","resources":[],"detail-type":"SageMaker Model Package State Change",
+  "detail":{"ModelPackageGroupName":"lab-late-delivery","ModelApprovalStatus":"Approved"}}'
+```
+
+1. Kết quả mong đợi: `"Result": true`. Đổi `ModelApprovalStatus` trong event mẫu thành `Rejected` và chạy lại: kết quả `false`.
+2. Trong hệ thống thật, version được tạo bởi `ModelStep`; người duyệt chạy `aws sagemaker update-model-package --model-package-arn <arn> --model-approval-status Approved --approval-description "..."`. Rule (ở trạng thái ENABLED) chuyển event tới CodePipeline/Lambda để deploy.
+
+**Dọn dẹp:**
+
+```bash
+aws events delete-rule --name lab-model-approved
+aws sagemaker delete-model-package-group --model-package-group-name "$group"
+```
+
+**Cảnh báo chi phí:** nếu mở rộng lab bằng cách tạo endpoint thật, endpoint real-time tính tiền theo giờ instance cho đến khi bị xóa `delete-endpoint`; xóa thêm endpoint config, model và dữ liệu data capture trên S3.
+
 ## 4. Từ thí nghiệm đến version có thể phát hành
 
 | Công cụ | Artifact hoặc quyết định chính | Cách kết hợp |
@@ -73,6 +192,37 @@ foreach ($threshold in 0.40, 0.80) {
 | SageMaker Pipelines | DAG gồm Processing, Training, Evaluation, Condition và RegisterModel | Chỉ register khi báo cáo vượt gate nghiệp vụ. Theo dõi step nào bị lỗi và input của lần chạy đó. |
 | Model Registry | Model package group, version, model artifacts, metadata và approval status | Người duyệt kiểm tra bằng chứng và đổi trạng thái. Pipeline phát hành đã cấu hình mới thực hiện deploy version được duyệt. [Model Registry](https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry.html) |
 | Model Monitor và CloudWatch | Baseline, báo cáo theo lịch và metric/cảnh báo | Data capture ghi input/output phù hợp vào S3. So schema/phân bố với baseline để phát hiện data drift. Để đo model quality thực tế, thu nhãn đến muộn và ghép với prediction ID. [Model Monitor](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html) |
+
+### 4.1. CI/CD cho ML với CodePipeline và EventBridge
+
+| Thành phần | Vai trò trong MLOps | Gợi ý cấu hình |
+|---|---|---|
+| **SageMaker Projects** | Template (dựa trên Service Catalog/CloudFormation) tạo sẵn repo, pipeline build và pipeline deploy | Phân tách "model build" (chạy SageMaker Pipeline) và "model deploy" (CloudFormation tạo endpoint staging → prod) |
+| **CodePipeline + CodeBuild** | Build container, chạy unit test, gọi `StartPipelineExecution`, triển khai stack endpoint | Thêm manual approval action trước stage production |
+| **EventBridge** | Nhận event "Model Package State Change", "Training Job State Change", "Endpoint State Change", trạng thái pipeline execution | Route tới CodePipeline, Lambda, SNS; dùng EventBridge Scheduler để retrain định kỳ |
+| **Model Monitor → CloudWatch** | Kết quả vi phạm phát metric/alarm | Alarm kích hoạt retrain pipeline hoặc thông báo on-call |
+| **ECR** | Lưu image BYOC/inference | Bật image scanning, pin image bằng digest |
+| **CloudFormation/CDK** | Hạ tầng endpoint, autoscaling, alarm dạng code | Endpoint config là bất biến, đổi model bằng cách tạo config mới rồi `UpdateEndpoint` |
+
+### 4.2. Bảo mật tài nguyên ML (Domain 4)
+
+- **IAM execution role** của job/endpoint chỉ được đọc đúng prefix S3 và key KMS cần thiết; người dùng Studio dùng role riêng theo user profile/space. Dùng condition key như `sagemaker:VpcSubnets`, `sagemaker:VolumeKmsKey` để bắt buộc cấu hình an toàn khi tạo job.
+- **VPC mode**: job/endpoint gắn ENI vào subnet riêng; truy cập S3 qua **gateway endpoint**, gọi API SageMaker/ECR/CloudWatch qua **interface endpoint** khi không có internet.
+- **Network isolation** (`EnableNetworkIsolation`): container không gọi ra mạng, kể cả tới AWS API; SageMaker vẫn tải dữ liệu và model hộ container.
+- **Inter-container traffic encryption** cho distributed training, đổi lại có thể chậm hơn.
+- **KMS** cho volume, output S3, data capture; endpoint invocation từ client đi qua HTTPS. CloudTrail ghi lời gọi API control plane như `CreateEndpoint`, `UpdateModelPackage`.
+- **SageMaker Role Manager** và **Model Cards** hỗ trợ tạo role theo persona và ghi tài liệu model. [Security trong SageMaker AI](https://docs.aws.amazon.com/sagemaker/latest/dg/security.html)
+
+### 4.3. Model Monitor: bốn loại giám sát
+
+| Loại | So với cái gì | Đầu vào bắt buộc |
+|---|---|---|
+| **Data quality** | Thống kê và constraint của baseline từ training data | Data capture từ endpoint hoặc batch transform; baseline job |
+| **Model quality** | Metric như accuracy, recall, RMSE trên dự đoán đã có nhãn | Data capture + **ground truth** do bạn upload, ghép theo inference ID |
+| **Bias drift** | Chỉ số bias post-training (Clarify) so với baseline | Data capture, cấu hình facet; thường cần ground truth |
+| **Feature attribution drift** | Thứ hạng đóng góp SHAP của feature so với baseline | Data capture, cấu hình Clarify SHAP baseline |
+
+Kết quả gồm báo cáo trên S3 và metric CloudWatch; dùng alarm để cảnh báo hoặc kích hoạt retrain. Ghi chú về giới hạn khách hàng mới ở mục 2 vẫn áp dụng: nếu tài khoản không dùng được Model Monitor/Clarify, cần tự xây job Processing tính thống kê và metric tương đương. [Model Monitor](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html) · [Clarify](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-configure-processing-jobs.html)
 
 ## 5. Chọn cách inference
 
@@ -85,9 +235,90 @@ foreach ($threshold in 0.40, 0.80) {
 
 Shadow test cho phép quan sát latency/lỗi của candidate trên traffic mẫu mà người dùng vẫn nhận kết quả của model đang phục vụ. A/B test phục vụ kết quả của các variant thật và cần thiết kế phép đo tác động. [Các phương án inference của SageMaker](https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html)
 
+### 5.1. Nhiều model trên một endpoint
+
+| Yêu cầu | Lựa chọn | Vì sao không chọn phương án kia |
+|---|---|---|
+| Hàng nghìn model cùng framework (mỗi khách hàng một model), mỗi model ít được gọi | **Multi-model endpoint (MME)**: model nằm ở S3, nạp động khi request chỉ định `TargetModel` | Mỗi model một endpoint sẽ trả tiền cho rất nhiều instance nhàn rỗi; MME đánh đổi bằng cold start lần đầu nạp model |
+| Vài model khác framework, gọi riêng từng model hoặc nối thành chuỗi tiền xử lý → model | **Multi-container endpoint**: gọi trực tiếp bằng `TargetContainerHostname` hoặc serial inference pipeline | MME yêu cầu cùng container phục vụ; MCE không nạp động hàng nghìn model |
+| Nhiều model, mỗi model cần phân bổ CPU/GPU/memory và scale riêng trên cùng endpoint | **Inference components** | Production variant chỉ scale theo instance của cả variant; inference component có thể scale số bản sao từng model, có hỗ trợ scale về 0 bản sao |
+| Mô hình lớn, cần stream token | Real-time endpoint với container LMI/TGI hoặc inference component, `InvokeEndpointWithResponseStream` | Batch hoặc async không trả từng phần kết quả cho người dùng |
+
+[Multi-model endpoints](https://docs.aws.amazon.com/sagemaker/latest/dg/multi-model-endpoints.html) · [Multi-container endpoints](https://docs.aws.amazon.com/sagemaker/latest/dg/multi-container-endpoints.html) · [Inference components](https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-deploy-models.html)
+
+### 5.2. Autoscaling endpoint
+
+Endpoint scale qua **Application Auto Scaling** với scalable dimension `sagemaker:variant:DesiredInstanceCount` (hoặc số bản sao của inference component).
+
+```bash
+ep=lab-endpoint   # endpoint đã có sẵn, chỉ minh họa cú pháp
+aws application-autoscaling register-scalable-target --service-namespace sagemaker \
+  --resource-id endpoint/$ep/variant/AllTraffic \
+  --scalable-dimension sagemaker:variant:DesiredInstanceCount --min-capacity 1 --max-capacity 4
+aws application-autoscaling put-scaling-policy --policy-name lab-invocations \
+  --service-namespace sagemaker --resource-id endpoint/$ep/variant/AllTraffic \
+  --scalable-dimension sagemaker:variant:DesiredInstanceCount --policy-type TargetTrackingScaling \
+  --target-tracking-scaling-policy-configuration '{"TargetValue":100,
+  "PredefinedMetricSpecification":{"PredefinedMetricType":"SageMakerVariantInvocationsPerInstance"},
+  "ScaleInCooldown":300,"ScaleOutCooldown":60}'
+```
+
+- **Target tracking** trên `SageMakerVariantInvocationsPerInstance` là lựa chọn mặc định; giá trị target lấy từ load test (Inference Recommender) chứ không đoán.
+- **Step scaling** khi cần phản ứng mạnh theo mức vượt; **scheduled scaling** khi biết trước giờ cao điểm.
+- Async endpoint có thể đặt min capacity bằng 0 và scale theo backlog (`ApproximateBacklogSizePerInstance`).
+- Scale-out cần thời gian khởi tạo instance và tải model; cooldown scale-in dài hơn tránh dao động. [Autoscaling](https://docs.aws.amazon.com/sagemaker/latest/dg/endpoint-auto-scaling.html)
+
+### 5.3. Thay model an toàn: guardrails, shadow, Inference Recommender, Neo
+
+| Kỹ thuật | Hành vi | Khi nào chọn |
+|---|---|---|
+| **Blue/green all-at-once** | Tạo fleet mới, chuyển toàn bộ traffic, giữ fleet cũ trong baking period để rollback | Thay đổi rủi ro thấp, cần rollback nhanh |
+| **Blue/green canary** | Chuyển một phần nhỏ traffic, chờ, rồi chuyển phần còn lại | Muốn thử trên ít người dùng thật trước |
+| **Blue/green linear** | Chuyển theo nhiều bước bằng nhau | Muốn tăng dần và quan sát ở từng nấc |
+| **Rolling** | Thay dần theo batch instance, không cần gấp đôi capacity | Model lớn trên GPU đắt, không đủ capacity để chạy song song hai fleet |
+| **Auto-rollback** | CloudWatch alarm (latency, lỗi 5xx, metric tùy chỉnh) vào ALARM trong baking period thì quay lại fleet cũ | Đi kèm mọi kiểu guardrail |
+| **Shadow test** | Bản sao request tới shadow variant, người dùng chỉ nhận kết quả production | Kiểm chứng latency/lỗi/hành vi trước khi phục vụ thật |
+| **Production variants A/B** | Chia traffic theo trọng số, cả hai đều trả kết quả thật | Đo tác động nghiệp vụ giữa hai model |
+| **Inference Recommender** | Default job gợi ý instance; advanced job load test theo traffic pattern và SLO latency | Chọn instance type và cấu hình autoscaling trước khi go-live |
+| **SageMaker Neo** | Biên dịch model cho phần cứng đích (cloud instance hoặc thiết bị edge) để giảm latency/bộ nhớ | Thiết bị edge hạn chế tài nguyên, hoặc cần tối ưu cho Inferentia/Graviton |
+
+Cấu hình guardrail nằm trong `DeploymentConfig` của `UpdateEndpoint`: `BlueGreenUpdatePolicy.TrafficRoutingConfiguration.Type` = `ALL_AT_ONCE | CANARY | LINEAR`, `TerminationWaitInSeconds` (baking) và `AutoRollbackConfiguration.Alarms`. [Deployment guardrails](https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails.html) · [Shadow tests](https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html) · [Inference Recommender](https://docs.aws.amazon.com/sagemaker/latest/dg/inference-recommender.html) · [Neo](https://docs.aws.amazon.com/sagemaker/latest/dg/neo.html)
+
+### 5.4. Bẫy thi
+
+1. **"Payload lớn, xử lý vài chục phút, client không chờ đồng bộ, muốn scale về 0 khi không có request"** → **Asynchronous inference**. Distractor: *Serverless inference* sai vì giới hạn thời gian xử lý và kích thước payload nhỏ hơn, không có GPU; *Batch Transform* sai vì không phải request theo từng sự kiện.
+2. **"Chấm điểm toàn bộ 50 triệu bản ghi mỗi đêm, không cần endpoint thường trực"** → **Batch Transform**. Distractor: *Real-time endpoint + Lambda lặp gọi* sai vì trả tiền instance chạy liên tục và tự quản lý retry.
+3. **"Traffic thưa, khó đoán, chấp nhận cold start, không cần GPU"** → **Serverless inference**. Distractor: *Real-time với min 1 instance* sai vì trả tiền thời gian nhàn rỗi.
+4. **"SaaS có một model riêng cho mỗi khách, hàng nghìn model, cùng framework"** → **Multi-model endpoint**. Distractor: *Multi-container endpoint* sai vì dành cho số ít container khác nhau, không nạp động hàng nghìn model.
+5. **"Kiểm tra model mới với traffic production mà người dùng không bị ảnh hưởng"** → **Shadow testing**. Distractor: *A/B production variants* sai vì người dùng nhận kết quả của model mới.
+6. **"Triển khai dần 10% traffic, tự động rollback khi latency tăng"** → **Deployment guardrails blue/green canary + CloudWatch alarm auto-rollback**. Distractor: *Tạo endpoint mới rồi đổi DNS thủ công* sai vì không có baking period và rollback tự động.
+7. **"Training job dài bị gián đoạn khi dùng Spot, mỗi lần chạy lại từ đầu"** → **Bật checkpoint lên S3 và code tự load checkpoint**. Distractor: *Tăng MaxWaitTimeInSeconds* sai vì chỉ chờ lâu hơn, vẫn mất tiến độ.
+8. **"Giảm thời gian khởi động training với dataset hàng TB trên S3 mà không sửa code đọc file"** → **FastFile mode** (hoặc FSx for Lustre nếu cần đọc lại nhiều epoch tốc độ cao). Distractor: *File mode với EBS lớn hơn* sai vì vẫn phải tải hết dữ liệu trước khi train.
+9. **"Tuning tốn kém, muốn dừng sớm các cấu hình kém"** → **Hyperband** hoặc **early stopping Auto với Bayesian**. Distractor: *Grid search* sai vì duyệt toàn bộ tổ hợp và chỉ hỗ trợ tham số categorical.
+10. **"Phát hiện input production lệch phân bố so với training, chưa có nhãn"** → **Model Monitor data quality** (data capture + baseline). Distractor: *Model quality monitor* sai vì cần ground truth.
+11. **"Chỉ deploy khi model được duyệt trong registry"** → **Model Registry approval status + EventBridge rule kích hoạt CodePipeline**. Distractor: *Lambda định kỳ poll S3 tìm model.tar.gz mới* sai vì bỏ qua quy trình duyệt và metadata.
+12. **"Pipeline chạy lại tốn thời gian ở step xử lý dữ liệu không thay đổi"** → **Step caching** của SageMaker Pipelines. Distractor: *Warm pools* sai vì chỉ giữ hạ tầng training, không bỏ qua việc tính toán.
+13. **"Container không được truy cập internet hay gọi ra ngoài trong khi train trên dữ liệu nhạy cảm"** → **Network isolation + VPC mode với VPC endpoints**. Distractor: *Chỉ bật KMS cho volume và output* sai vì mã hóa bảo vệ dữ liệu lưu trữ, không hạn chế đường mạng của container.
+
 ## 6. FinOps suốt vòng đời ML
 
 Đặt số trial và thời lượng tối đa khi tuning. Đo xem thời gian train giảm đủ bù chi phí thêm instance và đồng bộ gradient hay chưa. Managed Spot Training phù hợp với job có khả năng checkpoint và tiếp tục sau gián đoạn. Tách chi phí training khỏi chi phí serving. Với real-time endpoint, theo dõi utilisation, số request hoàn thành, latency và thời gian capacity nhàn rỗi. Khi kết thúc thí nghiệm có cloud resources, xóa endpoint thử và kiểm tra storage của artifact, dữ liệu capture và dịch vụ MLflow còn chạy.
+
+### 6.1. Đòn bẩy chi phí theo giai đoạn
+
+| Giai đoạn | Đòn bẩy | Lưu ý |
+|---|---|---|
+| Training | **Managed Spot Training** + checkpoint | Chỉ hợp với job chịu gián đoạn; đặt MaxWait đủ dài |
+| Training | Warm pools cho vòng lặp thử nghiệm | Tính tiền trong thời gian keep-alive; đặt ngắn nhất có thể |
+| Training | FastFile/FSx for Lustre giảm thời gian chờ dữ liệu | Thời gian GPU chờ I/O vẫn bị tính tiền |
+| Tuning | Hyperband/early stopping, giới hạn số job, warm start | Tránh Grid trên không gian lớn |
+| Inference | Chọn đúng kiểu: batch/async/serverless thay vì real-time luôn bật | Async và inference components có thể scale về 0 |
+| Inference | MME/inference components gom nhiều model lên ít instance | Đo cold start khi nạp model |
+| Inference | Inference Recommender chọn instance; Graviton/Inferentia cho model phù hợp; Neo biên dịch | Kiểm chứng độ chính xác sau khi biên dịch |
+| Cam kết | **Machine Learning Savings Plans (SageMaker AI Savings Plans)** 1 hoặc 3 năm cho mức chi theo giờ | Áp dụng cho các loại usage SageMaker AI đủ điều kiện như notebook, training, processing, real-time/batch inference; không áp dụng cho Spot. [Savings Plans cho SageMaker AI](https://aws.amazon.com/savingsplans/ml-pricing/) |
+| Quản trị | Tag cost allocation theo project/team, lifecycle S3 cho data capture và artifact cũ, tắt Studio app/space nhàn rỗi | Dùng Cost Explorer lọc theo usage type SageMaker |
+
+Không ghi nhớ giá theo giờ; xem [bảng giá SageMaker AI](https://aws.amazon.com/sagemaker/ai/pricing/) cho Region đang dùng.
 
 ## 7. Tìm nguyên nhân theo triệu chứng
 
@@ -98,11 +329,38 @@ Shadow test cho phép quan sát latency/lỗi của candidate trên traffic mẫ
 | Endpoint phản hồi chậm dưới tải | ModelLatency cao hay OverheadLatency cao? Có hàng đợi, lỗi container, thiếu CPU/GPU/memory? | So metric theo variant với log container, load test có kiểm soát rồi điều chỉnh model/instance/scaling. |
 | Model được duyệt nhưng vẫn thấy dự đoán kiểu cũ | EndpointConfig tham chiếu version nào, deployment pipeline có chạy sau sự kiện approval? | Đối chiếu tên endpoint, variant, version artifact và log của bước deploy. |
 
+### 7.1. Lỗi thường gặp trong training, pipeline và endpoint
+
+| Triệu chứng | Nguyên nhân hay gặp | Cách xử lý |
+|---|---|---|
+| Training job `Failed` với `AccessDenied` khi đọc S3 | Execution role thiếu quyền prefix hoặc key KMS; bucket policy chặn; job trong VPC không có S3 gateway endpoint | Xem `FailureReason`, CloudTrail, bổ sung quyền/endpoint |
+| Job Spot chạy mãi trạng thái chờ rồi hết hạn | Không có Spot capacity trong MaxWait | Tăng MaxWait, đổi instance type/Region, hoặc chạy On-Demand cho job gấp |
+| Job Spot tiếp tục nhưng loss quay lại như epoch đầu | Script không load checkpoint từ `/opt/ml/checkpoints` | Sửa logic resume, kiểm tra checkpoint trên S3 |
+| `ResourceLimitExceeded` khi tạo job/endpoint | Service quota cho instance type đó bằng 0 hoặc đã dùng hết | Yêu cầu tăng quota trong Service Quotas |
+| Pipeline không chạy lại step dù dữ liệu đã đổi | Cache hit vì tham số đầu vào giống hệt | Đưa version dữ liệu vào URI/parameter hoặc tắt cache cho step |
+| Endpoint `Failed` khi tạo | Container không phản hồi `/ping` trong thời gian cho phép, model artifact sai cấu trúc, thiếu memory | Đọc log `/aws/sagemaker/Endpoints/<name>`, test container local |
+| Lỗi 4xx/5xx tăng sau canary, traffic không quay lại | Không gắn alarm vào AutoRollbackConfiguration hoặc alarm thiếu dữ liệu | Gắn alarm đúng metric theo variant, chọn cách xử lý missing data |
+| MME có latency đuôi cao | Model bị unload vì bộ nhớ không đủ, nạp lại từ S3 | Tăng instance size, giảm số model nóng trên mỗi instance, theo dõi `ModelCacheHit` và `ModelLoadingWaitTime` |
+| Model Monitor model quality không có kết quả | Chưa upload ground truth hoặc không khớp inference ID | Kiểm tra prefix ground truth và trường ID trong data capture |
+| Autoscaling không scale-out dù CPU cao | Policy theo InvocationsPerInstance mà target quá cao, hoặc max capacity đã đạt | Đặt target từ load test, xem lịch sử activity của Application Auto Scaling |
+
 ## 8. Tự kiểm tra
 
 - [ ] Giải thích vì sao một feature hợp lệ trong báo cáo cuối tháng có thể gây leakage khi dùng dự đoán lúc đặt hàng.
 - [ ] Lập điều kiện phê duyệt có cả chất lượng, số lượt gọi phù hợp ca trực và latency.
 - [ ] Chọn inference cho một báo cáo chạy qua đêm và một API đồng bộ, nêu bằng chứng cần thu.
 - [ ] Khi có drift, phân biệt lỗi schema, thay đổi population và suy giảm chất lượng có nhãn.
+- [ ] Chọn input mode File/FastFile/Pipe hoặc FSx for Lustre cho ba bộ dữ liệu có kích thước và kiểu đọc khác nhau.
+- [ ] Cấu hình Managed Spot Training có checkpoint và giải thích quan hệ MaxRuntime/MaxWait.
+- [ ] Phân biệt data parallel, model parallel và khi nào HyperPod hợp lý.
+- [ ] So sánh Bayesian, Random, Grid, Hyperband; nêu lúc dùng early stopping và warm start.
+- [ ] Mô tả ba trạng thái approval của Model Registry và event dùng để kích hoạt deploy.
+- [ ] Liệt kê các step chính của SageMaker Pipelines và cách caching quyết định dùng lại kết quả.
+- [ ] Chọn giữa MME, multi-container endpoint và inference components cho một kịch bản nhiều model.
+- [ ] Viết lệnh đăng ký autoscaling target tracking cho một variant.
+- [ ] Phân biệt shadow test, A/B variant, canary, linear, rolling và điều kiện auto-rollback.
+- [ ] Nêu đầu vào cần thiết của bốn loại Model Monitor.
+- [ ] Liệt kê các biện pháp bảo mật: VPC mode, network isolation, KMS, inter-container encryption, IAM condition keys.
+- [ ] Nêu các đòn bẩy chi phí: Spot, Savings Plans, scale về 0, gom model, chọn instance bằng Inference Recommender.
 
-Ôn tiếp [nền tảng ML và responsible AI](../AI_ML_Fundamentals_Responsible_AI.md), [dịch vụ AI/ML](../AI_Machine_Learning_Services.md) và [nền tảng dữ liệu](../Data_Engineering/Data_Engineering_Fundamentals.md).
+Ôn tiếp [chuẩn bị dữ liệu và thuật toán](ML_Data_Prep_Feature_Engineering_Training.md), [CI/CD](../CI_CD_Developer_Tools.md), [quan sát với CloudWatch](../CloudWatch_CloudTrail_Observability.md), [nền tảng ML và responsible AI](../AI_ML_Fundamentals_Responsible_AI.md), [dịch vụ AI/ML](../AI_Machine_Learning_Services.md) và [nền tảng dữ liệu](../Data_Engineering/Data_Engineering_Fundamentals.md).

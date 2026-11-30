@@ -288,12 +288,12 @@ flowchart TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [121 - Solutions Architecture Discussions Overview.md](../AWS_Resources/11%20-%20Classic%20Solutions%20Architecture/121%20-%20Solutions%20Architecture%20Discussions%20Overview.md)
-  - [122 - WhatsTheTime.com.md](../AWS_Resources/11%20-%20Classic%20Solutions%20Architecture/122%20-%20WhatsTheTime.com.md)
-  - [123 - MyClothes.com.md](../AWS_Resources/11%20-%20Classic%20Solutions%20Architecture/123%20-%20MyClothes.com.md)
-  - [124 - MyWordPress.com.md](../AWS_Resources/11%20-%20Classic%20Solutions%20Architecture/124%20-%20MyWordPress.com.md)
-  - [125 - Instantiating applications quickly.md](../AWS_Resources/11%20-%20Classic%20Solutions%20Architecture/125%20-%20Instantiating%20applications%20quickly.md)
-  - [126 - Beanstalk Overview.md](../AWS_Resources/11%20-%20Classic%20Solutions%20Architecture/126%20-%20Beanstalk%20Overview.md)
+  - [121 - Solutions Architecture Discussions Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/11%20-%20Classic%20Solutions%20Architecture/121%20-%20Solutions%20Architecture%20Discussions%20Overview.md)
+  - [122 - WhatsTheTime.com.md](../AWS_Resources/aws-solution-architecture_transcripts/11%20-%20Classic%20Solutions%20Architecture/122%20-%20WhatsTheTime.com.md)
+  - [123 - MyClothes.com.md](../AWS_Resources/aws-solution-architecture_transcripts/11%20-%20Classic%20Solutions%20Architecture/123%20-%20MyClothes.com.md)
+  - [124 - MyWordPress.com.md](../AWS_Resources/aws-solution-architecture_transcripts/11%20-%20Classic%20Solutions%20Architecture/124%20-%20MyWordPress.com.md)
+  - [125 - Instantiating applications quickly.md](../AWS_Resources/aws-solution-architecture_transcripts/11%20-%20Classic%20Solutions%20Architecture/125%20-%20Instantiating%20applications%20quickly.md)
+  - [126 - Beanstalk Overview.md](../AWS_Resources/aws-solution-architecture_transcripts/11%20-%20Classic%20Solutions%20Architecture/126%20-%20Beanstalk%20Overview.md)
 - **Tài liệu tham chiếu nội bộ**:
   - [AWS Service Document: ELB & ASG High Availability](../AWS_Services/ELB_and_ASG_High_Availability.md)
   - [AWS Service Document: EBS & EFS Storage](../AWS_Services/EBS_EFS_Storage.md)

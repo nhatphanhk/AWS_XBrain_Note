@@ -2,7 +2,7 @@
 
 > Bản đồ này liên kết câu hỏi thực hành với các kịch bản kiến trúc. Để chọn chuyên đề dịch vụ, bài thực hành và tiêu chí tự đánh giá cho từng chứng chỉ, xem [mục lục kiến thức của 12 chứng chỉ](./README.md).
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (bảo lưu thuật ngữ kiến trúc AWS chuẩn quốc tế).  
-> **Mục tiêu**: Tra cứu tức thì giải pháp kiến trúc, bẫy thi và tài liệu tương ứng cho mọi kịch bản xuất hiện trong kỳ thi **AWS Certified Solutions Architect (SAA-C03, SAP-C02)**.
+> **Mục tiêu**: Tra cứu nhanh giải pháp kiến trúc, bẫy thi và tài liệu tương ứng cho các kịch bản thi của **12 chứng chỉ trong lộ trình** (CLF, AIF, AIB, SAA, DVA, SOA, DEA, MLA, SAP, DOP, AIP, SCS). Các mục 12–15 bên dưới là chuyên đề cho kỳ thi Associate/Professional/Specialty.  
 
 ---
 
@@ -81,6 +81,34 @@ flowchart TD
         DE5[Data_Engineering/EMR_Spark_MWAA_Orchestration.md]
         DE6[Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md]
         DE7[Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md]
+        DE8[Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md]
+    end
+
+    subgraph DevOps["12. Developer, CloudOps & DevOps (DVA · SOA · DOP)"]
+        DO1[Development_and_Operations/Developer_SDK_Serverless_Dev.md]
+        DO2[Development_and_Operations/CloudOps_Operations_Automation.md]
+        DO3[Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md]
+        DO4[Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md]
+        DO5[Development_and_Operations/Resilience_Testing_FIS_ResilienceHub.md]
+    end
+
+    subgraph Enterprise["13. Enterprise Architecture (SAP)"]
+        EA1[Enterprise_Architecture/Hybrid_Advanced_Networking.md]
+        EA2[Enterprise_Architecture/Multi_Account_Governance_ControlTower.md]
+        EA3[Enterprise_Architecture/Migration_Modernization_Strategy.md]
+    end
+
+    subgraph SecSpec["14. Security Specialty (SCS)"]
+        SC1[Security/Security_Detection_Response_Services.md]
+        SC2[Security/Network_Security_WAF_Shield_Firewall.md]
+        SC3[Security/Data_Protection_Secrets_Certificates.md]
+        SC4[Security/Identity_Federation_Access_Control_Advanced.md]
+        SC5[Security/GenAI_ML_Security_Governance.md]
+    end
+
+    subgraph MLEng["15. ML Engineering (MLA · AIP)"]
+        ML1[AI_ML/ML_Data_Prep_Feature_Engineering_Training.md]
+        ML2[AI_ML/SageMaker_ML_Engineering_MLOps.md]
     end
 ```
 
@@ -255,6 +283,22 @@ Danh mục đối chiếu nhanh 40+ dịch vụ cốt lõi và tài liệu chuy�
 | **Amazon Quick / Q Apps** | [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) | Kế nhiệm Q Business: Quick Index Managed RAG, QuickFlow/Automate, IAM Identity Center, Q Apps |
 | **AWS Data Exchange** | [Cost_Optimization_Database_Migration.md](./Cost_Optimization_Database_Migration.md) | Đăng ký dữ liệu bên thứ ba vào S3, Data Exchange for Redshift (2 chiều), Data Exchange for APIs |
 | **AWS CDK & CodePipeline / Build / Deploy** | [CI_CD_Developer_Tools.md](./CI_CD_Developer_Tools.md) | IaC Type-safe (`cdk synth` + `sam local invoke`), `buildspec.yml`, `appspec.yml` Hybrid EC2/On-prem, DataOps CI/CD |
+| **AWS SAM, AppSync, Amplify, CodeArtifact, Q Developer** | [Developer_SDK_Serverless_Dev.md](./Development_and_Operations/Developer_SDK_Serverless_Dev.md) | DVA-C03: SAM/CDK, GraphQL resolvers, Powertools idempotency, SDK retry/backoff, công cụ phát triển có AI hỗ trợ |
+| **SSM Automation, Patch Manager, Incident Manager, Config remediation** | [CloudOps_Operations_Automation.md](./Development_and_Operations/CloudOps_Operations_Automation.md) | SOA-C03: rate control, maintenance window, auto-remediation, AWS Health, vận hành EKS/ECS |
+| **CodePipeline V2, CodeDeploy, StackSets, CFN Hooks/Guard, AppConfig, CodeGuru, DevOps Guru** | [DevOps_Deployment_Strategies_Advanced.md](./Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md) | DOP-C02: canary/linear/blue-green, rollback theo alarm, cross-account pipeline |
+| **X-Ray, ADOT/OpenTelemetry, Application Signals, Synthetics, RUM, Internet Monitor, Managed Prometheus/Grafana** | [Observability_XRay_OpenTelemetry_AppSignals.md](./Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md) | Trace/sampling, SLO, EMF, Logs Insights, OAM cross-account |
+| **Fault Injection Service, Resilience Hub, ARC zonal shift, Elastic Disaster Recovery** | [Resilience_Testing_FIS_ResilienceHub.md](./Development_and_Operations/Resilience_Testing_FIS_ResilienceHub.md) | Chaos engineering có stop condition, đánh giá RTO/RPO, DR drill, Backup restore testing |
+| **Direct Connect nâng cao, Transit Gateway, Cloud WAN, Client VPN, VPC Lattice, IPAM** | [Hybrid_Advanced_Networking.md](./Enterprise_Architecture/Hybrid_Advanced_Networking.md) | SAP-C03: DX Gateway/SiteLink/MACsec, appliance mode, Resolver rules & Profiles |
+| **Organizations, SCP/RCP/declarative policies, Control Tower, AFT, Service Catalog** | [Multi_Account_Governance_ControlTower.md](./Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) | Landing zone, controls preventive/detective/proactive, delegated admin |
+| **7R, MGN, DMS + Schema Conversion, AWS Transform, Mainframe Modernization** | [Migration_Modernization_Strategy.md](./Enterprise_Architecture/Migration_Modernization_Strategy.md) | Assess/mobilize/migrate, phân wave, cutover runbook, strangler fig |
+| **GuardDuty, Inspector, Macie, Security Hub, Detective, Security Lake** | [Security_Detection_Response_Services.md](./Security/Security_Detection_Response_Services.md) | SCS-C03: protection plans, finding triage, playbook tự động, forensics |
+| **WAF, Shield Advanced, Network Firewall, Firewall Manager, DNS Firewall, Verified Access** | [Network_Security_WAF_Shield_Firewall.md](./Security/Network_Security_WAF_Shield_Firewall.md) | Rule priority, Bot Control/ATP, Suricata, mô hình triển khai tập trung |
+| **Secrets Manager, ACM, Private CA, CloudHSM, Nitro Enclaves, Payment Cryptography** | [Data_Protection_Secrets_Certificates.md](./Security/Data_Protection_Secrets_Certificates.md) | Rotation, cross-account secret, XKS, Object Lock/Vault Lock |
+| **IAM policy evaluation, Identity Center, Access Analyzer, Verified Permissions, Roles Anywhere** | [Identity_Federation_Access_Control_Advanced.md](./Security/Identity_Federation_Access_Control_Advanced.md) | ABAC/session tags, confused deputy, data perimeter, Cognito nâng cao |
+| **Bảo mật GenAI/ML: Bedrock Guardrails, prompt injection, OWASP LLM Top 10** | [GenAI_ML_Security_Governance.md](./Security/GenAI_ML_Security_Governance.md) | Scoping matrix, PrivateLink cho Bedrock/SageMaker, invocation logging, AgentCore Identity |
+| **DataZone / SageMaker Unified Studio, Clean Rooms, Entity Resolution, Glue Data Quality** | [Data_Governance_DataZone_UnifiedStudio.md](./Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md) | DEA-C01: LF-tags, row/column/cell security, lineage, EventBridge Pipes |
+| **Data Wrangler, Feature Store, Ground Truth, built-in algorithms** | [ML_Data_Prep_Feature_Engineering_Training.md](./AI_ML/ML_Data_Prep_Feature_Engineering_Training.md) | MLA-C02: feature engineering, mất cân bằng dữ liệu, metrics, chọn thuật toán |
+| **SageMaker training, Pipelines, Model Registry, inference endpoints, Model Monitor** | [SageMaker_ML_Engineering_MLOps.md](./AI_ML/SageMaker_ML_Engineering_MLOps.md) | MLA-C02: HPO, distributed training, serverless/async/batch inference, drift |
 
 ---
 
@@ -304,4 +348,20 @@ Danh mục đối chiếu nhanh 40+ dịch vụ cốt lõi và tài liệu chuy�
 - 🚀 [DE 5: EMR, Apache Spark, MWAA & Orchestration](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md)
 - 📊 [DE 6: OpenSearch, QuickSight & Managed Grafana](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md)
 - 🧠 [DE 7: GenAI, RAG, Vector Stores & SageMaker Data](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md)
+- 🗂️ [DE 8: Data Governance — DataZone, Unified Studio, Clean Rooms](./Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md)
+- 👩‍💻 [DVA: SDK & phát triển serverless](./Development_and_Operations/Developer_SDK_Serverless_Dev.md)
+- 🛎️ [SOA: Vận hành & tự động hóa CloudOps](./Development_and_Operations/CloudOps_Operations_Automation.md)
+- 🚢 [DOP: Chiến lược phát hành & IaC nâng cao](./Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md)
+- 🔭 [Observability: X-Ray, OpenTelemetry, Application Signals](./Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md)
+- 🧪 [Resilience: FIS, Resilience Hub, ARC, DRS](./Development_and_Operations/Resilience_Testing_FIS_ResilienceHub.md)
+- 🔌 [SAP: Mạng hybrid nâng cao](./Enterprise_Architecture/Hybrid_Advanced_Networking.md)
+- 🏛️ [SAP: Quản trị nhiều tài khoản & Control Tower](./Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
+- 🚚 [SAP: Chiến lược migration & modernization](./Enterprise_Architecture/Migration_Modernization_Strategy.md)
+- 🚨 [SCS: Phát hiện & ứng phó sự cố](./Security/Security_Detection_Response_Services.md)
+- 🧱 [SCS: Bảo mật mạng — WAF, Shield, Network Firewall](./Security/Network_Security_WAF_Shield_Firewall.md)
+- 🔏 [SCS: Bảo vệ dữ liệu, secrets & chứng thư](./Security/Data_Protection_Secrets_Certificates.md)
+- 🪪 [SCS: Identity, federation & kiểm soát truy cập nâng cao](./Security/Identity_Federation_Access_Control_Advanced.md)
+- 🤖 [SCS/AIP: Bảo mật & quản trị GenAI/ML](./Security/GenAI_ML_Security_Governance.md)
+- 🧮 [MLA: Chuẩn bị dữ liệu, feature engineering & training](./AI_ML/ML_Data_Prep_Feature_Engineering_Training.md)
+- ⚙️ [MLA: SageMaker ML Engineering & MLOps](./AI_ML/SageMaker_ML_Engineering_MLOps.md)
 

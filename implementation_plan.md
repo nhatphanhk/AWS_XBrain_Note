@@ -2,9 +2,9 @@
 
 ## Mục Tiêu (Goal Description)
 
-Kiểm tra, hiệu đính độ chính xác kỹ thuật/logic và bổ sung **toàn bộ kiến thức, thông số giới hạn, kịch bản kiến trúc, bẫy loại trừ (distractors) và trích dẫn thực chứng** từ **1,129 câu hỏi (cả câu trả lời đúng và câu trả lời sai)** thuộc 18 bộ đề trong [`Practices_Test/`](file:///d:/project/AWS_XBrain_Note/Practices_Test) (gồm 6 đề Cloud Mentor `CM-PT1..6`, 7 đề Tutorials Dojo `TD-Set1..6, 8`, và 5 đề Udemy `U-PT1..4, 6`) vào 21 chuyên đề trong [`AWS_Services/`](file:///d:/project/AWS_XBrain_Note/AWS_Services).
+Kiểm tra, hiệu đính độ chính xác kỹ thuật/logic và bổ sung **toàn bộ kiến thức, thông số giới hạn, kịch bản kiến trúc, bẫy loại trừ (distractors) và trích dẫn thực chứng** từ **1,129 câu hỏi (cả câu trả lời đúng và câu trả lời sai)** thuộc 18 bộ đề trong [`Practices_Test/`](./Practices_Test) (gồm 6 đề Cloud Mentor `CM-PT1..6`, 7 đề Tutorials Dojo `TD-Set1..6, 8`, và 5 đề Udemy `U-PT1..4, 6`) vào 21 chuyên đề trong [`AWS_Services/`](./AWS_Services).
 
-Mục tiêu cuối cùng: Người học chỉ cần đọc hệ thống tài liệu [`AWS_Services/`](file:///d:/project/AWS_XBrain_Note/AWS_Services) là nắm vững 100% bản chất kỹ thuật, hiểu rõ lý do chọn đáp án đúng / loại đáp án sai, và giải quyết trọn vẹn mọi câu hỏi trong [`Practices_Test/`](file:///d:/project/AWS_XBrain_Note/Practices_Test).
+Mục tiêu cuối cùng: Người học chỉ cần đọc hệ thống tài liệu [`AWS_Services/`](./AWS_Services) là nắm vững 100% bản chất kỹ thuật, hiểu rõ lý do chọn đáp án đúng / loại đáp án sai, và giải quyết trọn vẹn mọi câu hỏi trong [`Practices_Test/`](./Practices_Test).
 
 ---
 
@@ -13,13 +13,13 @@ Mục tiêu cuối cùng: Người học chỉ cần đọc hệ thống tài li
 > [!IMPORTANT]
 > **1. Sửa 8 điểm mâu thuẫn đáp án / bẫy đề thi giữa `AWS_Services` và `Practices_Test`**:
 > Qua đối soát từng câu trong 1,129 câu hỏi, phát hiện 8 trường hợp tài liệu `AWS_Services` đang giải thích ngược hoặc thiếu vế quan trọng so với đáp án chuẩn trong `Practices_Test`:
-> - **`TD-Set1 Q59` ([ECS_Fargate_Containers.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/ECS_Fargate_Containers.md))**: Tài liệu đang ghi giải pháp là `S3 -> SQS -> ECS Service Auto Scaling`, nhưng đáp án chuẩn của `TD-Set1 Q59` (effort tối thiểu để tăng task từ 1 khi có file S3 mới) là **`S3 PUT -> Amazon EventBridge Rule -> ECS Cluster (RunTask)`**. Sẽ tách rõ 2 mẫu kiến trúc này.
-> - **`TD-Set8 Q09` & `CM-PT5 Q63` ([Lambda_Serverless_Architecture.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/Lambda_Serverless_Architecture.md))**: Tài liệu đang gán `TD-Set8 Q09` cho `Provisioned Concurrency`, nhưng đáp án chuẩn cho dịch vụ Java trên Lambda cần giảm Cold Start với chi phí tối ưu nhất là **AWS Lambda SnapStart (Miễn phí)**.
-> - **`CM-PT3 Q45` ([DynamoDB_NoSQL_Databases.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/DynamoDB_NoSQL_Databases.md))**: Tài liệu đang trích dẫn `CM-PT3 Q45` làm ví dụ không được dùng `Scan`. Tuy nhiên, trong `CM-PT3 Q45` (bảng chỉ có 15 nhân viên, cần gửi email vào ngày kỷ niệm làm việc hàng năm theo lịch), đáp án đúng lại là **EventBridge chạy hàng ngày gọi Lambda `Scan` bảng + gửi SNS** (vì DynamoDB Streams chỉ bắt sự kiện thay đổi dữ liệu `INSERT/MODIFY/REMOVE`, không tự kích hoạt khi đến ngày trên lịch).
-> - **`TD-Set2 Q52` & `TD-Set2 Q63` ([Disaster_Recovery_Migration.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/Disaster_Recovery_Migration.md))**: Bộ đề Tutorials Dojo mới đã cập nhật đáp án cho bài toán mang ổ cứng di động (250 TB / 80 TB) đến điểm kết nối cáp quang tốc độ cao của AWS thành **AWS Data Transfer Terminal** (thay vì chỉ có Snowball Edge như các câu `CM-PT` và `U-PT`). Sẽ bổ sung cả hai và quy tắc nhận diện theo phương án đề bài.
-> - **`U-PT1 Q45` ([EBS_EFS_Storage.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/EBS_EFS_Storage.md))**: Bổ sung sự khác biệt giữa **đơn giá $/GB** (`S3 < EBS < EFS`) và **chi phí thực tế lưu 1 file 1 GB trên ổ EBS 100 GB đã cấp phát** (`S3 $0.023 < EFS $0.30 < EBS 100GB $8-$10` $\rightarrow$ đáp án `U-PT1 Q45` là `S3 < EFS < EBS`).
-> - **`U-PT2 Q18`, `U-PT1 Q22`, `U-PT3 Q39` ([ELB_and_ASG_High_Availability.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/ELB_and_ASG_High_Availability.md))**: Bổ sung thứ tự ưu tiên `OldestLaunchConfiguration` trước `OldestLaunchTemplate` (`U-PT2 Q18`), trạng thái `Standby` khi bảo trì máy chủ ASG (`U-PT1 Q22` - chọn 2 đáp án), và bài toán chia tỷ lệ % tải Cross-Zone Load Balancing (`U-PT3 Q39`: 1 máy ở AZ-A nhận 50% tải vs 4 máy ở AZ-B nhận 12.5%/máy khi tắt Cross-Zone).
-> - **`U-PT1 Q41` & Quy tắc 0-day Glacier ([S3_and_CloudFront_Storage.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/S3_and_CloudFront_Storage.md))**: Bổ sung vế thứ 2 của `U-PT1 Q41` (cấm chuyển từ `One Zone-IA` ngược lên `Standard-IA`) và làm rõ quy tắc: chuyển sang `Standard-IA / One Zone-IA` bắt buộc chờ tối thiểu **30 ngày**, nhưng chuyển thẳng từ `S3 Standard` sang **`Glacier Flexible Retrieval / Deep Archive` được phép chuyển ngay sau 0 ngày / 7 ngày / 10 ngày** (`TD-Set5 Q01`, `TD-Set8 Q10`, `CM-PT6 Q22`).
+> - **`TD-Set1 Q59` ([ECS_Fargate_Containers.md](./AWS_Services/ECS_Fargate_Containers.md))**: Tài liệu đang ghi giải pháp là `S3 -> SQS -> ECS Service Auto Scaling`, nhưng đáp án chuẩn của `TD-Set1 Q59` (effort tối thiểu để tăng task từ 1 khi có file S3 mới) là **`S3 PUT -> Amazon EventBridge Rule -> ECS Cluster (RunTask)`**. Sẽ tách rõ 2 mẫu kiến trúc này.
+> - **`TD-Set8 Q09` & `CM-PT5 Q63` ([Lambda_Serverless_Architecture.md](./AWS_Services/Lambda_Serverless_Architecture.md))**: Tài liệu đang gán `TD-Set8 Q09` cho `Provisioned Concurrency`, nhưng đáp án chuẩn cho dịch vụ Java trên Lambda cần giảm Cold Start với chi phí tối ưu nhất là **AWS Lambda SnapStart (Miễn phí)**.
+> - **`CM-PT3 Q45` ([DynamoDB_NoSQL_Databases.md](./AWS_Services/DynamoDB_NoSQL_Databases.md))**: Tài liệu đang trích dẫn `CM-PT3 Q45` làm ví dụ không được dùng `Scan`. Tuy nhiên, trong `CM-PT3 Q45` (bảng chỉ có 15 nhân viên, cần gửi email vào ngày kỷ niệm làm việc hàng năm theo lịch), đáp án đúng lại là **EventBridge chạy hàng ngày gọi Lambda `Scan` bảng + gửi SNS** (vì DynamoDB Streams chỉ bắt sự kiện thay đổi dữ liệu `INSERT/MODIFY/REMOVE`, không tự kích hoạt khi đến ngày trên lịch).
+> - **`TD-Set2 Q52` & `TD-Set2 Q63` ([Disaster_Recovery_Migration.md](./AWS_Services/Disaster_Recovery_Migration.md))**: Bộ đề Tutorials Dojo mới đã cập nhật đáp án cho bài toán mang ổ cứng di động (250 TB / 80 TB) đến điểm kết nối cáp quang tốc độ cao của AWS thành **AWS Data Transfer Terminal** (thay vì chỉ có Snowball Edge như các câu `CM-PT` và `U-PT`). Sẽ bổ sung cả hai và quy tắc nhận diện theo phương án đề bài.
+> - **`U-PT1 Q45` ([EBS_EFS_Storage.md](./AWS_Services/EBS_EFS_Storage.md))**: Bổ sung sự khác biệt giữa **đơn giá $/GB** (`S3 < EBS < EFS`) và **chi phí thực tế lưu 1 file 1 GB trên ổ EBS 100 GB đã cấp phát** (`S3 $0.023 < EFS $0.30 < EBS 100GB $8-$10` $\rightarrow$ đáp án `U-PT1 Q45` là `S3 < EFS < EBS`).
+> - **`U-PT2 Q18`, `U-PT1 Q22`, `U-PT3 Q39` ([ELB_and_ASG_High_Availability.md](./AWS_Services/ELB_and_ASG_High_Availability.md))**: Bổ sung thứ tự ưu tiên `OldestLaunchConfiguration` trước `OldestLaunchTemplate` (`U-PT2 Q18`), trạng thái `Standby` khi bảo trì máy chủ ASG (`U-PT1 Q22` - chọn 2 đáp án), và bài toán chia tỷ lệ % tải Cross-Zone Load Balancing (`U-PT3 Q39`: 1 máy ở AZ-A nhận 50% tải vs 4 máy ở AZ-B nhận 12.5%/máy khi tắt Cross-Zone).
+> - **`U-PT1 Q41` & Quy tắc 0-day Glacier ([S3_and_CloudFront_Storage.md](./AWS_Services/S3_and_CloudFront_Storage.md))**: Bổ sung vế thứ 2 của `U-PT1 Q41` (cấm chuyển từ `One Zone-IA` ngược lên `Standard-IA`) và làm rõ quy tắc: chuyển sang `Standard-IA / One Zone-IA` bắt buộc chờ tối thiểu **30 ngày**, nhưng chuyển thẳng từ `S3 Standard` sang **`Glacier Flexible Retrieval / Deep Archive` được phép chuyển ngay sau 0 ngày / 7 ngày / 10 ngày** (`TD-Set5 Q01`, `TD-Set8 Q10`, `CM-PT6 Q22`).
 > - **Hơn 35 mã câu hỏi bị trích dẫn nhầm số (`Hallucinated/Mismatched Question IDs`)**: Chỉnh sửa lại chính xác 100% mã câu hỏi theo đúng nội dung thực tế trong `Practices_Test/`.
 
 > [!NOTE]
@@ -27,7 +27,7 @@ Mục tiêu cuối cùng: Người học chỉ cần đọc hệ thống tài li
 > - Bổ sung mục `## 5. Bảng So Sánh Trong Hệ Sinh Thái AWS (Ecosystem Comparison)` cho 4 file đang chỉ có 7 mục (`AI_Machine_Learning_Services.md`, `APIGateway_Cognito_StepFunctions.md`, `CloudFormation_Systems_Manager.md`, `FSx_StorageGateway_HybridStorage.md`).
 > - Tinh gọn các phần trùng lặp API Gateway & DynamoDB trong `Lambda_Serverless_Architecture.md` (chuyển sang liên kết chéo tới 2 file chuyên đề riêng) để tập trung sâu vào Lambda.
 > - Chuẩn hóa định dạng: Xóa các dòng kẻ ngang `---` bị lặp 2–3 lần liên tiếp, xóa các dòng bảng bị lặp đúp, và escape ký hiệu tiền tệ `\$` ngoài khối code/math để không bị lỗi hiển thị KaTeX.
-> - Lưu ý: File [`Practices_Test/Udemy/udemy_pt5.md`](file:///d:/project/AWS_XBrain_Note/Practices_Test/Udemy/udemy_pt5.md) hiện có dung lượng `0 byte` (chưa có dữ liệu), nên kế hoạch sẽ ánh xạ toàn bộ 18 bộ đề đang có dữ liệu (`1,129 câu`).
+> - Lưu ý: Bộ Udemy PT5 không có dữ liệu và đã bị xóa khỏi repo (30/11/2026), nên kế hoạch sẽ ánh xạ toàn bộ 18 bộ đề đang có dữ liệu (`1,129 câu`).
 
 ---
 
@@ -46,7 +46,7 @@ flowchart LR
 
 ### Nhóm 1: Compute, Containers & Serverless (5 Files)
 
-#### [MODIFY] [EC2_Elastic_Compute_Cloud.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/EC2_Elastic_Compute_Cloud.md)
+#### [MODIFY] [EC2_Elastic_Compute_Cloud.md](./AWS_Services/EC2_Elastic_Compute_Cloud.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Làm rõ điều kiện **EC2 Hibernate**: Bắt buộc ổ Root EBS được mã hóa, RAM `< 150 GiB`, thời gian ngủ đông tối đa 60 ngày (`TD-Set3 Q24`, `TD-Set3 Q52`, `U-PT2 Q57`).
   - Làm rõ **EC2 Auto-Recovery (`recover` action)**: Giữ nguyên cả **Public IPv4** nếu máy đã có Public IPv4 (`U-PT3 Q27`), và không hỗ trợ máy dùng Instance Store (`U-PT3 Q41` $\rightarrow$ phải dùng ASG `Min=Max=Desired=1`).
@@ -65,7 +65,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [ELB_and_ASG_High_Availability.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/ELB_and_ASG_High_Availability.md)
+#### [MODIFY] [ELB_and_ASG_High_Availability.md](./AWS_Services/ELB_and_ASG_High_Availability.md)
 - **Hiệu đính & Chuẩn hóa**:
   - **Bẫy 4 (`U-PT2 Q18`)**: Bổ sung quy tắc ưu tiên hủy máy có **`OldestLaunchConfiguration` trước `OldestLaunchTemplate`** khi xét tie-breaker trong cùng AZ.
   - **Bẫy 1 (`U-PT1 Q22`)**: Bổ sung đáp án thứ 2 cho câu hỏi chọn 2 đáp án: Đưa máy chủ vào trạng thái **`Standby`** trước khi bảo trì.
@@ -83,7 +83,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [ECS_Fargate_Containers.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/ECS_Fargate_Containers.md)
+#### [MODIFY] [ECS_Fargate_Containers.md](./AWS_Services/ECS_Fargate_Containers.md)
 - **Hiệu đính & Chuẩn hóa**:
   - **Sửa Bẫy 8 (`TD-Set1 Q59`)**: Làm rõ đáp án chuẩn của `TD-Set1 Q59` là **`S3 PUT -> Amazon EventBridge Rule -> ECS Cluster (RunTask)`** (tốn ít công sức nhất khi chạy batch job theo từng sự kiện upload S3), đối lập với kiến trúc hàng đợi `S3 -> SQS -> ECS Service Auto Scaling` (`CM-PT6 Q64`, `TD-Set6 Q60`).
   - **Sửa trích dẫn `TD-Set6 Q46`**: Chuyển `TD-Set6 Q46` (và `U-PT3 Q33`) sang kịch bản **HPC trên ECS EC2 dùng EFS `Max I/O` + `Provisioned Throughput`**; gán **`CM-PT5 Q02`** cho chiến lược phân bổ `spread` placement strategy.
@@ -102,7 +102,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [Lambda_Serverless_Architecture.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/Lambda_Serverless_Architecture.md)
+#### [MODIFY] [Lambda_Serverless_Architecture.md](./AWS_Services/Lambda_Serverless_Architecture.md)
 - **Hiệu đính & Chuẩn hóa**:
   - **Sửa Bẫy 10 (`TD-Set8 Q09`, `CM-PT5 Q63`)**: Tách bạch rõ: Khi ứng dụng **Java trên Lambda** cần giảm Cold Start với **chi phí tối ưu nhất (miễn phí)** $\rightarrow$ chọn **AWS Lambda SnapStart** (`TD-Set8 Q09`, `CM-PT5 Q63`) kết hợp **CRaC Pre-Snapshot Hook** để tránh trùng ID ngẫu nhiên (`CM-PT1 Q27`); khi dùng ngôn ngữ khác hoặc đề bài không có SnapStart $\rightarrow$ chọn **Provisioned Concurrency** (`CM-PT4 Q18`, `U-PT3 Q43`).
   - Tinh gọn mục 2.4 (API Gateway) và 2.5 (DynamoDB) bị trùng lặp với 2 file chuyên đề riêng, thay bằng liên kết chuẩn và tập trung diện tích cho các cơ chế chuyên sâu của Lambda.
@@ -118,7 +118,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [APIGateway_Cognito_StepFunctions.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/APIGateway_Cognito_StepFunctions.md)
+#### [MODIFY] [APIGateway_Cognito_StepFunctions.md](./AWS_Services/APIGateway_Cognito_StepFunctions.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Bổ sung mục `## 5. Bảng So Sánh Trong Hệ Sinh Thái AWS (Ecosystem Comparison)` và danh mục `- [ ]` Learning Checklist để đủ chuẩn 8 phần.
   - Xóa nội dung lạc đề về **AWS App Runner** (vốn thuộc `ECS_Fargate_Containers.md` và đang trích dẫn sai `TD-Set2 Q55`, `TD-Set5 Q33`).
@@ -140,7 +140,7 @@ flowchart LR
 
 ### Nhóm 2: Storage, Databases & Migration/DR (6 Files)
 
-#### [MODIFY] [S3_and_CloudFront_Storage.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/S3_and_CloudFront_Storage.md)
+#### [MODIFY] [S3_and_CloudFront_Storage.md](./AWS_Services/S3_and_CloudFront_Storage.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Sửa trích dẫn nhầm tại dòng 368 (`TD-Set1 Q23`) và dòng 371 (`TD-Set1 Q37`).
   - Bổ sung vế thứ 2 của **`U-PT1 Q41`**: Không thể chuyển đổi Lifecycle từ `S3 One Zone-IA` ngược lên `S3 Standard-IA`.
@@ -165,7 +165,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [EBS_EFS_Storage.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/EBS_EFS_Storage.md)
+#### [MODIFY] [EBS_EFS_Storage.md](./AWS_Services/EBS_EFS_Storage.md)
 - **Hiệu đính & Chuẩn hóa**:
   - **Làm rõ bài toán chi phí `U-PT1 Q45`**: Phân biệt đơn giá mỗi GB (`S3 < EFS-IA < EBS < EFS Standard`) với chi phí lưu trữ 1 file nhỏ (1 GB) trên ổ EBS 100 GB đã cấp phát (`S3 $0.023 < EFS $0.30 < EBS 100GB $8-$10` $\rightarrow$ `S3 < EFS < EBS`).
   - Sửa trích dẫn `TD-Set6 Q04` về đúng tính năng **EBS Encryption by Default** cấp Region.
@@ -181,7 +181,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [FSx_StorageGateway_HybridStorage.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/FSx_StorageGateway_HybridStorage.md)
+#### [MODIFY] [FSx_StorageGateway_HybridStorage.md](./AWS_Services/FSx_StorageGateway_HybridStorage.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Bổ sung mục `## 5. Bảng So Sánh Trong Hệ Sinh Thái AWS (Ecosystem Comparison)` và danh mục `- [ ]` Learning Checklist để đủ chuẩn 8 phần.
   - Xóa dòng bị lặp đúp trong bảng Ma trận quyết định (dòng 356–357) và đồng bộ chú thích trạng thái khai tử của AWS Snowmobile (`U-PT2 Q48`).
@@ -198,7 +198,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [RDS_Aurora_Databases.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/RDS_Aurora_Databases.md)
+#### [MODIFY] [RDS_Aurora_Databases.md](./AWS_Services/RDS_Aurora_Databases.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Làm rõ giới hạn 16,000 IOPS của 1 ổ EBS `gp3` trên EC2 so với khả năng cấu hình độc lập 15,000–64,000 IOPS trên **RDS General Purpose SSD (`gp3`)** mà không cần tăng dung lượng GB hay mua `io1` (`CM-PT6 Q46`).
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -219,7 +219,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [DynamoDB_NoSQL_Databases.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/DynamoDB_NoSQL_Databases.md)
+#### [MODIFY] [DynamoDB_NoSQL_Databases.md](./AWS_Services/DynamoDB_NoSQL_Databases.md)
 - **Hiệu đính & Chuẩn hóa**:
   - **Sửa Bẫy 3 (`CM-PT3 Q45`)**: Giải thích rõ ngoại lệ của `CM-PT3 Q45`: Với bảng cực nhỏ (15 nhân viên) cần quét theo lịch hàng ngày để kiểm tra ngày kỷ niệm làm việc, dùng **EventBridge chạy hàng ngày gọi Lambda `Scan` + SNS** là đáp án chuẩn vì DynamoDB Streams chỉ kích hoạt khi có thao tác ghi/sửa/xóa dữ liệu, không tự chạy theo thời gian thực tế trên lịch.
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -232,7 +232,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [Disaster_Recovery_Migration.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/Disaster_Recovery_Migration.md)
+#### [MODIFY] [Disaster_Recovery_Migration.md](./AWS_Services/Disaster_Recovery_Migration.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Sửa trích dẫn nhầm tại dòng 287 (`TD-Set1 Q05` $\rightarrow$ `CM-PT1 Q05`) và dòng 289 (`TD-Set2 Q05` $\rightarrow$ `CM-PT2 Q05`).
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -248,7 +248,7 @@ flowchart LR
 
 ### Nhóm 3: Networking, DNS, Decoupling, Analytics & AI/ML (5 Files)
 
-#### [MODIFY] [VPC_Networking.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/VPC_Networking.md)
+#### [MODIFY] [VPC_Networking.md](./AWS_Services/VPC_Networking.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Sửa 7 mã câu hỏi bị trích dẫn nhầm (`TD-Set1 Q31` $\rightarrow$ `U-PT6 Q03`; `CM-PT1 Q14` cho Transit Gateway $\rightarrow$ `CM-PT1 Q60`; `TD-Set6 Q28 / TD-Set8 Q02` cho GWLB $\rightarrow$ `CM-PT2 Q48`, v.v.).
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -268,7 +268,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [Route53_DNS.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/Route53_DNS.md)
+#### [MODIFY] [Route53_DNS.md](./AWS_Services/Route53_DNS.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Sửa 4 mã câu hỏi bị trích dẫn nhầm (`TD-Set5 Q05`, `TD-Set2 Q02`, `TD-Set6 Q54`, `CM-PT5 Q18`).
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -282,7 +282,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [SQS_SNS_EventBridge_Decoupling.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/SQS_SNS_EventBridge_Decoupling.md)
+#### [MODIFY] [SQS_SNS_EventBridge_Decoupling.md](./AWS_Services/SQS_SNS_EventBridge_Decoupling.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Sửa 5 cụm mã câu hỏi bị trích dẫn nhầm (`TD-Set1 Q40`, `TD-Set4 Q14`, `TD-Set1 Q04`, `TD-Set2 Q47`, `TD-Set3 Q10`).
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -297,7 +297,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [Analytics_Big_Data_Services.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/Analytics_Big_Data_Services.md)
+#### [MODIFY] [Analytics_Big_Data_Services.md](./AWS_Services/Analytics_Big_Data_Services.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Sửa 2 trích dẫn nhầm (`TD-Set1 Q28`, `TD-Set1 Q36`) và bổ sung danh mục `- [ ]` Learning Checklist.
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -316,7 +316,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [AI_Machine_Learning_Services.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/AI_Machine_Learning_Services.md)
+#### [MODIFY] [AI_Machine_Learning_Services.md](./AWS_Services/AI_Machine_Learning_Services.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Bổ sung mục `## 5. Bảng So Sánh Trong Hệ Sinh Thái AWS (Ecosystem Comparison)` và danh mục `- [ ]` Learning Checklist để đủ chuẩn 8 phần.
   - Sửa 5 mã câu hỏi bị trích dẫn nhầm (`TD-Set5 Q12`, `TD-Set4 Q18`, `TD-Set4 Q50`, `TD-Set5 Q35`, `TD-Set3 Q46`).
@@ -332,7 +332,7 @@ flowchart LR
 
 ### Nhóm 4: Security, IAM, Observability, IaC & Governance (5 Files)
 
-#### [MODIFY] [IAM_Identity_and_Access_Management.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/IAM_Identity_and_Access_Management.md)
+#### [MODIFY] [IAM_Identity_and_Access_Management.md](./AWS_Services/IAM_Identity_and_Access_Management.md)
 - **Hiệu đính & Chuẩn hóa**:
   - **Sửa Bẫy 1 (`CM-PT1 Q09` vs `TD-Set1 Q14`)**: Phân biệt rõ `aws:PrincipalOrgID` (chỉ cho phép các tài khoản trong cùng AWS Organization - `TD-Set1 Q14`, `TD-Set3 Q39`, `CM-PT2 Q41`, `CM-PT5 Q56`, `U-PT1 Q43`) với `aws:SourceVpc` / `aws:SourceVpce` (chỉ cho phép truy cập từ 1 VPC cụ thể - `CM-PT1 Q09`).
   - **Sửa Bẫy 6 (`CM-PT6 Q57`)**: Giải thích đúng bài toán giao thoa Policy của `CM-PT6 Q57` (Allow `ec2:*`, `ds:*` kết hợp Explicit Deny `ds:Delete*` $\rightarrow$ User vẫn được phép xóa EC2 instances).
@@ -351,7 +351,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [KMS_Security_Encryption.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/KMS_Security_Encryption.md)
+#### [MODIFY] [KMS_Security_Encryption.md](./AWS_Services/KMS_Security_Encryption.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Làm rõ 3 quy tắc xoay vòng khóa KMS trong đề thi (`CM-PT3 Q65`, `CM-PT6 Q14`, `U-PT2 Q20`): (1) **AWS Managed Keys** tự động xoay vòng mỗi **1 năm (365 ngày)** không thể tắt; (2) **Customer Managed Keys (CMK)** bật tự động xoay vòng mỗi **1 năm** (hoặc xoay thủ công bằng cách đổi **Key Alias** sang CMK mới - `CM-PT3 Q65`); (3) **Imported Key Material (BYOK)** **không hỗ trợ tự động xoay vòng**, bắt buộc phải xoay vòng thủ công.
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:
@@ -368,7 +368,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [CloudWatch_CloudTrail_Observability.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/CloudWatch_CloudTrail_Observability.md)
+#### [MODIFY] [CloudWatch_CloudTrail_Observability.md](./AWS_Services/CloudWatch_CloudTrail_Observability.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Xóa dòng bảng bị lặp đúp tại dòng 255–256.
   - Sửa trích dẫn `TD-Set8 Q12` (thực tế là câu hỏi về **Amazon S3 Storage Lens** kiểm tra S3 Versioning toàn tổ chức; chuyển trích dẫn CloudTrail S3 Data Events sang **`TD-Set5 Q07`**).
@@ -388,7 +388,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [CloudFormation_Systems_Manager.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/CloudFormation_Systems_Manager.md)
+#### [MODIFY] [CloudFormation_Systems_Manager.md](./AWS_Services/CloudFormation_Systems_Manager.md)
 - **Hiệu đính & Chuẩn hóa**:
   - Bổ sung mục `## 5. Bảng So Sánh Trong Hệ Sinh Thái AWS (Ecosystem Comparison)` và danh mục `- [ ]` Learning Checklist để đủ chuẩn 8 phần.
   - Sửa trích dẫn nhầm cho `DeletionPolicy: Retain` thành **`TD-Set1 Q53`** và **`CM-PT4 Q64`**.
@@ -402,7 +402,7 @@ flowchart LR
 
 ---
 
-#### [MODIFY] [AWS_Well_Architected_Framework.md](file:///d:/project/AWS_XBrain_Note/AWS_Services/AWS_Well_Architected_Framework.md)
+#### [MODIFY] [AWS_Well_Architected_Framework.md](./AWS_Services/AWS_Well_Architected_Framework.md)
 - **Hiệu đính & Chuẩn hóa**:
   - **Cập nhật Bẫy 4 (`CM-PT3 Q05`, `U-PT6 Q06`)**: Bổ sung loại Savings Plan thứ 3 là **Amazon SageMaker Savings Plans**. Khi doanh nghiệp chạy cả **EC2, Fargate, Lambda VÀ SageMaker**, bắt buộc phải mua **2 gói Savings Plans**: **1 Compute Savings Plan** (cho EC2, Fargate, Lambda) + **1 SageMaker Savings Plan** (cho SageMaker).
 - **Bổ sung kiến thức & kịch bản từ `Practices_Test` (Đúng + Sai)**:

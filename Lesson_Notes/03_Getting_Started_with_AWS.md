@@ -258,9 +258,9 @@ flowchart TD
 ## 8. Nguồn Trích Dẫn Bài Giảng & Tài Liệu Liên Quan (Source References)
 
 - **Source Transcripts**:
-  - [08 - AWS Cloud Overview - Regions & AZ.md](../AWS_Resources/03%20-%20Getting%20started%20with%20AWS/08%20-%20AWS%20Cloud%20Overview%20-%20Regions%20%26%20AZ.md)
-  - [09 - [Important] AWS Console UI Update.md](../AWS_Resources/03%20-%20Getting%20started%20with%20AWS/09%20-%20%5BImportant%5D%20AWS%20Console%20UI%20Update.md)
-  - [10 - Tour of the AWS Console & Services in AWS.md](../AWS_Resources/03%20-%20Getting%20started%20with%20AWS/10%20-%20Tour%20of%20the%20AWS%20Console%20%26%20Services%20in%20AWS.md)
+  - [08 - AWS Cloud Overview - Regions & AZ.md](../AWS_Resources/aws-solution-architecture_transcripts/03%20-%20Getting%20started%20with%20AWS/08%20-%20AWS%20Cloud%20Overview%20-%20Regions%20%26%20AZ.md)
+  - [09 - [Important] AWS Console UI Update.md](../AWS_Resources/aws-solution-architecture_transcripts/03%20-%20Getting%20started%20with%20AWS/09%20-%20%5BImportant%5D%20AWS%20Console%20UI%20Update.md)
+  - [10 - Tour of the AWS Console & Services in AWS.md](../AWS_Resources/aws-solution-architecture_transcripts/03%20-%20Getting%20started%20with%20AWS/10%20-%20Tour%20of%20the%20AWS%20Console%20%26%20Services%20in%20AWS.md)
 - **Tài liệu tham chiếu nội bộ**:
   - [Bảng Thuật Ngữ Kỹ Thuật GLOSSARY.md](../GLOSSARY.md)
   - [AWS Well-Architected Framework](../AWS_Services/AWS_Well_Architected_Framework.md)
