@@ -363,7 +363,7 @@ Chi tiết: [Disaster_Recovery_Migration.md](./Disaster_Recovery_Migration.md), 
 * **AWS Compliance Programs / Customer Compliance Center**: danh mục chương trình tuân thủ, **dịch vụ "in scope"** theo từng chương trình (yêu cầu tuân thủ **khác nhau giữa các dịch vụ** & quốc gia/ngành).
 * **AWS Audit Manager**: tự động **thu thập bằng chứng** cho audit của **chính bạn** (khác Artifact = bằng chứng của AWS).
 * **AWS Config** (ghi lại cấu hình & đánh giá compliance rules), **AWS CloudTrail** (audit **ai gọi API gì, khi nào**), **Amazon CloudWatch** (metrics, logs, alarms), **IAM access reports** (credential report, Access Advisor, **IAM Access Analyzer**) — nhóm "governance & compliance" trong exam guide.
-* **Mã hóa**: **at rest** (KMS, CloudHSM, SSE-S3/SSE-KMS, EBS encryption) vs **in transit** (TLS, **ACM** certificates, VPN). Xem [KMS_Security_Encryption.md](./KMS_Security_Encryption.md), [Data_Protection_Secrets_Certificates.md](./Data_Protection_Secrets_Certificates.md).
+* **Mã hóa**: **at rest** (KMS, CloudHSM, SSE-S3/SSE-KMS, EBS encryption) vs **in transit** (TLS, **ACM** certificates, VPN). Xem [KMS_Security_Encryption.md](./KMS_Security_Encryption.md), [Data_Protection_Secrets_Certificates.md](./Security/Data_Protection_Secrets_Certificates.md).
 
 ### 2.15 AWS Marketplace & AWS Partner Network (APN)
 
@@ -667,9 +667,9 @@ Chi tiết GenAI: [GenAI_Bedrock_Agents_AgentCore.md](./GenAI_Bedrock_Agents_Age
 - 📖 [Cost Optimization & Database Migration](./Cost_Optimization_Database_Migration.md)
 - 📖 [Disaster Recovery & Migration](./Disaster_Recovery_Migration.md)
 - 📖 [IAM — Identity and Access Management](./IAM_Identity_and_Access_Management.md)
-- 📖 [Multi-Account Governance & Control Tower](./Multi_Account_Governance_ControlTower.md)
-- 📖 [Security Detection & Response Services](./Security_Detection_Response_Services.md)
-- 📖 [Network Security: WAF, Shield, Firewall](./Network_Security_WAF_Shield_Firewall.md)
+- 📖 [Multi-Account Governance & Control Tower](./Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
+- 📖 [Security Detection & Response Services](./Security/Security_Detection_Response_Services.md)
+- 📖 [Network Security: WAF, Shield, Firewall](./Security/Network_Security_WAF_Shield_Firewall.md)
 - 📖 [CloudWatch, CloudTrail & Observability](./CloudWatch_CloudTrail_Observability.md)
 - 📖 [EC2 — Elastic Compute Cloud](./EC2_Elastic_Compute_Cloud.md) · [S3 & CloudFront](./S3_and_CloudFront_Storage.md) · [VPC Networking](./VPC_Networking.md)
 - 📖 [AI & Machine Learning Services](./AI_Machine_Learning_Services.md) · [AI/ML Fundamentals & Responsible AI](./AI_ML_Fundamentals_Responsible_AI.md) · [AI Business Strategy & Value](./AI_Business_Strategy_Value.md)

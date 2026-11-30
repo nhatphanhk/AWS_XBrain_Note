@@ -2,12 +2,14 @@
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AI/ML Solutions Architect (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu 100% thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, Machine Learning Specialty**) và thiết kế giải pháp AI ứng dụng cấp độ doanh nghiệp (**Enterprise-grade AI Solutions**).  
+> **Mục tiêu học tập.** Chọn dịch vụ AI theo bài toán và xác định khi nào cần huấn luyện, đánh giá hoặc tự vận hành mô hình.
 > **Các bài giảng liên quan**: Chương 22 (Machine Learning on AWS: SageMaker, Rekognition, Comprehend, Transcribe, Translate, Textract, Polly, Lex, Kendra).
 
 ---
 
 ## 1. Tổng Quan Hệ Sinh Thái AI/ML Trên AWS (Service Overview)
+
+Để học theo vai trò, bắt đầu bằng [nền tảng và responsible AI](./AI_ML_Fundamentals_Responsible_AI.md). Khi đánh giá hiệu quả đầu tư, đọc [chiến lược kinh doanh AI](./AI_Business_Strategy_Value.md). Khi xây ứng dụng, chọn [Bedrock và AgentCore](./GenAI_Bedrock_Agents_AgentCore.md) cho luồng GenAI, hoặc [SageMaker và MLOps](./AI_ML/SageMaker_ML_Engineering_MLOps.md) cho chu trình huấn luyện, triển khai và giám sát mô hình.
 
 ### 1. Kim Tự Tháp 3 Tầng Dịch Vụ AI/ML của AWS
 

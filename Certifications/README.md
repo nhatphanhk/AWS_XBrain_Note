@@ -71,7 +71,7 @@ flowchart LR
 
 | Loại | Đường dẫn |
 |---|---|
-| Deep-dive dịch vụ (chuẩn 8 phần) | [`AWS_Services/`](../AWS_Services/) · Bản đồ: [`_KNOWLEDGE_MAP.md`](../AWS_Services/_KNOWLEDGE_MAP.md) |
+| Deep-dive dịch vụ (chuẩn 8 phần) | [Chọn chuyên đề theo 12 chứng chỉ](../AWS_Services/README.md) · [Tra cứu theo kịch bản đề thi](../AWS_Services/_KNOWLEDGE_MAP.md) |
 | Data Engineering (DEA-C01) | [`AWS_Services/Data_Engineering/`](../AWS_Services/Data_Engineering/) |
 | Ghi chú bài học SAA | [`Lesson_Notes/`](../Lesson_Notes/) |
 | Phản xạ từ khóa chung | [`KEYWORD_QUICK_SELECT/`](../KEYWORD_QUICK_SELECT/README.md) · Cập nhật dịch vụ: [`15_SERVICE_UPDATES_2024_2026.md`](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md) |

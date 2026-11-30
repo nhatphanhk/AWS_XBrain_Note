@@ -1,6 +1,6 @@
 # 🗺️ Master Knowledge Map: Bản Đồ Tri Thức Đồng Bộ Đề Thi & Tài Liệu AWS Services
 
-> **Tài liệu chuẩn hóa kiến trúc & luyện thi cấp cao**: Bảng tổng hợp liên kết toàn diện giữa **1,129+ câu hỏi đề thi thực hành** (*Cloud_Mentor PT1–PT6*, *Tutorials Dojo Set 1–6 & Set 8*, *Udemy PT1–PT4 & PT6*) và hệ thống **23 tài liệu chuyên sâu** trong thư mục `AWS_Services`.  
+> Bản đồ này liên kết câu hỏi thực hành với các kịch bản kiến trúc. Để chọn chuyên đề dịch vụ, bài thực hành và tiêu chí tự đánh giá cho từng chứng chỉ, xem [mục lục kiến thức của 12 chứng chỉ](./README.md).
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (bảo lưu thuật ngữ kiến trúc AWS chuẩn quốc tế).  
 > **Mục tiêu**: Tra cứu tức thì giải pháp kiến trúc, bẫy thi và tài liệu tương ứng cho mọi kịch bản xuất hiện trong kỳ thi **AWS Certified Solutions Architect (SAA-C03, SAP-C02)**.
 

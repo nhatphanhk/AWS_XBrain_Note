@@ -3,7 +3,7 @@
 > **Phạm vi**: Amazon Bedrock end-to-end (cập nhật 11/2026) — model catalog & lựa chọn model, Converse/InvokeModel/streaming, inference parameters, On-Demand / Service Tiers / Provisioned Throughput / Batch / Cross-Region Inference, Prompt Caching, Intelligent Prompt Routing, Prompt Management & Flows, **Knowledge Bases (RAG)**, **Bedrock Agents (Classic)**, **Amazon Bedrock AgentCore**, MCP/A2A, **Guardrails**, Model Customization, Model Evaluation, bảo mật GenAI (IAM, PrivateLink, KMS, logging, OWASP LLM Top 10), Amazon Q / Amazon Quick, SageMaker JumpStart vs Bedrock.
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (giữ nguyên thuật ngữ, API, tham số AWS bằng tiếng Anh).
 > **Phục vụ kỳ thi**: **AIP-C01 – Generative AI Developer Professional** (trọng tâm, đi sâu) · **AIF-C01 – AI Practitioner** · **AIB-C01 – AI Business Strategist** · **SCS-C03 – Security Specialty** (phần bảo mật GenAI) · bổ trợ SAA-C03/SAP-C03/DVA-C03.
-> **Không trùng lặp**: các dịch vụ AI tầng ứng dụng (Rekognition, Textract, Comprehend, Transcribe, Lex, Polly, Kendra…) xem tại [AI_Machine_Learning_Services.md](./AI_Machine_Learning_Services.md); SageMaker/MLOps xem [SageMaker_ML_Engineering_MLOps.md](./SageMaker_ML_Engineering_MLOps.md); khái niệm AI/ML nền tảng & Responsible AI xem [AI_ML_Fundamentals_Responsible_AI.md](./AI_ML_Fundamentals_Responsible_AI.md).
+> **Không trùng lặp**: các dịch vụ AI tầng ứng dụng (Rekognition, Textract, Comprehend, Transcribe, Lex, Polly, Kendra…) xem tại [AI_Machine_Learning_Services.md](./AI_Machine_Learning_Services.md); SageMaker/MLOps xem [SageMaker_ML_Engineering_MLOps.md](./AI_ML/SageMaker_ML_Engineering_MLOps.md); khái niệm AI/ML nền tảng & Responsible AI xem [AI_ML_Fundamentals_Responsible_AI.md](./AI_ML_Fundamentals_Responsible_AI.md).
 
 ---
 
@@ -699,15 +699,15 @@ flowchart LR
 - 📖 [Dịch vụ AI/ML tầng ứng dụng (Rekognition, Textract, Comprehend, Lex, Kendra…)](./AI_Machine_Learning_Services.md)
 - 📖 [Nền tảng AI/ML & Responsible AI](./AI_ML_Fundamentals_Responsible_AI.md)
 - 📖 [Chiến lược kinh doanh & giá trị AI (AIB-C01)](./AI_Business_Strategy_Value.md)
-- 📖 [SageMaker ML Engineering & MLOps](./SageMaker_ML_Engineering_MLOps.md)
+- 📖 [SageMaker ML Engineering & MLOps](./AI_ML/SageMaker_ML_Engineering_MLOps.md)
 - 📖 [GenAI, RAG, Vector Stores & SageMaker cho Data Engineering](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md)
 - 📖 [OpenSearch, QuickSight & BI Analytics](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md)
 - 📖 [Redshift Data Warehouse Deep Dive](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md)
 - 📖 [Lambda & Serverless](./Lambda_Serverless_Architecture.md) · [API Gateway, Cognito & Step Functions](./APIGateway_Cognito_StepFunctions.md)
-- 📖 [IAM](./IAM_Identity_and_Access_Management.md) · [KMS & Encryption](./KMS_Security_Encryption.md) · [Data Protection, Secrets & Certificates](./Data_Protection_Secrets_Certificates.md)
-- 📖 [Security Detection & Response](./Security_Detection_Response_Services.md) · [Network Security: WAF, Shield, Firewall](./Network_Security_WAF_Shield_Firewall.md) · [VPC Networking](./VPC_Networking.md)
-- 📖 [CloudWatch, CloudTrail & Observability](./CloudWatch_CloudTrail_Observability.md) · [Multi-Account Governance & Control Tower](./Multi_Account_Governance_ControlTower.md)
-- 📖 [Developer SDK & Serverless Dev](./Developer_SDK_Serverless_Dev.md) · [Cost Optimization](./Cost_Optimization_Database_Migration.md)
+- 📖 [IAM](./IAM_Identity_and_Access_Management.md) · [KMS & Encryption](./KMS_Security_Encryption.md) · [Data Protection, Secrets & Certificates](./Security/Data_Protection_Secrets_Certificates.md)
+- 📖 [Security Detection & Response](./Security/Security_Detection_Response_Services.md) · [Network Security: WAF, Shield, Firewall](./Security/Network_Security_WAF_Shield_Firewall.md) · [VPC Networking](./VPC_Networking.md)
+- 📖 [CloudWatch, CloudTrail & Observability](./CloudWatch_CloudTrail_Observability.md) · [Multi-Account Governance & Control Tower](./Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
+- 📖 [Developer SDK & Serverless Dev](./Development_and_Operations/Developer_SDK_Serverless_Dev.md) · [Cost Optimization](./Cost_Optimization_Database_Migration.md)
 - 📖 Chứng chỉ: [AIF-C01](../Certifications/02_AIF-C01_AI_Practitioner/) · [AIB-C01](../Certifications/03_AIB-C01_AI_Business_Strategist/) · [AIP-C01](../Certifications/11_AIP-C01_GenAI_Developer_Professional/) · [SCS-C03](../Certifications/12_SCS-C03_Security_Specialty/)
 - 📖 [Bản Đồ Tri Thức Master](./_KNOWLEDGE_MAP.md)
 - 🌐 Tài liệu chính thức: [Amazon Bedrock User Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html) · [Amazon Bedrock AgentCore Developer Guide](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html) · [Bedrock Agents Classic maintenance mode](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html) · [Service tiers](https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html) · [Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) · [Exam guides](https://docs.aws.amazon.com/aws-certification/latest/examguides/aws-certification-exam-guides.html) · [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)

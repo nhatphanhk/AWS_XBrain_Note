@@ -211,7 +211,7 @@ Supervised ML học **mapping từ dữ liệu lịch sử**: nếu quyết đ�
 
 #### 3. Tài liệu liên quan
 - [AI_ML_Fundamentals_Responsible_AI.md](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md) – AI/ML fundamentals & Responsible AI
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 
 ---
 
@@ -464,7 +464,7 @@ AI khác phần mềm truyền thống: hiệu năng **suy giảm theo thời gi
 - **D.** Assume that the model will self-correct, because all ML models automatically learn from every prediction they make in production. — **Sai:** Phần lớn model trong production **không tự học** từ prediction; chúng cố định cho đến khi được retrain có chủ đích.
 
 #### 3. Tài liệu liên quan
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 - [AI_ML_Fundamentals_Responsible_AI.md](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md) – AI/ML fundamentals & Responsible AI
 
 ---
@@ -1234,7 +1234,7 @@ Which option will reduce the cost of this workload the MOST?
 
 #### 3. Tài liệu liên quan
 - [Cost_Optimization_Database_Migration.md](../../AWS_Services/Cost_Optimization_Database_Migration.md) – Cost optimization, Savings Plans
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 
 ---
 
@@ -1347,7 +1347,7 @@ Các dimension của Responsible AI theo AWS: fairness, explainability, privacy 
 
 #### 3. Tài liệu liên quan
 - [AI_ML_Fundamentals_Responsible_AI.md](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md) – AI/ML fundamentals & Responsible AI
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 
 ---
 
@@ -1383,7 +1383,7 @@ Which responsible AI dimension does this requirement address MOST directly?
 
 #### 3. Tài liệu liên quan
 - [AI_ML_Fundamentals_Responsible_AI.md](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md) – AI/ML fundamentals & Responsible AI
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 
 ---
 
@@ -1496,7 +1496,7 @@ Cần **human oversight** khi quyết định AI có **tác động lớn** đ�
 
 #### 3. Tài liệu liên quan
 - [AI_ML_Fundamentals_Responsible_AI.md](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md) – AI/ML fundamentals & Responsible AI
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 
 ---
 
@@ -1568,7 +1568,7 @@ AI governance hiệu quả cần **cross-functional representation** (business, 
 
 #### 3. Tài liệu liên quan
 - [AI_Business_Strategy_Value.md](../../AWS_Services/AI_Business_Strategy_Value.md) – AI business strategy, KPI, ROI, CAF-AI
-- [Multi_Account_Governance_ControlTower.md](../../AWS_Services/Multi_Account_Governance_ControlTower.md) – Governance ở quy mô enterprise
+- [Multi_Account_Governance_ControlTower.md](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) – Governance ở quy mô enterprise
 
 ---
 
@@ -1604,7 +1604,7 @@ Bước đầu tiên để quản lý **regulatory compliance risk** cho AI là 
 
 #### 3. Tài liệu liên quan
 - [AI_Business_Strategy_Value.md](../../AWS_Services/AI_Business_Strategy_Value.md) – AI business strategy, KPI, ROI, CAF-AI
-- [Data_Protection_Secrets_Certificates.md](../../AWS_Services/Data_Protection_Secrets_Certificates.md) – Data protection, encryption
+- [Data_Protection_Secrets_Certificates.md](../../AWS_Services/Security/Data_Protection_Secrets_Certificates.md) – Data protection, encryption
 
 ---
 
@@ -1686,7 +1686,7 @@ Ngoài ra: audit logging, data classification, chính sách sử dụng công c�
 - **E.** Disable audit logging to reduce storage costs. — **Sai:** Audit log là thiết yếu cho điều tra sự cố và compliance.
 
 #### 3. Tài liệu liên quan
-- [Data_Protection_Secrets_Certificates.md](../../AWS_Services/Data_Protection_Secrets_Certificates.md) – Data protection, encryption
+- [Data_Protection_Secrets_Certificates.md](../../AWS_Services/Security/Data_Protection_Secrets_Certificates.md) – Data protection, encryption
 - [GenAI_Bedrock_Agents_AgentCore.md](../../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md) – Amazon Bedrock, Guardrails, Knowledge Bases, Agents, AgentCore
 
 ---
@@ -1799,7 +1799,7 @@ What is the BEST response?
 - **D.** Disagree, and replace the model with a rule-based system, because rule-based systems can never be biased. — **Sai:** Rule-based system cũng có thể mã hóa bias của người viết rule; thay model không giải quyết nhu cầu giám sát.
 
 #### 3. Tài liệu liên quan
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 - [AI_ML_Fundamentals_Responsible_AI.md](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md) – AI/ML fundamentals & Responsible AI
 
 ---
@@ -1921,7 +1921,7 @@ Which risk does this scenario illustrate, and what is the BEST mitigation?
 
 #### 3. Tài liệu liên quan
 - [Data_Engineering_Fundamentals.md](../../AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md) – Data quality, data governance, data silos
-- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
+- [SageMaker_ML_Engineering_MLOps.md](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) – Amazon SageMaker AI, Clarify, Model Monitor, MLOps
 
 ---
 
@@ -2105,7 +2105,7 @@ What will MOST effectively resolve this issue and prevent similar delays?
 
 #### 3. Tài liệu liên quan
 - [Data_Engineering_Fundamentals.md](../../AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md) – Data quality, data governance, data silos
-- [Multi_Account_Governance_ControlTower.md](../../AWS_Services/Multi_Account_Governance_ControlTower.md) – Governance ở quy mô enterprise
+- [Multi_Account_Governance_ControlTower.md](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) – Governance ở quy mô enterprise
 
 ---
 
@@ -2444,7 +2444,7 @@ Which approach is MOST appropriate?
 
 #### 3. Tài liệu liên quan
 - [AI_Business_Strategy_Value.md](../../AWS_Services/AI_Business_Strategy_Value.md) – AI business strategy, KPI, ROI, CAF-AI
-- [Multi_Account_Governance_ControlTower.md](../../AWS_Services/Multi_Account_Governance_ControlTower.md) – Governance ở quy mô enterprise
+- [Multi_Account_Governance_ControlTower.md](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) – Governance ở quy mô enterprise
 
 ---
 

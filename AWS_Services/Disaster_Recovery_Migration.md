@@ -550,6 +550,19 @@ Chi Phí Rẻ Nhất / RTO-RPO Lâu Nhất                Chi Phí Đắt Nhất
 
 ## 3. Kiến Trúc Thực Tế và Luồng Vận Hành (Production Architecture & Workflow)
 
+### Tổ chức migration wave khi nhiều ứng dụng dùng chung dữ liệu (SAP-C03)
+
+Một cửa hàng có checkout và sổ kho cùng cập nhật một database trong giao dịch đồng bộ. Báo cáo đêm chỉ đọc bản export. Thu thập luồng gọi, chủ sở hữu, dung lượng và thời điểm batch từ cả số liệu quan sát lẫn nhóm ứng dụng. Xếp checkout, sổ kho và database vào cùng nhóm phụ thuộc. Có thể chuyển báo cáo ở wave khác nếu kiểm tra được hợp đồng dữ liệu và kết nối qua giai đoạn chuyển tiếp. Lịch chuyển còn phụ thuộc vào cửa sổ dừng ghi, đường mạng và khả năng hỗ trợ của đội trực. [AWS Prescriptive Guidance về lập wave](https://docs.aws.amazon.com/prescriptive-guidance/latest/application-portfolio-assessment-guide/wave-planning.html)
+
+| Mốc trong runbook | Người chịu trách nhiệm | Bằng chứng để đi tiếp |
+|---|---|---|
+| Trước cutover | Chủ ứng dụng và nhóm nền tảng | Kiểm thử giao dịch trên đích, xác nhận DNS, quyền, dung lượng, backup và thời gian khôi phục qua diễn tập. |
+| Khóa ghi tại nguồn | Chủ database | Dừng cả worker và batch có quyền ghi. Chờ giao dịch cuối tới đích, rồi đối chiếu mã giao dịch và tổng tiền ở cùng mốc. |
+| Mở lưu lượng tại đích | Chủ ứng dụng | Kiểm tra luồng đặt hàng từ đầu đến cuối. Ghi thời điểm đích bắt đầu nhận ghi để biết dữ liệu nào cần chuyển ngược nếu rollback. |
+| Bàn giao vận hành | Trưởng ca | Đối soát sau cutover, theo dõi lỗi và backlog qua một chu kỳ nghiệp vụ. Chỉ kết thúc sao chép khi người có thẩm quyền chấp nhận kết quả. |
+
+**Bài tập quyết định.** Cửa sổ gián đoạn là 30 phút. Ở phút 18, kiểm thử phát hiện chênh hai đơn và hệ thống đích đã nhận đơn mới. Quay về nguồn cần ít nhất 15 phút theo diễn tập. Hãy xác định (1) thời điểm quyết định rollback muộn nhất trong kế hoạch ban đầu và (2) điều phải xác minh trước khi ghi lại tại nguồn. **Đối chiếu:** phút 15 là mốc muộn nhất ngay cả khi chưa tính dự phòng. Ở phút 18, trưởng ca phải báo nguy cơ vượt cửa sổ, xác định nguồn dữ liệu chuẩn, đối soát các đơn mới và chọn sửa tiếp ở đích hoặc đồng bộ ngược trước khi mở lại nguồn. Chỉ đổi DNS sẽ để hai phía giữ lịch sử giao dịch khác nhau. [AWS hướng dẫn cutover và rollback sau khi đã có dữ liệu mới](https://docs.aws.amazon.com/prescriptive-guidance/latest/best-practices-migration-cutover/cutover-stage.html)
+
 ### Quy Trình Tự Động Chuyển Đổi Dự Phòng Đa Vùng (Cross-Region DR Failover) với Route 53 & RDS
 
 ```mermaid

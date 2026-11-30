@@ -62,7 +62,7 @@ Which cloud deployment model is the company using?
 - **D. Cloud (all-in cloud)** — Mô hình cloud (all-in / cloud-native) nghĩa là toàn bộ workload chạy trên cloud – ở đây vẫn còn hệ thống on-premises.
 
 #### 3. Tài liệu liên quan
-- [Hybrid & Advanced Networking](../../AWS_Services/Hybrid_Advanced_Networking.md)
+- [Hybrid & Advanced Networking](../../AWS_Services/Enterprise_Architecture/Hybrid_Advanced_Networking.md)
 - [Cloud Foundations, Billing & Support](../../AWS_Services/Cloud_Foundations_Billing_Support.md)
 
 ---
@@ -289,7 +289,7 @@ Which TWO actions encrypt data at rest? (Choose TWO.)
 
 #### 3. Tài liệu liên quan
 - [KMS & Encryption](../../AWS_Services/KMS_Security_Encryption.md)
-- [Data Protection – Secrets & Certificates](../../AWS_Services/Data_Protection_Secrets_Certificates.md)
+- [Data Protection – Secrets & Certificates](../../AWS_Services/Security/Data_Protection_Secrets_Certificates.md)
 
 ---
 
@@ -546,7 +546,7 @@ Which AWS service BEST meets these requirements?
 - **D. AWS Certificate Manager (ACM)** — ACM cấp và quản lý **TLS/SSL certificates**, không lưu mật khẩu database.
 
 #### 3. Tài liệu liên quan
-- [Data Protection – Secrets & Certificates](../../AWS_Services/Data_Protection_Secrets_Certificates.md)
+- [Data Protection – Secrets & Certificates](../../AWS_Services/Security/Data_Protection_Secrets_Certificates.md)
 - [IAM – Identity and Access Management](../../AWS_Services/IAM_Identity_and_Access_Management.md)
 
 ---
@@ -1057,7 +1057,7 @@ Where can the company download these documents on demand?
 - **D. AWS Config** — AWS Config ghi lại và đánh giá cấu hình tài nguyên của khách hàng, không chứa báo cáo tuân thủ của AWS.
 
 #### 3. Tài liệu liên quan
-- [Security Detection & Response Services](../../AWS_Services/Security_Detection_Response_Services.md)
+- [Security Detection & Response Services](../../AWS_Services/Security/Security_Detection_Response_Services.md)
 - [Cloud Foundations, Billing & Support](../../AWS_Services/Cloud_Foundations_Billing_Support.md)
 
 ---
@@ -1167,7 +1167,7 @@ Which option meets these requirements?
 - **D. Amazon CloudFront** — CloudFront là CDN phân phối nội dung, không phải giải pháp kết nối mạng hybrid.
 
 #### 3. Tài liệu liên quan
-- [Hybrid & Advanced Networking](../../AWS_Services/Hybrid_Advanced_Networking.md)
+- [Hybrid & Advanced Networking](../../AWS_Services/Enterprise_Architecture/Hybrid_Advanced_Networking.md)
 - [VPC Networking](../../AWS_Services/VPC_Networking.md)
 
 ---
@@ -1348,7 +1348,7 @@ Which service should the company use?
 - **C. AWS Shield Standard** — Shield Standard **tự động, miễn phí** bảo vệ trước các tấn công DDoS phổ biến ở layer 3/4, nhưng **không** có Shield Response Team (SRT) và **không** có DDoS cost protection.
 
 #### 3. Tài liệu liên quan
-- [Network Security – WAF, Shield, Firewall Manager](../../AWS_Services/Network_Security_WAF_Shield_Firewall.md)
+- [Network Security – WAF, Shield, Firewall Manager](../../AWS_Services/Security/Network_Security_WAF_Shield_Firewall.md)
 
 ---
 
@@ -1719,7 +1719,7 @@ Which service meets these requirements?
 - **C. Amazon GuardDuty** — GuardDuty phát hiện **hoạt động độc hại** từ logs, không kiểm tra best practice cấu hình hay chi phí.
 
 #### 3. Tài liệu liên quan
-- [Security Detection & Response Services](../../AWS_Services/Security_Detection_Response_Services.md)
+- [Security Detection & Response Services](../../AWS_Services/Security/Security_Detection_Response_Services.md)
 - [Cloud Foundations, Billing & Support](../../AWS_Services/Cloud_Foundations_Billing_Support.md)
 
 ---
@@ -1756,7 +1756,7 @@ Which AWS service should the company use?
 
 #### 3. Tài liệu liên quan
 - [IAM – Identity and Access Management](../../AWS_Services/IAM_Identity_and_Access_Management.md)
-- [Multi-Account Governance & Control Tower](../../AWS_Services/Multi_Account_Governance_ControlTower.md)
+- [Multi-Account Governance & Control Tower](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
 
 ---
 
@@ -2054,7 +2054,7 @@ Which TWO benefits does consolidated billing provide? (Choose TWO.)
 - **D. Each member account receives AWS Business Support+ at no additional cost** — Support plans được tính **theo từng tài khoản**; consolidated billing không cung cấp support miễn phí.
 
 #### 3. Tài liệu liên quan
-- [Multi-Account Governance & Control Tower](../../AWS_Services/Multi_Account_Governance_ControlTower.md)
+- [Multi-Account Governance & Control Tower](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
 - [Cost Optimization & Database Migration](../../AWS_Services/Cost_Optimization_Database_Migration.md)
 
 ---
@@ -2128,7 +2128,7 @@ Which AWS service meets these requirements?
 
 #### 3. Tài liệu liên quan
 - [CloudWatch, CloudTrail & Observability](../../AWS_Services/CloudWatch_CloudTrail_Observability.md)
-- [Multi-Account Governance & Control Tower](../../AWS_Services/Multi_Account_Governance_ControlTower.md)
+- [Multi-Account Governance & Control Tower](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
 
 ---
 
@@ -2245,7 +2245,7 @@ Which TWO AWS services should the team use? (Choose TWO.)
 - **E. AWS Shield Standard** — Shield Standard chỉ bảo vệ DDoS.
 
 #### 3. Tài liệu liên quan
-- [Security Detection & Response Services](../../AWS_Services/Security_Detection_Response_Services.md)
+- [Security Detection & Response Services](../../AWS_Services/Security/Security_Detection_Response_Services.md)
 
 ---
 
@@ -2280,7 +2280,7 @@ Khách hàng **kiểm soát vị trí lưu trữ dữ liệu** bằng cách ch�
 - **D. Store the data in Amazon CloudFront edge locations in Germany** — CloudFront edge locations dùng để **cache** nội dung gần người dùng, không phải nơi lưu trữ dữ liệu gốc, và không kiểm soát được data residency theo cách này.
 
 #### 3. Tài liệu liên quan
-- [Multi-Account Governance & Control Tower](../../AWS_Services/Multi_Account_Governance_ControlTower.md)
+- [Multi-Account Governance & Control Tower](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
 - [Cloud Foundations, Billing & Support](../../AWS_Services/Cloud_Foundations_Billing_Support.md)
 
 ---
@@ -2355,7 +2355,7 @@ Which AWS service should the company use?
 - **D. Security groups** — Security groups lọc theo **IP/port/protocol** (layer 3/4), không đọc được nội dung HTTP và không có rate limiting.
 
 #### 3. Tài liệu liên quan
-- [Network Security – WAF, Shield, Firewall Manager](../../AWS_Services/Network_Security_WAF_Shield_Firewall.md)
+- [Network Security – WAF, Shield, Firewall Manager](../../AWS_Services/Security/Network_Security_WAF_Shield_Firewall.md)
 
 ---
 
@@ -2429,8 +2429,8 @@ Which service should the team use?
 - **D. Amazon Detective** — Detective dùng để điều tra sự cố bảo mật, không quản lý firewall rules.
 
 #### 3. Tài liệu liên quan
-- [Network Security – WAF, Shield, Firewall Manager](../../AWS_Services/Network_Security_WAF_Shield_Firewall.md)
-- [Multi-Account Governance & Control Tower](../../AWS_Services/Multi_Account_Governance_ControlTower.md)
+- [Network Security – WAF, Shield, Firewall Manager](../../AWS_Services/Security/Network_Security_WAF_Shield_Firewall.md)
+- [Multi-Account Governance & Control Tower](../../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md)
 
 ---
 

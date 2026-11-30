@@ -131,7 +131,7 @@ flowchart LR
 
 **Nguồn model (Task 1.3)**: (1) **Pre-trained open-source** (Hugging Face, JumpStart, Bedrock Marketplace); (2) **FM thương mại qua API** (Bedrock); (3) **Train custom model** từ đầu (SageMaker). **Cách dùng model trong production**: **managed API service** (Bedrock — serverless, không quản hạ tầng) vs **self-hosted API** (SageMaker endpoint, EC2/EKS — kiểm soát tối đa, tự vận hành).
 
-**MLOps (Task 1.3)** = DevOps cho ML: *experimentation* có tracking, **quy trình lặp lại được (repeatable)** qua pipeline, **hệ thống scalable**, **quản lý technical debt**, **production readiness**, **model monitoring**, **model re-training** tự động. Công cụ: **SageMaker Pipelines** (CI/CD cho ML), **Model Registry** (version + approval status), **Managed MLflow**, **Projects** (template MLOps). Chi tiết: [SageMaker_ML_Engineering_MLOps.md](./SageMaker_ML_Engineering_MLOps.md).
+**MLOps (Task 1.3)** = DevOps cho ML: *experimentation* có tracking, **quy trình lặp lại được (repeatable)** qua pipeline, **hệ thống scalable**, **quản lý technical debt**, **production readiness**, **model monitoring**, **model re-training** tự động. Công cụ: **SageMaker Pipelines** (CI/CD cho ML), **Model Registry** (version + approval status), **Managed MLflow**, **Projects** (template MLOps). Chi tiết: [SageMaker_ML_Engineering_MLOps.md](./AI_ML/SageMaker_ML_Engineering_MLOps.md).
 
 ### 4. Đánh giá model ML cổ điển (Model Evaluation Metrics)
 
@@ -435,7 +435,7 @@ Guardrails có 2 tier: **Classic** và **Standard** (đa ngôn ngữ, mạnh hơ
 | Lọc input/output, PII, toxicity, hallucination | **Amazon Bedrock Guardrails** |
 | Quản lý secrets (API key bên thứ ba) | **AWS Secrets Manager** |
 | Audit trail | **AWS CloudTrail** (API calls), **Bedrock Model Invocation Logging** (prompt + response → CloudWatch Logs/S3) |
-| Phát hiện mối đe dọa | Amazon GuardDuty, Security Hub (xem [Security_Detection_Response_Services.md](./Security_Detection_Response_Services.md)) |
+| Phát hiện mối đe dọa | Amazon GuardDuty, Security Hub (xem [Security_Detection_Response_Services.md](./Security/Security_Detection_Response_Services.md)) |
 
 **Data lineage & source citation (Task 5.1)**: ghi lại **nguồn gốc dữ liệu** (data origins), các bước biến đổi, dataset nào train model nào → **SageMaker ML Lineage Tracking**, **AWS Glue Data Catalog** (data cataloging), **SageMaker Model Cards**, **Amazon SageMaker Catalog/DataZone** (data governance); với RAG: **citations** trỏ về tài liệu gốc.
 
@@ -798,11 +798,11 @@ flowchart TD
 ### Liên Kết Nội Bộ và Tài Liệu Tham Khảo (Internal Links)
 - 📖 [Các Dịch Vụ AI & Machine Learning Trên AWS (Rekognition, Textract, Comprehend, SageMaker inference…)](./AI_Machine_Learning_Services.md)
 - 📖 [Generative AI: Amazon Bedrock, Agents & AgentCore](./GenAI_Bedrock_Agents_AgentCore.md)
-- 📖 [SageMaker ML Engineering & MLOps (MLA-C02)](./SageMaker_ML_Engineering_MLOps.md)
+- 📖 [SageMaker ML Engineering & MLOps (MLA-C02)](./AI_ML/SageMaker_ML_Engineering_MLOps.md)
 - 📖 [Chiến Lược AI Cho Doanh Nghiệp & Giá Trị Kinh Doanh (AIB-C01)](./AI_Business_Strategy_Value.md)
 - 📖 [GenAI, RAG, Vector Stores & SageMaker Data](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md)
-- 📖 [IAM – Identity and Access Management](./IAM_Identity_and_Access_Management.md) · [KMS & Mã Hóa](./KMS_Security_Encryption.md) · [Data Protection, Secrets & Certificates](./Data_Protection_Secrets_Certificates.md)
-- 📖 [Dịch Vụ Phát Hiện & Phản Ứng Bảo Mật](./Security_Detection_Response_Services.md) · [CloudWatch & CloudTrail](./CloudWatch_CloudTrail_Observability.md)
+- 📖 [IAM – Identity and Access Management](./IAM_Identity_and_Access_Management.md) · [KMS & Mã Hóa](./KMS_Security_Encryption.md) · [Data Protection, Secrets & Certificates](./Security/Data_Protection_Secrets_Certificates.md)
+- 📖 [Dịch Vụ Phát Hiện & Phản Ứng Bảo Mật](./Security/Security_Detection_Response_Services.md) · [CloudWatch & CloudTrail](./CloudWatch_CloudTrail_Observability.md)
 - 📖 [AWS Well-Architected Framework](./AWS_Well_Architected_Framework.md) · [Cloud Foundations, Billing & Support](./Cloud_Foundations_Billing_Support.md)
 - 🎯 Lộ trình chứng chỉ: [AIF-C01](../Certifications/02_AIF-C01_AI_Practitioner/) · [AIB-C01](../Certifications/03_AIB-C01_AI_Business_Strategist/) · [MLA-C02](../Certifications/08_MLA-C02_Machine_Learning_Engineer_Associate/) · [AIP-C01](../Certifications/11_AIP-C01_GenAI_Developer_Professional/)
 - ⚡ [Phản Xạ Từ Khóa Master](../KEYWORD_QUICK_SELECT/00_MASTER_REFLEX.md) · [Cập Nhật Dịch Vụ 2024–2026](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md)

@@ -12,7 +12,7 @@ Kho lưu trữ này được xây dựng với mục tiêu chuyển hóa toàn b
 ### Điểm nổi bật của hệ thống tài liệu:
 * **Chuẩn hóa ngôn ngữ**: Toàn bộ tài liệu được biên soạn bằng **Tiếng Việt kỹ thuật chuyên sâu**, bảo toàn nguyên vẹn 100% thuật ngữ tiếng Anh tiêu chuẩn, tên dịch vụ AWS, câu lệnh AWS CLI, mã nguồn Infrastructure as Code (Terraform/CloudFormation) và các tham số cấu hình.
 * **Cấu trúc 3 trụ cột vững chắc**:
-  1. **Master AWS Service Guides (`AWS_Services/`)**: 21 chuyên đề nghiên cứu sâu (Deep-Dive) theo chuẩn kiến trúc cấp cao (đầy đủ sơ đồ kiến trúc Mermaid, ma trận tích hợp, bảo mật, độ tin cậy, giám sát, tối ưu chi phí, xử lý sự cố và bộ câu hỏi đánh giá kèm đáp án chi tiết).
+  1. **Master AWS Service Guides**. [Chọn chuyên đề theo 12 chứng chỉ](./AWS_Services/README.md), từ nền tảng AWS đến Data Engineering, MLOps, phát hành ứng dụng, vận hành, kiến trúc doanh nghiệp và bảo mật.
   2. **Structured Lesson Notes (`Lesson_Notes/`)**: 27 tài liệu ghi chú bài học có cấu trúc phân tích theo từng Section khóa học, bám sát các ví dụ thực tiễn, phân tích cơ chế hoạt động ngầm (Under the Hood), mã nguồn CLI/IaC và bộ câu hỏi tự đánh giá.
   3. **Master Terminology Glossary (`GLOSSARY.md`)**: Từ điển thuật ngữ chuyên ngành toàn diện bao phủ 10 danh mục cốt lõi từ Điện toán đám mây, Mạng, Bảo mật, Cơ sở dữ liệu, DevOps đến Vận hành độ tin cậy (SRE).
 * **Bảo toàn nguồn gốc**: 389 file transcript gốc trong thư mục `AWS_Resources/` được bảo tồn nguyên trạng, làm căn cứ đối soát và trích dẫn bài học.
@@ -26,7 +26,12 @@ AWS_XBrain_Note/
 ├── README.md                                  # [Trang chủ] Cổng điều hướng, mục lục tổng thể & lộ trình học tập
 ├── GLOSSARY.md                                # [Từ điển] Thuật ngữ kỹ thuật Cloud DevOps & AWS (Danh mục A - J)
 ├── AWS_Resources/                             # [Nguồn gốc] 389 file transcripts gốc từ 31 section Udemy (Read-Only)
-├── AWS_Services/                              # [Chuyên đề Master] 21 tài liệu nghiên cứu chuyên sâu từng dịch vụ AWS
+├── AWS_Services/                              # [Chuyên đề] Dịch vụ AWS và lộ trình theo 12 chứng chỉ
+│   ├── README.md                              # Chọn chuyên đề và tình huống tự kiểm tra theo chứng chỉ
+│   ├── AI_ML/                                 # SageMaker và MLOps
+│   ├── Development_and_Operations/            # Phát triển, vận hành và phát hành ứng dụng
+│   ├── Enterprise_Architecture/               # Multi-account, mạng hybrid
+│   ├── Security/                              # Phát hiện sự cố, mạng và dữ liệu
 │   ├── AI_Machine_Learning_Services.md
 │   ├── Analytics_Big_Data_Services.md
 │   ├── APIGateway_Cognito_StepFunctions.md

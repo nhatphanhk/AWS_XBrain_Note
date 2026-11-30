@@ -200,7 +200,7 @@ Which technique does this describe?
 
 #### 3. Tài liệu liên quan
 - [GenAI – Bedrock, Agents & AgentCore](../../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md)
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 
 ---
 
@@ -304,7 +304,7 @@ Các khái niệm MLOps trong exam guide: experimentation, repeatable processes,
 - **D.** *Freeze the training dataset so that future versions remain consistent* — Đóng băng dữ liệu khiến mô hình **không thể thích nghi** với thay đổi — ngược với mục tiêu.
 
 #### 3. Tài liệu liên quan
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 
 ---
 
@@ -853,8 +853,8 @@ Which AWS service should the company use to automatically discover this sensitiv
 - **D.** *AWS Trusted Advisor* — Trusted Advisor kiểm tra best practices của tài khoản, không phân loại dữ liệu nhạy cảm.
 
 #### 3. Tài liệu liên quan
-- [Security Detection & Response Services](../../AWS_Services/Security_Detection_Response_Services.md)
-- [Data Protection, Secrets & Certificates](../../AWS_Services/Data_Protection_Secrets_Certificates.md)
+- [Security Detection & Response Services](../../AWS_Services/Security/Security_Detection_Response_Services.md)
+- [Data Protection, Secrets & Certificates](../../AWS_Services/Security/Data_Protection_Secrets_Certificates.md)
 
 ---
 
@@ -924,7 +924,7 @@ Theo tài liệu AWS về data protection của Amazon Bedrock: Bedrock **không
 
 #### 3. Tài liệu liên quan
 - [GenAI – Bedrock, Agents & AgentCore](../../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md)
-- [Data Protection, Secrets & Certificates](../../AWS_Services/Data_Protection_Secrets_Certificates.md)
+- [Data Protection, Secrets & Certificates](../../AWS_Services/Security/Data_Protection_Secrets_Certificates.md)
 
 ---
 
@@ -1133,7 +1133,7 @@ Which deployment option meets these requirements?
 - **D.** *Deploy the model to a SageMaker AI Asynchronous Inference endpoint* — Async Inference trả kết quả **bất đồng bộ** (ghi ra S3, thông báo qua SNS) — không phù hợp form cần chờ kết quả ngay trong request.
 
 #### 3. Tài liệu liên quan
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 
 ---
 
@@ -1166,7 +1166,7 @@ Which AWS service should they use?
 - **D.** *Amazon Rekognition Custom Labels* — Rekognition Custom Labels dùng cho phân loại/nhận diện **hình ảnh**, không phải dự đoán trên dữ liệu bảng bán hàng.
 
 #### 3. Tài liệu liên quan
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 - [AI & Machine Learning Services](../../AWS_Services/AI_Machine_Learning_Services.md)
 
 ---
@@ -1533,7 +1533,7 @@ Yêu cầu chọn GPU instance cụ thể, tùy biến container ⇒ **self-host
 - **C.** *Use Amazon Quick to host the model* — Amazon Quick (nay là **AWS Quick**, cập nhật 11/2026) là workspace agentic/BI cho người dùng doanh nghiệp, không phải nền tảng host model.
 
 #### 3. Tài liệu liên quan
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 - [GenAI – Bedrock, Agents & AgentCore](../../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md)
 
 ---
@@ -1603,7 +1603,7 @@ Nguyên tắc: FM mạnh với dữ liệu không cấu trúc và tác vụ sinh
 
 #### 3. Tài liệu liên quan
 - [AI/ML Fundamentals & Responsible AI](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md)
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 
 ---
 
@@ -1714,7 +1714,7 @@ Which Amazon SageMaker AI inference option is the MOST cost-effective for this r
 - **D.** *Amazon SageMaker AI Asynchronous Inference with an always-on instance* — Asynchronous Inference xếp hàng **từng request** có payload lớn/xử lý lâu (near real-time). Với một job offline xử lý toàn bộ dataset, batch transform đơn giản và rẻ hơn; hơn nữa "always-on instance" lại phát sinh chi phí idle.
 
 #### 3. Tài liệu liên quan
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 - [AI/ML Fundamentals & Responsible AI](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md)
 
 ---
@@ -2015,7 +2015,7 @@ Scope càng cao, khách hàng càng chịu nhiều trách nhiệm về **governa
 
 #### 3. Tài liệu liên quan
 - [AI/ML Fundamentals & Responsible AI](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md)
-- [Data Protection, Secrets & Certificates](../../AWS_Services/Data_Protection_Secrets_Certificates.md)
+- [Data Protection, Secrets & Certificates](../../AWS_Services/Security/Data_Protection_Secrets_Certificates.md)
 
 ---
 
@@ -2124,7 +2124,7 @@ Cách khắc phục gốc rễ: thu thập dữ liệu **đa dạng, cân bằng
 
 #### 3. Tài liệu liên quan
 - [AI/ML Fundamentals & Responsible AI](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md)
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 
 ---
 
@@ -2227,7 +2227,7 @@ Which AWS capability should the team use?
 - **D.** *Amazon SageMaker Ground Truth* — Ground Truth dùng để **gán nhãn dữ liệu**, không dùng để tài liệu hóa model.
 
 #### 3. Tài liệu liên quan
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 - [AI/ML Fundamentals & Responsible AI](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md)
 
 ---
@@ -2390,7 +2390,7 @@ Which evaluation metric should the team prioritize?
 
 #### 3. Tài liệu liên quan
 - [AI/ML Fundamentals & Responsible AI](../../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md)
-- [SageMaker ML Engineering & MLOps](../../AWS_Services/SageMaker_ML_Engineering_MLOps.md)
+- [SageMaker ML Engineering & MLOps](../../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md)
 
 ---
 
@@ -2423,7 +2423,7 @@ Which AWS service provides these documents?
 - **D.** *Amazon Inspector* — Inspector quét lỗ hổng phần mềm, không cung cấp tài liệu compliance.
 
 #### 3. Tài liệu liên quan
-- [Security Detection & Response Services](../../AWS_Services/Security_Detection_Response_Services.md)
+- [Security Detection & Response Services](../../AWS_Services/Security/Security_Detection_Response_Services.md)
 - [Cloud Foundations, Billing & Support](../../AWS_Services/Cloud_Foundations_Billing_Support.md)
 
 ---
