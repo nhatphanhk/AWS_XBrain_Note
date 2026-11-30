@@ -1,4 +1,4 @@
-﻿# Tài Liệu Học Tập Chuyên Sâu: Amazon EC2 (Elastic Compute Cloud) & Kiến Trúc Máy Chủ Ảo Đám Mây
+# Tài Liệu Học Tập Chuyên Sâu: Amazon EC2 (Elastic Compute Cloud) & Kiến Trúc Máy Chủ Ảo Đám Mây
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AWS Solutions Architect & Senior Cloud DevOps Engineer (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu toàn bộ thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
@@ -171,6 +171,15 @@ flowchart TD
 * Khi **Hibernate** (*TD-Set3 Q52*): Trạng thái bộ nhớ RAM được ghi tức thời vào ổ đĩa **EBS Root Volume**. Khi Start lại, nội dung RAM được nạp ngược lại, ứng dụng tiếp tục xử lý ngay tại trạng thái trước đó chỉ trong vài giây.
   - *Ứng dụng thực tiễn trong đề thi*: Các ứng dụng Windows Server kết nối FSx hoặc cơ sở dữ liệu mất từ 5 đến 10 phút để khởi động lại dịch vụ; doanh nghiệp muốn tắt máy ngoài giờ để tiết kiệm chi phí tính toán nhưng yêu cầu khi bật lại phải sẵn sàng tức thì $\rightarrow$ Bật **EC2 Hibernation**.
 * *Điều kiện kỹ thuật bắt buộc*: Ổ đĩa Root EBS **phải được mã hóa (KMS Encrypted)**; máy ảo dùng Instance Store **không thể** Hibernate; dung lượng trống của EBS Root phải lớn hơn dung lượng RAM; hỗ trợ các dòng máy có dung lượng RAM dưới 150 GiB; thời gian ngủ đông có thể duy trì tối đa lên tới **60 ngày**.
+
+#### D. EC2 Trong Big Data & Bộ Vi Xử Lý AWS Graviton *(DEA-C01)*
+* **Chiến lược Purchasing Options cho Big Data (EMR / Spark / Hadoop)**:
+  * **Spot Instances + Checkpointing**: Phù hợp cho các framework chịu lỗi và có checkpoint như **Apache Spark, Apache Hive, ML Training, EMR Task Nodes** — giảm tới **90% chi phí**.
+  * **Reserved Instances (RI) / Savings Plans**: Phù hợp cho cụm EMR / Self-managed DB chạy ổn định 24/7 trên **1 năm** (hoặc Master/Core nodes).
+  * **On-Demand + Auto Scaling**: Phù hợp cho tải mới chưa dự đoán được hoặc tải biến động theo ngày/mùa.
+* **EC2 Graviton-Based Instances (ARM64)**:
+  * Dòng chip ARM64 tự thiết kế của AWS (`c7g`, `m7g`, `r7g`, `i4g`... — ký hiệu chữ **`g`** trong tên instance family) mang lại **hiệu năng/giá thành tốt hơn tới 40%** so với dòng x86 tương đương và tiết kiệm năng lượng hơn.
+  * Được hỗ trợ rộng rãi trong các dịch vụ dữ liệu hiện đại: **Amazon EMR (Spark/Trino), AWS Glue, AWS Lambda, AWS Fargate, Amazon RDS/Aurora, Amazon ElastiCache, Amazon OpenSearch**.
 
 ---
 

@@ -193,6 +193,14 @@ Khi bạn cấp quyền cho một dịch vụ SaaS bên thứ 3 quản lý tài 
   2. **AWS Artifact Agreements:** Xem xét, chấp nhận và quản lý các thỏa thuận pháp lý trực tiếp với AWS cho từng tài khoản hoặc toàn bộ AWS Organizations — điển hình nhất là **BAA (Business Associate Addendum)** cho tuân thủ dữ liệu y tế **HIPAA**.
 - **Bẫy thi SAA-C03:** AWS Artifact **KHÔNG** phải là kho lưu trữ gói phần mềm (như Maven/npm repository — đó là **AWS CodeArtifact**). Khi đề bài có từ khóa `download AWS compliance reports`, `auditor requests SOC/PCI-DSS certification`, hoặc `sign HIPAA BAA agreement` -> Chọn **AWS Artifact**.
 
+#### Ngăn Chặn Backup / Replication Sang AWS Regions Không Được Phép *(DEA-C01)* & Resource Control Policies (RCPs)
+* **Bài toán Data Residency / Tuân thủ địa lý**: Khi nhân bản dữ liệu hoặc chụp snapshot (RDS/Aurora/Redshift/S3), có thể vô tình sao chép PII sang Region ngoài phạm vi pháp lý cho phép.
+* **3 Lớp phòng thủ chuẩn AWS**:
+  1. **IAM Policy theo `aws:RequestedRegion`**: Giới hạn hành động backup/snapshot (ví dụ `rds:CreateDBSnapshot`, `rds:CopyDBSnapshot`) chỉ được thực hiện trong các Regions duyệt (`us-east-1`, `us-west-1`), trong khi cho phép các action khác bình thường bằng `NotAction` hoặc Statement `Deny` + `StringNotEquals` trên `aws:RequestedRegion`.
+  2. **S3 Bucket Policy**: Chặn `s3:PutReplicationConfiguration` hoặc từ chối ghi/sao chép ngoài Region chỉ định.
+  3. **AWS Organizations SCPs + CloudTrail/CloudWatch Alarms**: Thiết lập hàng rào cấp tổ chức chặn hoàn toàn tạo tài nguyên/backup ngoài Region được duyệt (trừ các dịch vụ toàn cầu như IAM, STS, CloudFront, Route 53) và cảnh báo tức thì qua CloudTrail.
+* **Resource Control Policies – RCPs *(Ra mắt 11/2024)***: Chính sách cấp AWS Organizations đặt **trần quyền tối đa trên tài nguyên** (S3, KMS, STS, SQS, Secrets Manager) — giúp chặn principal bên ngoài Organization ngay cả khi Resource Policy của S3/KMS cấu hình nhầm thành công khai (bổ sung song hành cùng SCPs đặt trần quyền trên Principal).
+
 #### 2. Phân Quyền Tinh Gọn Cấp Độ Pod Trong Amazon EKS Bằng IRSA
 - **Tình huống thi**: Cụm Amazon EKS chạy nhiều microservices trên các EC2 worker nodes. Dịch vụ UI chỉ được đọc DynamoDB, dịch vụ Xử lý dữ liệu chỉ được ghi vào S3. Yêu cầu tuân thủ nguyên tắc đặc quyền tối thiểu (Least Privilege).
 - **Giải pháp chuẩn**:

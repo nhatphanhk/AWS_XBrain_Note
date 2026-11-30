@@ -303,6 +303,15 @@ flowchart LR
 
 ---
 
+## 5.4 AWS Data Exchange — Mua, Đăng Ký & Chia Sẻ Dữ Liệu Bên Thứ Ba *(DEA-C01)*
+
+**AWS Data Exchange** cho phép tìm kiếm, đăng ký và tiêu thụ **hơn 4,000 sản phẩm dữ liệu bên thứ ba** (từ Reuters, Foursquare, Dun & Bradstreet, Change Healthcare...) trực tiếp trong AWS:
+* **Data Exchange for S3 Files**: Tải dữ liệu đăng ký trực tiếp vào **Amazon S3** qua Data Exchange API để phân tích ngay bằng Athena, Glue hoặc SageMaker.
+* **Data Exchange for Amazon Redshift**: Truy vấn trực tiếp dữ liệu bên thứ ba ngay trong **Redshift Data Warehouse** mà không cần ETL copy; đồng thời hỗ trợ **cấp phép (license) ngược dữ liệu Redshift của bạn** cho khách hàng khác qua **Redshift Data Sharing**.
+* **Data Exchange for APIs**: Gọi API dữ liệu bên thứ ba nhất quán qua **AWS SDK** với xác thực IAM và quản trị AWS chuẩn.
+
+---
+
 ## 6. AWS DataSync — Truyền Dữ Liệu Online Nhanh & Bảo Mật
 
 ### 6.1 Bản Chất

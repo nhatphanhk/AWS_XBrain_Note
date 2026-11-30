@@ -507,5 +507,6 @@ sequenceDiagram
 
 ### Liên kết và Tài liệu Liên quan
 - 📖 [Ghi Chú Bài Học Chương 18: Containers on AWS](../Lesson_Notes/18_Containers_ECS_Fargate_EKS.md)
+- 📖 [Chuyên Đề Data Engineering: Amazon EMR on EKS & MWAA on Fargate](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md) *(chạy nhiều phiên bản Apache Spark trên cụm EKS chia sẻ hạ tầng; cập nhật mới: **EKS Auto Mode** 12/2024 & **ECS Managed Instances**)*
 - 📖 [Bảng Thuật Ngữ Kỹ Thuật (GLOSSARY.md)](../GLOSSARY.md)
 - ⏭️ Tiếp tục chuyển sang chuyên đề: [Kiến Trúc Phân Tách: Amazon SQS, SNS & EventBridge](./SQS_SNS_EventBridge_Decoupling.md).

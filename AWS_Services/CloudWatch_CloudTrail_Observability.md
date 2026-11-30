@@ -86,7 +86,12 @@ flowchart TD
   - *Management Events*: Các thao tác cấu hình tài nguyên mặt phẳng điều khiển (`RunInstances`, `CreateBucket`, `AttachRolePolicy`).
   - *Data Events*: Các thao tác mức đối tượng dữ liệu (**mặc định bị tắt** do lưu lượng khổng lồ): `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `lambda:Invoke`. Khi cần kiểm toán chi tiết ai tải/xóa từng object trong S3 bucket nhạy cảm, phải chủ động kích hoạt S3 Data Events (`TD-Set5 Q07`).
   - *CloudTrail Insights*: Ứng dụng học máy phân tích tự động các đợt bùng nổ gọi API bất thường (ví dụ: bùng nổ lỗi `AccessDenied` hoặc đột ngột xuất hiện hàng ngàn lệnh xóa tài nguyên lúc nửa đêm).
-  - *CloudTrail Lake*: Kho dữ liệu kiểm toán được quản lý hoàn toàn cho phép chạy truy vấn SQL trực tiếp trên lịch sử sự kiện nhiều năm mà không cần thiết lập hạ tầng Athena hay ETL. ⚠️ *Cập nhật*: CloudTrail Lake không nhận khách hàng mới từ 31/05/2026 — khách mới thường dùng Trail → S3 + Athena hoặc CloudWatch Logs Insights.
+  - *CloudTrail Lake (Chi tiết DEA-C01 & Cập nhật 2026)*: Kho dữ liệu kiểm toán quản lý hoàn toàn (**Event Data Store**) tự động chuyển đổi sự kiện sang định dạng cột **Apache ORC** (lưu giữ mặc định tới **7 năm**) để chạy truy vấn **SQL** trực tiếp và trực quan hóa qua **Lake Dashboards**.
+    * **Kiểm soát chi phí Ingestion**: Phân biệt Management Events vs Data Events; **loại trừ KMS events** (mặc định tắt vì lưu lượng gọi KMS khổng lồ dễ làm phình chi phí) và sử dụng **Advanced Event Selectors** để chỉ ghi log `PutObject`/`DeleteObject` trên đúng bucket/prefix cần kiểm toán.
+    * **External Channels**: Hỗ trợ nhận audit events từ hệ thống ngoài AWS (như **Okta**, LaunchDarkly, Clumio hoặc custom channel).
+    * **Tối ưu chi phí SQL Query**: Luôn **giới hạn khoảng thời gian bằng `eventTime`** trong mệnh đề `WHERE` để tránh quét toàn bộ Event Data Store!
+    * ⚠️ *Cập nhật vòng đời 2026*: CloudTrail Lake **không nhận khách hàng mới từ 31/05/2026** — khách hàng mới xây dựng đường ống kiểm toán dài hạn bằng **CloudTrail Trail $\rightarrow$ S3 (Parquet/ORC) + Amazon Athena** hoặc **CloudWatch Logs Insights**.
+  - **Amazon Managed Grafana**: Để trực quan hóa tập trung metrics/logs đa nguồn (CloudWatch, Prometheus, OpenSearch, Athena, Redshift, X-Ray) với Outbound VPC Connectivity và IAM Identity Center, xem chi tiết tại [OpenSearch_QuickSight_BI_Analytics.md](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md).
 
 ---
 

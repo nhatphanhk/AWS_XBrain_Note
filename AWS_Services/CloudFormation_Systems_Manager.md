@@ -406,6 +406,7 @@ Dưới đây là bảng phân biệt toàn diện giữa các công cụ tự �
 ### Liên Kết Nội Bộ và Tài Liệu Tham Khảo (Internal Links)
 
 - 📖 [Ghi Chú Bài Học Chương 17: AWS CloudFormation](../Lesson_Notes/30_Other_Services_CloudFormation_SSM.md)
+- 📖 [Công Cụ Lập Trình, AWS CDK & CI/CD DataOps (CodeBuild, CodeDeploy, CodePipeline)](./CI_CD_Developer_Tools.md)
 - 📖 [Tài Liệu Chuyên Sâu: Bảo Mật & Mã Hóa AWS KMS](./KMS_Security_Encryption.md)
 - 📖 [Tài Liệu Chuyên Sâu: Phân Tích & Giám Sát CloudWatch & CloudTrail](./CloudWatch_CloudTrail_Observability.md)
 - 📖 [Tài Liệu Chuyên Sâu: AWS Well-Architected Framework & Quản Lý Chi Phí](./AWS_Well_Architected_Framework.md)

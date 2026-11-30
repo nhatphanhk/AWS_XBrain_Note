@@ -203,6 +203,23 @@ flowchart LR
 
 ---
 
+### 7. Bảo Vệ Dữ Liệu Chuyên Sâu Cho Data Engineering: Data Masking, Key Salting & Ma Trận Bảo Mật Dịch Vụ *(DEA-C01)*
+* **Data Masking & Anonymization (Che giấu & Ẩn danh hóa PII)**:
+  * **Data Masking**: Che một phần hoặc toàn bộ thông tin nhạy cảm (ví dụ giữ lại 4 số cuối thẻ tín dụng/SSN). Hỗ trợ sẵn trong **Amazon Redshift Dynamic Data Masking** (`CREATE MASKING POLICY`) và **AWS Glue DataBrew**.
+  * **Anonymization**: Thay thế bằng dữ liệu giả ngẫu nhiên (**Substitution**), xáo trộn (**Shuffling**), mã hóa **Deterministic** (cùng input $\rightarrow$ cùng ciphertext để join được) vs **Probabilistic** (mỗi lần ra ciphertext khác nhau), **Hashing**, hoặc **Xóa hẳn (Delete/Drop)** ngay trong bước ETL nếu không cần thiết (an toàn nhất!).
+* **Key Salting (Chống tấn công Rainbow Table)**:
+  * Kỹ thuật **thêm chuỗi ngẫu nhiên (Salt)** vào trước (prepend) hoặc sau (append) dữ liệu nhạy cảm (mật khẩu, số định danh) **trước khi băm (SHA-256)** để hai dữ liệu giống nhau tạo ra hai giá trị hash hoàn toàn khác nhau.
+  * **Best Practices**: Salt phải sinh bằng bộ tạo số ngẫu nhiên an toàn mật mã (**CSPRNG**), **mỗi user phải có salt riêng duy nhất** (không dùng chung 1 salt cho toàn bảng), và cần định kỳ xoay vòng salt. *(Phân biệt với Partition Key Salting trong DynamoDB/Spark dùng để phân tán Hot Partition).*
+* **AWS Services Security Deep Dive (Tổng hợp kiểm tra bảo mật pipeline dữ liệu)**:
+  * **Kinesis Data Streams / Firehose**: HTTPS/TLS in-flight, KMS at-rest, Interface VPC Endpoints; **KPL** tự code **Client-side encryption** nếu cần; **KCL** bắt buộc phải có quyền **Read/Write DynamoDB** cho bảng checkpointing!
+  * **AWS Glue**: Bật **Glue Security Configuration** để dùng **AWS KMS** mã hóa đồng thời **S3 output, Shuffle storage, và CloudWatch Logs**; giữ JDBC credentials trong **AWS Secrets Manager**.
+  * **Amazon DynamoDB**: TLS in-flight, **Gateway VPC Endpoint**; 3 tùy chọn KMS at-rest cho cả base table, LSI/GSI và Streams (**AWS Owned Key** miễn phí, **AWS Managed Key** `aws/dynamodb` có phí KMS, **Customer Managed Key (CMK)** có phí + toàn quyền rotate/key policy).
+  * **Amazon S3 & Lake Formation**: SSE-S3/SSE-KMS/SSE-C, Bucket Policy `aws:SecureTransport` ép HTTPS, Gateway Endpoint; phân quyền mịn cột/dòng qua **Lake Formation Data Filters**.
+  * **Amazon Redshift**: KMS hoặc CloudHSM (client/server certs), **Enhanced VPC Routing** ép `COPY`/`UNLOAD` qua VPC, SQL `GRANT`/`REVOKE`, Dynamic Data Masking.
+  * *(Cập nhật KMS/CloudHSM 2024)*: AWS KMS và CloudHSM (`hsm2m.medium`) đạt chuẩn **FIPS 140-3 Level 3**; KMS hỗ trợ chu kỳ xoay khóa tùy chỉnh **90–2,560 ngày** và **on-demand key rotation**.
+
+---
+
 ### 🏛️ I. Các Kịch Bản Kiến Trúc Chuẩn (Best Practice Scenarios)
 
 #### 1. Bộ Ba Dịch Vụ An Ninh Tình Báo Tự Động: GuardDuty vs Inspector vs Macie

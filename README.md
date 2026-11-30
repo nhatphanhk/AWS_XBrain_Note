@@ -52,7 +52,17 @@ AWS_XBrain_Note/
 │   ├── Route53_DNS.md
 │   ├── S3_and_CloudFront_Storage.md
 │   ├── SQS_SNS_EventBridge_Decoupling.md
-│   └── VPC_Networking.md
+│   ├── VPC_Networking.md
+│   ├── CI_CD_Developer_Tools.md               # [Mới] CLI/SDK, CDK, CodeBuild, CodeDeploy, CodePipeline
+│   ├── _KNOWLEDGE_MAP.md
+│   └── Data_Engineering/                      # [Mới - DEA-C01 Deep-Dive] 7 chuyên đề Kỹ thuật Dữ liệu
+│       ├── Data_Engineering_Fundamentals.md
+│       ├── Redshift_Data_Warehouse_DeepDive.md
+│       ├── Glue_LakeFormation_Athena_Iceberg.md
+│       ├── RealTime_Streaming_Kinesis_MSK_Flink.md
+│       ├── EMR_Spark_MWAA_Orchestration.md
+│       ├── OpenSearch_QuickSight_BI_Analytics.md
+│       └── GenAI_RAG_VectorStores_SageMaker_Data.md
 └── Lesson_Notes/                              # [Ghi chú bài học] 27 tài liệu tổng hợp theo Section khóa học
     ├── 03_Getting_Started_with_AWS.md
     ├── 04_IAM_and_AWS_CLI.md
@@ -112,6 +122,16 @@ Mỗi tài liệu trong thư mục này được xây dựng theo chuẩn cấu 
 | 19 | **AWS Analytics & Big Data** | Big Data, Data Lake & Warehousing | S3 Data Lake, Athena Serverless SQL, Redshift MPP/Spectrum, EMR, Glue | [Analytics_Big_Data_Services.md](./AWS_Services/Analytics_Big_Data_Services.md) |
 | 20 | **Machine Learning & AI Services** | Artificial Intelligence & ML | Pre-trained APIs (Rekognition, Textract, Polly, Kendra), SageMaker Suite | [AI_Machine_Learning_Services.md](./AWS_Services/AI_Machine_Learning_Services.md) |
 | 21 | **Disaster Recovery & Migration** | Resiliency & Migration Strategy | RPO/RTO, 4 Chiến lược DR, AWS DRS, DMS CDC, DataSync, Snow Family | [Disaster_Recovery_Migration.md](./AWS_Services/Disaster_Recovery_Migration.md) |
+| 22 | **Other Services & Deployment** | PaaS, Config, Batch & Messaging | Elastic Beanstalk, ACM, AWS Config, Trusted Advisor, Batch, MQ, AppSync, Amplify, SES | [Other_Services_Deployment_Management.md](./AWS_Services/Other_Services_Deployment_Management.md) |
+| 23 | **Cost Optimization & Specialized DBs** | FinOps, Niche DBs & Data Exchange | Cost Explorer, Budgets, Savings Plans, Compute Optimizer, Neptune, DocumentDB, Data Exchange | [Cost_Optimization_Database_Migration.md](./AWS_Services/Cost_Optimization_Database_Migration.md) |
+| 24 | **Developer Tools & CI/CD** | IaC Code & DataOps Automation | AWS CLI/SDK (Boto3), AWS CDK (`cdk synth`), CodeCommit, CodeBuild, CodeDeploy, CodePipeline | [CI_CD_Developer_Tools.md](./AWS_Services/CI_CD_Developer_Tools.md) |
+| 25 | **DE 1: Data Engineering Fundamentals** | DEA-C01 Foundations | 3Vs, Warehouse vs Lake vs Lakehouse, Data Mesh, Parquet/Avro/ORC, Data Skew, Sampling, SQL | [Data_Engineering_Fundamentals.md](./AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md) |
+| 26 | **DE 2: Redshift Data Warehouse** | DEA-C01 Warehousing | RA3, Serverless RPU, Distribution/Sort Keys, COPY/UNLOAD, WLM/VACUUM, Data Sharing, Data API | [Redshift_Data_Warehouse_DeepDive.md](./AWS_Services/Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) |
+| 27 | **DE 3: Glue, Lake Formation & Iceberg** | DEA-C01 Data Lakehouse | Glue Flex/Bookmarks/DQDL/DataBrew, Lake Formation Data Filters, Athena CTAS/ACID/Iceberg/Federated | [Glue_LakeFormation_Athena_Iceberg.md](./AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| 28 | **DE 4: Real-Time Streaming** | DEA-C01 Streaming | Kinesis KPL/KCL/EFO/Scaling/Duplicates, Firehose, Apache Flink (`RANDOM_CUT_FOREST`), Amazon MSK | [RealTime_Streaming_Kinesis_MSK_Flink.md](./AWS_Services/Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) |
+| 29 | **DE 5: EMR, Spark & MWAA** | DEA-C01 Processing & Orchestration | Apache Spark, EMRFS, Instance Fleets, EMR Serverless/on EKS, Amazon MWAA (Airflow), Step Functions | [EMR_Spark_MWAA_Orchestration.md](./AWS_Services/Data_Engineering/EMR_Spark_MWAA_Orchestration.md) |
+| 30 | **DE 6: OpenSearch, QuickSight & Grafana** | DEA-C01 Search & BI | OpenSearch Hot/UltraWarm/Cold/ISM/Serverless, QuickSight SPICE/RLS/CLS/LAC, Managed Grafana | [OpenSearch_QuickSight_BI_Analytics.md](./AWS_Services/Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md) |
+| 31 | **DE 7: GenAI, RAG & Vector Stores** | DEA-C01 AI/ML Data Platforms | Feature Store, Data Wrangler, Bedrock Knowledge Bases, Chunking, OpenSearch Vector, `pgvector`, Quick | [GenAI_RAG_VectorStores_SageMaker_Data.md](./AWS_Services/Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) |
 
 ---
 
@@ -172,7 +192,9 @@ Gồm 10 danh mục kỹ thuật ưu tiên:
 
 ## 🗺️ 6. Lộ trình Học tập & Ôn thi theo Chuyên đề (Learning Roadmaps)
 
-Để đạt hiệu quả cao nhất trong việc tiếp thu kiến thức và vượt qua kỳ thi SAA-C03 với điểm số xuất sắc, khuyến nghị theo học theo 6 chặng lộ trình dưới đây:
+**Học qua thực hành.** Chọn lộ trình [Hands-on SAA-C03 và DEA-C01](./Hands_On/README.md) để dựng mạng cho ứng dụng, khôi phục dữ liệu sau sự cố hoặc xử lý đơn hàng bị gửi trùng. Mỗi bài có phép thử, kết quả cần quan sát và câu hỏi đổi yêu cầu để luyện cách chọn đáp án.
+
+Để đạt hiệu quả cao nhất trong việc tiếp thu kiến thức và vượt qua kỳ thi SAA-C03 & DEA-C01 với điểm số xuất sắc, khuyến nghị theo học theo 7 chặng lộ trình dưới đây:
 
 ```mermaid
 flowchart TD
@@ -181,6 +203,7 @@ flowchart TD
     C --> D[Chặng 4: Serverless, Container & Tách rời hệ thống]
     D --> E[Chặng 5: Bảo mật, Quản trị hạ tầng IaC & Giám sát vận hành]
     E --> F[Chặng 6: Kiến trúc giải pháp, Machine Learning, DR & Thi cử]
+    F --> G[Chặng 7: Kỹ Thuật Dữ Liệu Chuyên Sâu & GenAI Data Platforms - DEA-C01]
 ```
 
 ### Chặng 1: Nền tảng Điện toán & Hạ tầng cốt lõi (Core Compute & Infrastructure)
@@ -218,6 +241,11 @@ flowchart TD
 - **Tài liệu học**:
   - Ghi chú: [11_Classic_Solutions_Architecture.md](./Lesson_Notes/11_Classic_Solutions_Architecture.md), [23_Machine_Learning.md](./Lesson_Notes/23_Machine_Learning.md), [28_Disaster_Recovery_and_Migrations.md](./Lesson_Notes/28_Disaster_Recovery_and_Migrations.md), [29_More_Solution_Architectures.md](./Lesson_Notes/29_More_Solution_Architectures.md), [31_WhitePapers_and_Architectures.md](./Lesson_Notes/31_WhitePapers_and_Architectures.md), [32_Preparing_for_the_Exam.md](./Lesson_Notes/32_Preparing_for_the_Exam.md).
   - Chuyên đề Master: [AWS_Well_Architected_Framework.md](./AWS_Services/AWS_Well_Architected_Framework.md), [Disaster_Recovery_Migration.md](./AWS_Services/Disaster_Recovery_Migration.md), [AI_Machine_Learning_Services.md](./AWS_Services/AI_Machine_Learning_Services.md).
+
+### Chặng 7: Kỹ Thuật Dữ Liệu Chuyên Sâu & GenAI Data Platforms (DEA-C01)
+- **Mục tiêu**: Làm chủ toàn bộ lộ trình **AWS Certified Data Engineer – Associate (DEA-C01)** từ Data Engineering Fundamentals, Data Lakehouse (S3 Tables / Apache Iceberg / Glue / Lake Formation / Athena), Data Warehousing (Redshift), Real-Time Streaming (Kinesis / Flink / MSK), Xử lý & Điều phối phân tán (EMR / Spark / MWAA), Tìm kiếm & BI (OpenSearch / QuickSight / Grafana), CI/CD DataOps đến GenAI/RAG & Vector Stores.
+- **Tài liệu học**:
+  - Chuyên đề Master & Data Engineering: [CI_CD_Developer_Tools.md](./AWS_Services/CI_CD_Developer_Tools.md), [Data_Engineering_Fundamentals.md](./AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md), [Redshift_Data_Warehouse_DeepDive.md](./AWS_Services/Data_Engineering/Redshift_Data_Warehouse_DeepDive.md), [Glue_LakeFormation_Athena_Iceberg.md](./AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md), [RealTime_Streaming_Kinesis_MSK_Flink.md](./AWS_Services/Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md), [EMR_Spark_MWAA_Orchestration.md](./AWS_Services/Data_Engineering/EMR_Spark_MWAA_Orchestration.md), [OpenSearch_QuickSight_BI_Analytics.md](./AWS_Services/Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md), [GenAI_RAG_VectorStores_SageMaker_Data.md](./AWS_Services/Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md).
 
 ---
 

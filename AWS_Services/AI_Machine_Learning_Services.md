@@ -3,7 +3,15 @@
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AI/ML Solutions Architect (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu 100% thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
 > **Mục tiêu học tập.** Chọn dịch vụ AI theo bài toán và xác định khi nào cần huấn luyện, đánh giá hoặc tự vận hành mô hình.
-> **Các bài giảng liên quan**: Chương 22 (Machine Learning on AWS: SageMaker, Rekognition, Comprehend, Transcribe, Translate, Textract, Polly, Lex, Kendra).
+> **Các bài giảng liên quan**: Chương 22 (Machine Learning on AWS: SageMaker, Rekognition, Comprehend, Transcribe, Translate, Textract, Polly, Lex, Kendra) và Section 13 DEA-C01 (`266–291`).
+
+> [!TIP]
+> **Mở rộng chuyên sâu GenAI, RAG, Vector Stores & SageMaker Data Engineering (`DEA-C01`)**:
+> Xem chi tiết đầy đủ tại [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md):
+> - **SageMaker cho Data Engineers**: Feature Store (Online `Put/GetRecord` vs Offline S3 + Auto Glue Catalog), ML Lineage Tracking, Data Wrangler (300+ transforms, Quick Model), Canvas (No-Code AutoML/GenAI), Ground Truth *(ngừng nhận khách mới 30/07/2026)*.
+> - **Amazon Bedrock và RAG**. Knowledge Bases hỗ trợ truy xuất dữ liệu, AgentCore cung cấp môi trường xây dựng và vận hành agent. Agents Classic ở chế độ bảo trì cho khách hàng hiện hữu. [Thông báo của AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html)
+> - **Vector Stores**: OpenSearch Vector Engines (FAISS/NMSLIB/Lucene, **HNSW vs IVF**, FP16 vs Binary, Semantic vs Hybrid Sharding, Neural Plugin), **Aurora PostgreSQL `pgvector`**, và **Amazon S3 Vectors** (GA 12/2025).
+> - **Amazon Quick *(kế nhiệm Amazon Q Business)* & Q Apps**: Quick Index Managed RAG, QuickFlow, Quick Automate, IAM Identity Center + Connectors (thay thế **Amazon Kendra** ngừng nhận khách mới 30/07/2026).
 
 ---
 

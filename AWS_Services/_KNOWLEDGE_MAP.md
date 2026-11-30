@@ -68,6 +68,20 @@ flowchart TD
     subgraph CostDB["9. Cost Optimization, Specialized DBs & Migration"]
         CostOpt[Cost_Optimization_Database_Migration.md]
     end
+
+    subgraph DevToolsCICD["10. Developer Tools & CI/CD"]
+        CICD[CI_CD_Developer_Tools.md]
+    end
+
+    subgraph DataEng["11. Data Engineering (DEA-C01 Deep-Dive)"]
+        DE1[Data_Engineering/Data_Engineering_Fundamentals.md]
+        DE2[Data_Engineering/Redshift_Data_Warehouse_DeepDive.md]
+        DE3[Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md]
+        DE4[Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md]
+        DE5[Data_Engineering/EMR_Spark_MWAA_Orchestration.md]
+        DE6[Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md]
+        DE7[Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md]
+    end
 ```
 
 ---
@@ -130,6 +144,24 @@ Bảng dưới đây ánh xạ các tình huống, từ khóa "bẫy" và câu h
 | **Data Lake Governance** | Quản trị phân quyền chi tiết cấp cột/dòng cho Data Lake đa tài khoản mà không copy dữ liệu | **AWS Lake Formation** (Fine-grained access control qua Glue Data Catalog cho Athena, Redshift, EMR) | `TD-Set1 Q02`, `TD-Set6 Q63` | [Analytics_Big_Data_Services.md](./Analytics_Big_Data_Services.md#1-aws-lake-formation-kiến-trúc-quản-trị-data-lake-tập-trung-đa-tài-khoản) |
 | **SaaS Data Ingestion** | Truyền tải luồng dữ liệu lớn 2 chiều giữa Salesforce/ServiceNow và S3/Redshift qua PrivateLink no-code | **Amazon AppFlow** (tích hợp SaaS 2 chiều không cần viết code, hỗ trợ PrivateLink) | `TD-Set5 Q18`, `U-PT6 Q31` | [SQS_SNS_EventBridge_Decoupling.md](./SQS_SNS_EventBridge_Decoupling.md#5-amazon-appflow-tích-hợp-dữ-liệu-saas-không-cần-viết-code) |
 | **Document OCR & ML** | Trích xuất văn bản in, chữ viết tay, bảng biểu (Tables) và biểu mẫu (Forms) từ tài liệu scan/PDF | **Amazon Textract** (ML-powered OCR trích xuất key-value forms và tables từ hóa đơn, hợp đồng) | `TD-Set4 Q46`, `TD-Set4 Q50` | [AI_Machine_Learning_Services.md](./AI_Machine_Learning_Services.md#3-chuyên-sâu-amazon-textract-trích-xuất-văn-bản-bảng-biểu--biểu-mẫu-bằng-mlocr) |
+| **Lakehouse & S3 Tables** | Lưu dữ liệu dạng bảng trên S3 hỗ trợ ACID, tự động compaction & xóa file mồ côi | **Amazon S3 Tables (Apache Iceberg Table Buckets)** (namespace `s3tables`, tên viết thường bắt buộc) | `DEA-C01` | [S3_and_CloudFront_Storage.md](./S3_and_CloudFront_Storage.md) & [Glue_LakeFormation_Athena_Iceberg.md](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| **Athena ACID & Iceberg** | Hỗ trợ `UPDATE`/`DELETE` cấp dòng (GDPR), Time Travel & Schema Evolution trên S3 | **Amazon Athena + Apache Iceberg (`table_type='ICEBERG'`)** (nén file định kỳ bằng `OPTIMIZE ... BIN_PACK`) | `DEA-C01` | [Glue_LakeFormation_Athena_Iceberg.md](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| **Athena Federated** | Truy vấn SQL từ Athena tới DynamoDB, RDS, OpenSearch, CloudWatch, Snowflake không copy | **Athena Federated Queries** (Lambda Data Source Connectors + Secrets Manager VPC Endpoint) | `DEA-C01` | [Glue_LakeFormation_Athena_Iceberg.md](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| **Glue Cost & Quality** | Chạy Glue batch không gấp tiết kiệm ~35%; kiểm tra null/completeness bằng DQDL | **AWS Glue Flex Jobs (`FLEX`)** & **AWS Glue Data Quality (DQDL)** | `DEA-C01` | [Glue_LakeFormation_Athena_Iceberg.md](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| **Redshift Data Sharing** | Chia sẻ dữ liệu live, chỉ đọc giữa cụm Prod và Dev/BI không copy, cô lập workload | **Redshift Data Sharing** (yêu cầu **RA3 / Serverless** + bật mã hóa) | `DEA-C01` | [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) |
+| **Redshift Serverless API** | Gọi SQL từ Lambda/Step Functions vào Redshift không giữ kết nối JDBC/driver | **Redshift Data API** (bất đồng bộ, Secrets Manager, EventBridge `WithEvent=true`, 64 KB/row) | `DEA-C01` | [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) |
+| **Redshift Federated** | Truy vấn live Aurora/RDS PostgreSQL & MySQL trực tiếp từ Redshift không cần ETL | **Redshift Federated Queries** (`CREATE EXTERNAL SCHEMA` + Secrets Manager) | `DEA-C01` | [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) |
+| **Kinesis KPL / KCL** | Tăng tốc PUT bằng Aggregation; KCL lỗi `ExpiredIteratorException` khi đọc shard | **KPL** (`RecordMaxBufferedTime` 100ms) & **KCL** (tăng WCU bảng DynamoDB checkpointing) | `DEA-C01` | [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) |
+| **Streaming Apache Flink** | Phát hiện ngoại lai trên luồng Kinesis/MSK bằng cửa sổ trượt thời gian thực | **Managed Service for Apache Flink** + **`RANDOM_CUT_FOREST`** (thay KDA SQL đã ngừng 01/2026) | `DEA-C01` | [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) |
+| **Airflow & Orchestration** | Di chuyển Python Airflow DAGs lên AWS không quản server; điều phối đa dịch vụ | **Amazon MWAA** (S3 DAGs, 2-VPC Fargate) vs **Step Functions Distributed Map** | `DEA-C01` | [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md) |
+| **EMR Serverless / EKS** | Chạy Spark không đoán số worker hoặc chạy nhiều Spark version chung cụm Kubernetes | **EMR Serverless** (+10% memory overhead) & **EMR on EKS** | `DEA-C01` | [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md) |
+| **OpenSearch Stability** | Tránh Split Brain; sửa `JVM Memory Pressure`; OpenSearch không quản lý cụm | **3 Dedicated Master Nodes**; giảm shards / xóa index cũ; **OpenSearch Serverless** (min 2+2 OCUs) | `DEA-C01` | [OpenSearch_QuickSight_BI_Analytics.md](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md) |
+| **QuickSight LAC & Precision** | Tính tổng khác cấp visual hoặc trước filter; lỗi làm tròn > 4 số thập phân | **LAC-A / LAC-W (`PRE_AGG`/`PRE_FILTER`)** & kiểu **`FLOAT`** (16 digits thay `FIXED` 4 decimals) | `DEA-C01` | [OpenSearch_QuickSight_BI_Analytics.md](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md) |
+| **Data Skew & PII Security** | Xử lý Hot Partition & bảo vệ mật khẩu/PII chống Rainbow Table | **Key Salting** (Partition Salting vs CSPRNG SHA-256 Salt) & **Data Masking / Anonymization** | `DEA-C01` | [Data_Engineering_Fundamentals.md](./Data_Engineering/Data_Engineering_Fundamentals.md) & [KMS_Security_Encryption.md](./KMS_Security_Encryption.md) |
+| **Data Residency Lock** | Ngăn sao lưu RDS/Redshift/S3 vô tình nhân bản sang Region không được phép | IAM Policy **`aws:RequestedRegion`** + S3 Bucket Policy + **Organizations SCPs/RCPs** | `DEA-C01` | [IAM_Identity_and_Access_Management.md](./IAM_Identity_and_Access_Management.md) |
+| **RAG & Vector Stores** | Chunking chính xác + giàu ngữ cảnh; chọn Vector DB cho RAG lớn vs nhỏ/SQL | **Bedrock Hierarchical Chunking**; **OpenSearch Vector (HNSW vs IVF)** vs **Aurora `pgvector`** vs **S3 Vectors** | `DEA-C01` | [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) |
+| **Enterprise GenAI Agent** | Trợ lý AI kết nối S3/Confluence/Jira/Slack tôn trọng quyền user doanh nghiệp | **Amazon Quick** *(kế nhiệm Q Business)* + **IAM Identity Center** + **Q Apps** (thay Kendra 07/2026) | `DEA-C01` | [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) |
+| **IaC Code & CI/CD** | Viết IaC bằng Python/TS test local với SAM; triển khai Hybrid EC2 + On-Premises | **AWS CDK** (`cdk synth` + `sam local invoke`) & **CodeBuild / CodeDeploy / CodePipeline** | `DEA-C01` | [CI_CD_Developer_Tools.md](./CI_CD_Developer_Tools.md) |
 
 ---
 
@@ -212,6 +244,17 @@ Danh mục đối chiếu nhanh 40+ dịch vụ cốt lõi và tài liệu chuy�
 | **AWS Lake Formation** | [Analytics_Big_Data_Services.md](./Analytics_Big_Data_Services.md) | Quản trị tập trung Data Lake, Fine-grained access control (cột/dòng) trên S3 qua Glue Catalog |
 | **Mountpoint for Amazon S3** | [S3_and_CloudFront_Storage.md](./S3_and_CloudFront_Storage.md) | Mount S3 thành local file system trên Linux với thông lượng đọc tuần tự/ngẫu nhiên cao |
 | **VPC Traffic Mirroring** | [VPC_Networking.md](./VPC_Networking.md) | Sao chép gói tin mạng thực tế (raw packet payload) từ ENI để phân tích sâu (Deep Packet Inspection) |
+| **Amazon S3 Tables & S3 Vectors** | [S3_and_CloudFront_Storage.md](./S3_and_CloudFront_Storage.md) & [Glue_LakeFormation_Athena_Iceberg.md](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) | Apache Iceberg Table Buckets, Managed Compaction, Intelligent-Tiering, Replicas, `s3tables` IAM & Native S3 Vector Indexes |
+| **Apache Iceberg** | [Glue_LakeFormation_Athena_Iceberg.md](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) | ACID Transactions, Row-level `UPDATE`/`DELETE` (GDPR), Time Travel, Schema/Partition Evolution, `BIN_PACK` |
+| **Amazon Redshift (Deep Dive)** | [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) | RA3, Serverless RPU, Distribution/Sort Keys, COPY/UNLOAD, WLM/SQA/VACUUM, Data Sharing, Lambda UDF, Federated Queries, Data API |
+| **Amazon MSK / Connect / Serverless** | [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) | Managed Kafka, mTLS/SASL/IAM Auth, MSK Connect plugins, MSK Serverless, KDS vs MSK (> 10 MB) |
+| **Managed Service for Apache Flink** | [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) | DataStream & Table API, Windowing, Checkpoints, `RANDOM_CUT_FOREST` (thay KDA SQL 01/2026) |
+| **Amazon MWAA (Apache Airflow)** | [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md) | Python DAGs trên S3, kiến trúc 2-VPC Fargate, Public/Private Web Server IAM |
+| **OpenSearch Serverless & Vector** | [OpenSearch_QuickSight_BI_Analytics.md](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md) & [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) | Collections, OCUs (min 2+2), FAISS/NMSLIB/Lucene, HNSW vs IVF, FP16/Binary, Hybrid Search |
+| **Amazon Bedrock & Knowledge Bases** | [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) | `bedrock-runtime`, `bedrock-agent-runtime`, AgentCore, 5 Chunking Strategies, Titan Embeddings, RAG |
+| **Amazon Quick / Q Apps** | [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) | Kế nhiệm Q Business: Quick Index Managed RAG, QuickFlow/Automate, IAM Identity Center, Q Apps |
+| **AWS Data Exchange** | [Cost_Optimization_Database_Migration.md](./Cost_Optimization_Database_Migration.md) | Đăng ký dữ liệu bên thứ ba vào S3, Data Exchange for Redshift (2 chiều), Data Exchange for APIs |
+| **AWS CDK & CodePipeline / Build / Deploy** | [CI_CD_Developer_Tools.md](./CI_CD_Developer_Tools.md) | IaC Type-safe (`cdk synth` + `sam local invoke`), `buildspec.yml`, `appspec.yml` Hybrid EC2/On-prem, DataOps CI/CD |
 
 ---
 
@@ -252,5 +295,13 @@ Danh mục đối chiếu nhanh 40+ dịch vụ cốt lõi và tài liệu chuy�
 - 🏗️ [AWS Well-Architected Framework](./AWS_Well_Architected_Framework.md)
 - 📜 [CloudFormation & Systems Manager](./CloudFormation_Systems_Manager.md)
 - 🚀 [Other Services: Deployment, Messaging & Modern Apps](./Other_Services_Deployment_Management.md) *(Elastic Beanstalk, ACM, AWS Config, Trusted Advisor, AWS Batch, Amazon MQ, AppSync, Amplify, SES, Pinpoint)*
-- 💰 [Cost Optimization, Specialized DBs & Migration](./Cost_Optimization_Database_Migration.md) *(Cost Explorer, Budgets, Compute Optimizer, Savings Plans, EKS, Neptune, DocumentDB, DataSync, Transfer Family, Snow Family)*
+- 💰 [Cost Optimization, Specialized DBs & Migration](./Cost_Optimization_Database_Migration.md) *(Cost Explorer, Budgets, Compute Optimizer, Savings Plans, EKS, Neptune, DocumentDB, DataSync, Transfer Family, Snow Family, Data Exchange)*
+- 🛠️ [CI/CD & Developer Tools](./CI_CD_Developer_Tools.md) *(AWS CLI/SDK, AWS CDK, CodeCommit, CodeBuild, CodeDeploy, CodePipeline)*
+- 🧱 [DE 1: Data Engineering Fundamentals](./Data_Engineering/Data_Engineering_Fundamentals.md)
+- 🏢 [DE 2: Redshift Data Warehouse Deep-Dive](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md)
+- ⚙️ [DE 3: Glue, Lake Formation, Athena & Apache Iceberg](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md)
+- 🌊 [DE 4: Real-Time Streaming (Kinesis, MSK & Apache Flink)](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md)
+- 🚀 [DE 5: EMR, Apache Spark, MWAA & Orchestration](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md)
+- 📊 [DE 6: OpenSearch, QuickSight & Managed Grafana](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md)
+- 🧠 [DE 7: GenAI, RAG, Vector Stores & SageMaker Data](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md)
 

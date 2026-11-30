@@ -157,6 +157,14 @@ flowchart LR
 
 ---
 
+### 6. Đối Chiếu Chuyên Sâu: Amazon Kinesis Data Streams vs Amazon SQS & Giới Thiệu Amazon MWAA *(DEA-C01 / 2025)*
+* **Amazon Kinesis Data Streams vs Amazon SQS**:
+  * **Kinesis Data Streams**: Công cụ Big Data Streaming — **nhiều consumer đọc độc lập**, lưu giữ **24 giờ – 365 ngày**, hỗ trợ **Replay**, giữ thứ tự theo Shard/Partition Key, At-least-once; từ **10/2025** hỗ trợ kích thước record mặc định 1 MiB và **tối đa 10 MiB** (xem sâu tại [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md)).
+  * **Amazon SQS**: Hàng đợi tách rời microservices — **1 consumer đọc rồi xóa**, lưu tối đa **14 ngày**, không Replay; **SQS Standard** (At-least-once, không bảo đảm thứ tự, scale không giới hạn) vs **SQS FIFO** (**Exactly-once**, thứ tự theo `MessageGroupId`, 3,000 msg/s batch hoặc 30,000–70,000 msg/s High Throughput Mode); từ **08/2025** kích thước message tối đa tăng từ 256 KiB lên **1 MiB** (tới 2 GB qua S3 Extended Client Library).
+* **Amazon MWAA (Managed Workflows for Apache Airflow)**: Nền tảng điều phối workflow batch hướng dữ liệu viết bằng **Python DAGs** lưu trên S3 (chạy trên Fargate trong Customer VPC kết hợp Service VPC). Xem phân tích kiến trúc đầy đủ & so sánh với Step Functions tại [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md).
+
+---
+
 ### 🏛️ I. Các Kịch Bản Kiến Trúc Chuẩn (Best Practice Scenarios)
 
 #### 1. Đảm Bảo Thứ Tự Tuyệt Đối & Chống Trùng Lặp Bằng SQS FIFO Queues

@@ -184,6 +184,19 @@ flowchart TD
 
 ---
 
+### 8. Gắn Hệ Thống Tệp EFS, AWS SAM & Cập Nhật Lambda Cho Data Pipelines *(DEA-C01 / 2025)*
+* **AWS Lambda File Systems Mounting (Amazon EFS)**:
+  * Cho phép Lambda chạy bên trong VPC gắn (**mount**) trực tiếp **Amazon EFS** qua **EFS Access Points** (quy định POSIX UID/GID và thư mục gốc) để chia sẻ dữ liệu lớn, mô hình ML hoặc thư viện Python vượt quá giới hạn `250 MB` package / `10 GB` `/tmp` ephemeral storage giữa hàng trăm invocations đồng thời.
+* **AWS SAM (Serverless Application Model)**:
+  * Framework mã nguồn mở xây trên **CloudFormation** (`Transform: AWS::Serverless-2016-10-31`) để định nghĩa ngắn gọn `AWS::Serverless::Function`, `AWS::Serverless::Api`, `AWS::Serverless::SimpleTable` (DynamoDB) trong `template.yaml`.
+  * Hỗ trợ kiểm thử cục bộ bằng **`sam local invoke`** / `sam local start-api` (qua Docker) và triển khai bằng `sam build && sam deploy` (kết hợp tốt với **AWS CDK** qua `cdk synth` — xem [CI_CD_Developer_Tools.md](./CI_CD_Developer_Tools.md)).
+* **Cập nhật giới hạn & tính năng mới (2024–2025)**:
+  * **Async Invocation Payload**: Tăng từ 256 KB lên **1 MB** (10/2025; đồng bộ vẫn 6 MB).
+  * **Lambda SnapStart**: Mở rộng hỗ trợ cho **Python và .NET** ngoài Java (11/2024).
+  * **Lambda Durable Functions *(12/2025)***: Viết workflow nhiều bước với checkpoint/replay ngay trong code Lambda, không tính phí compute khi chờ đợi (Step Functions vẫn là chuẩn cho orchestration trực quan / human approval).
+
+---
+
 ### 🏛️ I. Các Kịch Bản Kiến Trúc Chuẩn (Best Practice Scenarios)
 
 #### 1. Pipeline Ingestion Serverless Hoàn Toàn: SQS Standard + Lambda + DynamoDB Auto-Scaling

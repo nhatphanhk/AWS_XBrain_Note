@@ -364,6 +364,16 @@ sequenceDiagram
   - **Dynamic Parameters (Tham số động)**: Thay đổi có hiệu lực ngay lập tức sau khi nhấn Apply mà **không cần khởi động lại database**.
   - **Static Parameters (Tham số tĩnh)**: Đòi hỏi phải **khởi động lại DB instance (Reboot)** thì tham số mới bắt đầu được nạp vào bộ nhớ.
 
+#### E. Shared Locks vs Exclusive Locks Trong RDS & Aurora PostgreSQL Vector Store (`pgvector`) *(DEA-C01)*
+* **Shared Locks vs Exclusive Locks trong RDS**:
+  * **Shared Lock (Read Lock)**: Nhiều kết nối đọc (`SELECT`) có thể giữ Shared Lock đồng thời trên cùng dữ liệu, nhưng **chặn các thao tác ghi (`INSERT`/`UPDATE`/`DELETE`)** cần Exclusive Lock cho tới khi đọc xong.
+  * **Exclusive Lock (Write Lock)**: Chỉ 1 giao dịch ghi được giữ khóa tại một thời điểm, chặn cả đọc (tùy mức cô lập transaction) và ghi khác.
+  * **⚠️ Bẫy Data Engineering**: Chạy các câu `SELECT` phân tích/ETL khổng lồ trực tiếp trên Primary RDS instance sẽ giữ Shared Locks kéo dài, gây nghẽn giao dịch ghi OLTP và **Lock Contention / Deadlocks**! Giải pháp chuẩn: đẩy truy vấn phân tích/ETL sang **Read Replica**, xuất Snapshot ra S3, hoặc dùng **Zero-ETL / Federated Queries**.
+* **Amazon Aurora PostgreSQL làm Vector Store với `pgvector`**:
+  * Extension **`pgvector`** bổ sung kiểu cột **`vector`** vào Aurora PostgreSQL để lưu embeddings cho **RAG / Bedrock Knowledge Bases**, hỗ trợ 3 thước đo khoảng cách (**Cosine**, **L2**, **Inner Product**) và chỉ mục **HNSW / IVF**.
+  * **Điểm mạnh độc nhất**: Cho phép viết câu lệnh **SQL kết hợp lọc dữ liệu quan hệ có cấu trúc với tìm kiếm tương đồng vector** trong cùng một database — lý tưởng cho hệ thống **RAG quy mô nhỏ đến vừa có nhiều dữ liệu có cấu trúc** (chi tiết xem [GenAI_RAG_VectorStores_SageMaker_Data.md](./Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md)).
+* **Cập nhật Aurora 2025**: Dung lượng cluster tối đa tăng lên **256 TiB**; Aurora Global Database hỗ trợ tới **10 Secondary Regions**; Aurora Serverless v2 hỗ trợ **auto-pause về 0 ACU** (tối đa 256 ACU MySQL / 384 ACU PostgreSQL); ra mắt **Amazon Aurora DSQL (GA 05/2025)** — SQL serverless tương thích PostgreSQL, active-active multi-Region với strong consistency.
+
 ---
 
 ### 🏛️ I. Các Kịch Bản Kiến Trúc Chuẩn (Best Practice Scenarios)

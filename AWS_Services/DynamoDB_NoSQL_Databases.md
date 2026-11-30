@@ -157,6 +157,22 @@ flowchart LR
 
 ---
 
+### 6.1. DynamoDB Trong Hệ Sinh Thái Big Data, PartiQL & Zero-ETL *(DEA-C01)*
+* **Export to S3 & Import from S3**:
+  * **Export Table to S3**: Dựa trên **PITR** (yêu cầu bật PITR), xuất toàn bộ dữ liệu hoặc xuất tăng dần (*incremental export*) ra S3 dưới định dạng **DynamoDB JSON** hoặc **Amazon ION** mà **hoàn toàn không tiêu tốn RCU** và không ảnh hưởng hiệu năng bảng đang chạy (phục vụ Athena/Glue/EMR/Redshift phân tích).
+  * **Import from S3**: Tạo bảng DynamoDB mới trực tiếp từ dữ liệu CSV, DynamoDB JSON hoặc ION trên S3 mà **không tiêu tốn WCU** và không cần viết ETL code.
+* **Streaming & Zero-ETL sang Analytics**:
+  * Đẩy thay đổi gần như thời gian thực từ **DynamoDB Streams** sang **Kinesis Data Streams** (tích hợp Firehose $\rightarrow$ S3/OpenSearch) hoặc **AWS Lambda**.
+  * Hỗ trợ **Zero-ETL Integration** đồng bộ dữ liệu sang **Amazon Redshift** và **Amazon OpenSearch Service** (tìm kiếm full-text) mà không cần xây dựng pipeline thủ công.
+* **PartiQL for DynamoDB**:
+  * Ngôn ngữ truy vấn **tương thích SQL** cho DynamoDB (hỗ trợ `SELECT`, `INSERT`, `UPDATE`, `DELETE`) qua API **`ExecuteStatement`** và **`BatchExecuteStatement`** (CLI, SDK, Console, NoSQL Workbench).
+  * **⚠️ Bẫy thi**: PartiQL chỉ là lớp cú pháp SQL bọc bên trên cơ chế truy xuất NoSQL — nếu câu `SELECT ... WHERE` trong PartiQL **không lọc theo Partition Key**, DynamoDB vẫn thực hiện **`Scan` toàn bảng**, gây tốn RCU và chậm trên bảng lớn!
+* **DynamoDB Global Tables – MRSC *(GA 06/2025)*** & Thay đổi Capacity:
+  * Chế độ **Multi-Region Strong Consistency (MRSC)** đảm bảo RPO = 0 xuyên 3 Regions (đọc nhất quán mạnh đa vùng; lưu ý không hỗ trợ Transactions, TTL, LSI).
+  * Từ 08/2025, có thể chuyển từ Provisioned sang On-Demand tối đa **4 lần / 24 giờ** (chiều ngược lại không giới hạn).
+
+---
+
 ### 7. Amazon DocumentDB: Cơ Sở Dữ Liệu Dạng Tài Liệu JSON Tương Thích MongoDB (TD-Set3 Q08, CM-PT2 Q18)
 * **Bản chất dịch vụ**:
   - Dịch vụ cơ sở dữ liệu tài liệu (Document Database) được quản trị hoàn toàn, tương thích nguyên bản với các công cụ, ứng dụng và trình điều khiển (drivers) chuẩn **MongoDB (phiên bản 3.6, 4.0, 5.0)** (`TD-Set3 Q08`).

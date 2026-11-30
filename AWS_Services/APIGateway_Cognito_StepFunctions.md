@@ -153,7 +153,8 @@ classDiagram
 - **Task State**: Đại diện cho một đơn vị công việc (gọi hàm Lambda, chạy ECS Task, gửi message SQS, gọi HTTP endpoint của bên thứ 3).
 - **Choice State**: Rẽ nhánh điều kiện logic (`if-else` dựa trên payload đầu vào).
 - **Parallel State**: Thực thi song song các nhánh độc lập cùng lúc.
-- **Map State**: Lặp qua một mảng dữ liệu (Array iteration) và thực thi logic trên từng phần tử.
+- **Map State & Distributed Map *(DEA-C01)***: Lặp qua một mảng dữ liệu (Inline Map tới 40 đồng thời) hoặc dùng **Distributed Map** để điều phối tới **10,000 child executions song song** xử lý hàng triệu tệp CSV/JSON/Parquet trên **Amazon S3** và xuất kết quả tổng hợp về S3.
+- **Data Engineering Service Integrations (`.sync`)**: Hỗ trợ tích hợp trực tiếp đồng bộ (`.sync` / `.waitForTaskToken`) với **AWS Glue Jobs**, **Amazon EMR / EMR Serverless**, **Amazon Athena**, **Redshift Data API**, và **AWS Batch** (so sánh với MWAA & Glue Workflows tại [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md)).
 - **Wait State**: Tạm dừng luồng trong một khoảng thời gian cố định hoặc đến một mốc thời gian cụ thể.
 - **Fail / Succeed State**: Kết thúc luồng với trạng thái thất bại hoặc thành công.
 

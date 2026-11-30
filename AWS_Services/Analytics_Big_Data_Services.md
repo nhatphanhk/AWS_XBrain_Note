@@ -4,7 +4,17 @@
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu toàn bộ thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
 > **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, Data Engineer Associate DEA-C01**) và thiết kế Data Lake / Data Warehouse cấp độ doanh nghiệp (**Production-grade**).  
 > **Nguồn trích xuất thực chứng**: Tổng hợp từ hệ thống đề thi thực chiến **Cloud Mentor (PT1 - PT6)**, **Udemy (Stephane Maarek)**, và **Tutorials Dojo (Set 1 - Set 6, Set 8)**.  
-> **Các bài giảng liên quan**: Chương 17 (Decoupling & Kinesis), Chương 22 (Data & Analytics) & Chương 32 (Preparing for the Exam).
+> **Các bài giảng liên quan**: Chương 17 (Decoupling & Kinesis), Chương 22 (Data & Analytics), Chương 32 (Preparing for the Exam), và **316 bài giảng DEA-C01** trong `AWS_Resources/aws-data-engineer_transcripts/`.
+
+> [!TIP]
+> **Bộ Tài Liệu Chuyên Sâu DEA-C01 Mới (`AWS_Services/Data_Engineering/`)**:
+> Tài liệu này đóng vai trò **Tổng quan Kiến trúc & Luyện thi SAA-C03 / Tổng hợp**. Toàn bộ kiến thức chuyên sâu cấp độ **Data Engineer Associate (DEA-C01)** được tách thành 7 chuyên đề chi tiết:
+> - 🧱 [Data_Engineering_Fundamentals.md](./Data_Engineering/Data_Engineering_Fundamentals.md) — 3Vs, Warehouse vs Lake vs Lakehouse, Data Mesh, Parquet/Avro/ORC, Data Skew, Sampling, Validation, SQL Analytics.
+> - 🏢 [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) — RA3, Serverless RPU, Distribution/Sort Keys, COPY/UNLOAD, WLM/SQA/VACUUM, Resize, Data Sharing, Lambda UDF, Federated Queries, System Views, Data API.
+> - ⚙️ [Glue_LakeFormation_Athena_Iceberg.md](./Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) — Glue Flex/Bookmarks/DQDL/Studio/DataBrew/Workflows, Lake Formation Data Filters, Athena CTAS/ACID/Apache Iceberg/Spark/Federated Queries & S3 Tables.
+> - 🌊 [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) — KPL/KCL/EFO/Scaling/Duplicates/Tuning, Data Firehose, Managed Service for Apache Flink (`RANDOM_CUT_FOREST`), Amazon MSK/Connect/Serverless.
+> - 🚀 [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md) — Apache Spark, EMRFS, Instance Fleets, EMR Serverless, EMR on EKS, Amazon MWAA (Airflow), Step Functions Distributed Map.
+> - 📊 [OpenSearch_QuickSight_BI_Analytics.md](./Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md) — OpenSearch Hot/UltraWarm/Cold/ISM/Stability, OpenSearch Serverless (OCUs), QuickSight (Quick Suite) SPICE/RLS/CLS/LAC-A/LAC-W/FLOAT, Managed Grafana.
 
 ---
 

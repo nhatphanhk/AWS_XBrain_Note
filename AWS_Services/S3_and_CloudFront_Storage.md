@@ -155,6 +155,17 @@ flowchart TD
 * **Amazon S3 Default Encryption**: Mọi S3 bucket mới và mọi object tải lên S3 đều **mặc định được mã hóa tự động bằng SSE-S3 (AES-256)** miễn phí mà không cần cấu hình thêm. Chỉ chuyển sang **SSE-KMS** khi cần quản lý Key Policy riêng, xoay vòng khóa (Key Rotation) hoặc kiểm toán lời gọi `Decrypt`/`GenerateDataKey` trên CloudTrail, và luôn bật **S3 Bucket Keys** để giảm tới 99% lưu lượng gọi KMS API.
 * **S3 Bucket Keys**: Tính năng cốt lõi khi dùng `SSE-KMS`. Giúp S3 tự sinh khóa tạm thời cấp bucket, giảm số lượng cuộc gọi API tới AWS KMS tới **99%**, tiết kiệm hàng ngàn USD cho các kho dữ liệu lớn.
 
+### Chuyên Sâu: Amazon S3 Tables (Apache Iceberg Table Buckets), S3 Vectors & S3 Storage Lens *(DEA-C01 / 2025–2026)*
+* **Amazon S3 Tables (Table Buckets)**: Loại bucket chuyên dụng lưu dữ liệu dạng bảng theo chuẩn **Apache Iceberg** (hình thành nền tảng cho **Amazon SageMaker Lakehouse**), giúp tăng hiệu năng truy vấn tới **3x** và transaction rate tới **10x** so với lưu CSV/Parquet thông thường, hỗ trợ đầy đủ **ACID**, **Schema Evolution**, **Time Travel** và **Iceberg REST endpoint** (cho Spark, Flink, Trino, Athena, Redshift, Glue, Firehose).
+  * **Cấu trúc phân cấp**: `Table Bucket` (chỉ cần unique trong phạm vi AWS Account, không cần globally unique!) $\rightarrow$ `Namespace` (tương đương Database) $\rightarrow$ `Table`.
+  * **Quy tắc đặt tên bắt buộc**: Tên Table Bucket và Namespace **phải viết thường toàn bộ (lowercase)** và không đổi được sau khi tạo; nếu có chữ hoa sẽ gặp lỗi khi tích hợp với AWS Glue / Lake Formation!
+  * **Managed Table Optimization**: Tự động thực hiện **Data Compaction** (gộp file nhỏ), **Snapshot Management**, và **Unreferenced File Removal** (xóa file mồ côi sau số ngày cấu hình).
+  * **S3 Tables Intelligent-Tiering**: Gồm 3 tầng: **Frequent Access** (mặc định) $\rightarrow$ **Infrequent Access** (sau 30 ngày không chạm tới) $\rightarrow$ **Archive Instant Access** (sau 90 ngày không chạm tới). *Lưu ý: Compaction chỉ chạy ở tầng Frequent Access!*
+  * **Replicas & Bảo mật (`s3tables` namespace)**: Hỗ trợ **Read-Only Table Replicas** xuyên Region / xuyên Account (giảm độ trễ đọc cục bộ, gom analytics về 1 Region, tuân thủ data residency, môi trường dev/test); dùng IAM service namespace riêng **`s3tables`** (`arn:aws:s3tables:<region>:<account>:bucket/...`), tích hợp Lake Formation (row/column security), SSE-S3/SSE-KMS, VPC Gateway/Interface Endpoints; **cấm hoàn toàn Public Access và HTTP** (bắt buộc HTTPS).
+* **Amazon S3 Vectors *(GA 12/2025)***: Lưu trữ và truy vấn trực tiếp **vector embeddings** ngay trên S3 (Vector Buckets & Vector Indexes) với chi phí thấp cho các ứng dụng RAG, tích hợp trực tiếp với Bedrock Knowledge Bases và Amazon OpenSearch.
+* **Amazon S3 Storage Lens**: Bảng điều khiển phân tích toàn tổ chức (AWS Organizations) cung cấp 60+ metrics về dung lượng lưu trữ, tăng trưởng, hiệu quả chi phí, tỷ lệ incomplete multipart uploads và bảo mật mã hóa across hàng trăm buckets.
+* **S3 Object Size Limit *(Cập nhật 12/2025)***: Kích thước tối đa của 1 object tăng từ 5 TB lên **50 TB** (1 PUT đơn vẫn $\le$ 5 GB; object lớn hơn dùng Multipart Upload).
+
 ---
 
 ### 5. Amazon CloudFront vs AWS Global Accelerator
