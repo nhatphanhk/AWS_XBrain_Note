@@ -1,4 +1,4 @@
-# 🎓 Lộ Trình Toàn Bộ Chứng Chỉ AWS (AWS Certification Hub)
+# 🎓 Lộ trình ôn thi 12 chứng chỉ AWS
 
 > **Cập nhật:** 30/11/2026 — theo trang [AWS Certification Exam Guides](https://docs.aws.amazon.com/aws-certification/latest/examguides/aws-certification-exam-guides.html).
 > Mỗi thư mục chứng chỉ gồm 3 file: **`README.md`** (Exam Guide Map: domain, trọng số, task statements → tài liệu học), **`KEYWORD_QUICK_SELECT.md`** (từ khóa → đáp án + bẫy), **`Practice_Questions.md`** (65 câu tự soạn kèm giải thích đúng/sai).
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Danh Sách 13 Chứng Chỉ Đang Hoạt Động
+## 1. Danh sách chứng chỉ trong lộ trình
 
 | # | Cấp độ | Mã đề | Chứng chỉ | Thông số (tham khảo) | Thư mục |
 |:-:|---|---|---|---|---|
@@ -22,7 +22,6 @@
 | 10 | Professional | **DOP-C02** | AWS Certified DevOps Engineer – Professional | 180 phút · 75 câu · 750/1000 · 300 USD | [10_DOP-C02_DevOps_Engineer_Professional](./10_DOP-C02_DevOps_Engineer_Professional/README.md) |
 | 11 | Professional | **AIP-C01** | AWS Certified Generative AI Developer – Professional | Xem README | [11_AIP-C01_GenAI_Developer_Professional](./11_AIP-C01_GenAI_Developer_Professional/README.md) |
 | 12 | Specialty | **SCS-C03** | AWS Certified Security – Specialty | Xem README | [12_SCS-C03_Security_Specialty](./12_SCS-C03_Security_Specialty/README.md) |
-| 13 | Specialty | **ANS-C01** | AWS Certified Advanced Networking – Specialty | 170 phút · 65 câu · 750/1000 · 300 USD — nghỉ hưu 31/12/2026 | [13_ANS-C01_Advanced_Networking_Specialty](./13_ANS-C01_Advanced_Networking_Specialty/README.md) |
 
 ### Thay đổi phiên bản gần đây
 | Cũ → Mới | Mốc thời gian | Ghi chú |
@@ -34,7 +33,6 @@
 | AIP-C01 GenAI Developer Pro | Bản chuẩn mở đăng ký 03/2026 | |
 | SAP-C02 → **SAP-C03** | SAP-C02 kết thúc 16/11/2026 | |
 | DVA-C02 → **DVA-C03** | DVA-C02 kết thúc 30/11/2026 | Thêm AI-assisted development tools |
-| ANS-C01 Advanced Networking | **Nghỉ hưu 31/12/2026** | Chỉ nên thi nếu đã sẵn sàng trước hạn |
 
 ---
 
@@ -54,12 +52,11 @@ flowchart LR
     MLA --> AIP[AIP-C01]
     DVA --> AIP
     SAA --> SCS[SCS-C03]
-    SAA --> ANS[ANS-C01]
 ```
 
 | Định hướng nghề nghiệp | Thứ tự đề xuất |
 |---|---|
-| Solutions Architect | CLF → SAA → SAP → ANS/SCS |
+| Solutions Architect | CLF → SAA → SAP → SCS |
 | DevOps / Platform | SAA → DVA → SOA → DOP |
 | Data / Analytics | SAA → DEA → MLA |
 | AI / GenAI Engineer | AIF → MLA → AIP |
