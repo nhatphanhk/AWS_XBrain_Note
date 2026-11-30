@@ -5,7 +5,7 @@
 > - **Cloud Mentor (PT1 đến PT6)**: 390 câu hỏi tình huống chuyên sâu.
 > - **Udemy Stephane Maarek (PT1, PT2, PT3, PT4, PT6)**: 325 câu hỏi chuẩn hóa cấu trúc đề thi AWS.
 > - **Tutorials Dojo - Jon Bonso (Set 1 đến Set 6 & Set 8)**: 414 câu hỏi thực chiến với giải thích chi tiết đáp án đúng/sai, sơ đồ kiến trúc và cheat sheets.  
-> **Tài liệu liên kết**: [Bảng thuật ngữ kỹ thuật tổng quan (GLOSSARY.md)](./GLOSSARY.md) | [Thư viện 21 chuyên đề AWS Services](./AWS_Services/) | [Bộ đề Cloud Mentor (PT1 - PT6)](./Practices_Test/Cloud_Mentor/) | [Bộ đề Udemy (PT1 - PT6)](./Practices_Test/Udemy/) | [Bộ đề Tutorials Dojo (Set 1 - Set 6, Set 8)](./Practices_Test/Dojo/)
+> **Tài liệu liên kết**: [Bảng thuật ngữ kỹ thuật tổng quan (GLOSSARY.md)](./GLOSSARY.md) | [Chuyên đề AWS theo chứng chỉ](./AWS_Services/README.md) | [Bộ đề Cloud Mentor (PT1 - PT6)](./Practices_Test/Cloud_Mentor/) | [Bộ đề Udemy (PT1 - PT6)](./Practices_Test/Udemy/) | [Bộ đề Tutorials Dojo (Set 1 - Set 6, Set 8)](./Practices_Test/Dojo/)
 
 ---
 
@@ -17,6 +17,7 @@
 4. [Phần 4: Ma Trận Ánh Xạ Từ Khóa $\rightarrow$ Dịch Vụ & Kiến Trúc Chuẩn (Scenario Trigger $\rightarrow$ Target Architecture Mapping)](#phần-4-ma-trận-ánh-xạ-từ-khóa--kiến-trúc-chuẩn)
 5. [Phần 5: Từ Điển Thuật Ngữ Anh - Việt Chuyên Biệt Cho Đề Thi (A-Z Exam Vocabulary with Exam Scenarios)](#phần-5-từ-điển-thuật-ngữ-anh---việt-chuyên-biệt-cho-đề-thi)
 6. [Phần 6: Chiến Lược Đọc Đề & Kỹ Thuật Loại Trừ 4 Bước (4-Step Question Breakdown & Elimination Strategy)](#phần-6-chiến-lược-đọc-đề--kỹ-thuật-loại-trừ-4-bước)
+7. [Phần 7. Từ vựng theo tình huống thực hành](#phần-7-từ-vựng-theo-tình-huống-thực-hành)
 
 ---
 
@@ -698,10 +699,106 @@ flowchart TD
 
 ---
 
+## Phần 7. Từ vựng theo tình huống thực hành
+
+Các ví dụ tiếng Anh dưới đây được viết cho bài tập tự học. Hãy che cột cuối, dịch câu và chỉ ra dữ kiện quyết định đáp án. Khi ôn một kỳ thi cụ thể, dùng [bản đồ chuyên đề theo 12 chứng chỉ](./AWS_Services/README.md) để chọn nhóm phù hợp.
+
+### 7.1. Chi phí và giá trị kinh doanh
+
+**Lộ trình liên quan:** CLF-C02 · AIB-C01.
+
+| Từ hoặc cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Cách đọc tình huống |
+|---|---|---|---|
+| **Incur a charge** | Phát sinh phí | Which resources continue to incur charges after shutdown? | Tách phần đã dừng tính phí theo thời gian chạy khỏi phần vẫn đang lưu trữ, như ổ EBS còn giữ lại. |
+| **Cost allocation tag** | Thẻ phân bổ chi phí | Attribute shared platform costs to each cost center. | Chuẩn hóa thẻ theo đơn vị chịu phí, kích hoạt cost allocation tag trong Billing và xác định cách phân bổ phần dùng chung. |
+| **Showback** | Báo cáo chi phí cho bên sử dụng | Teams need visibility into their spend. Finance pays the bill centrally. | Gửi báo cáo theo đội để họ thấy mức tiêu thụ. Từ “visibility” chưa đặt ra yêu cầu thu tiền nội bộ. |
+| **Chargeback** | Hạch toán chi phí về đơn vị sử dụng | Each business unit must be charged for its consumption. | Cần quy tắc phân bổ và ghi nhận khoản phải chịu cho từng đơn vị. Hai đội có thể cùng xem một báo cáo nhưng chịu chi phí theo tỷ lệ sử dụng. |
+| **Payback period** | Thời gian hoàn vốn | How long will it take to recover the upfront investment? | Nếu đầu tư 120 triệu đồng và lợi ích ròng đều 10 triệu đồng/tháng, thời gian hoàn vốn đơn giản là 12 tháng. |
+| **Cost per resolved case** | Chi phí trên mỗi vụ việc giải quyết xong | The AI assistant handles more requests, but fewer cases are resolved. | Chia tổng chi phí, kể cả phần người kiểm duyệt, cho số vụ đã giải quyết. Số lượt gọi mô hình có thể tăng trong khi hiệu quả giảm. |
+
+[Cloud Foundations và Billing](./AWS_Services/Cloud_Foundations_Billing_Support.md) · [Giá trị kinh doanh của AI](./AWS_Services/AI_Business_Strategy_Value.md)
+
+### 7.2. Xử lý sự kiện và phát hành ứng dụng
+
+**Lộ trình liên quan:** SAA-C03 · DVA-C03 · DOP-C02.
+
+| Từ hoặc cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Cách đọc tình huống |
+|---|---|---|---|
+| **Receipt handle** | Mã tham chiếu cho một lần nhận thông điệp | The same message was received again with a different receipt handle. | Xóa message SQS bằng handle của lần nhận gần nhất. Hai handle có thể thuộc cùng một đơn hàng. |
+| **Conditional write** | Ghi có điều kiện | Create the order only if its request ID does not already exist. | Dùng điều kiện như `attribute_not_exists` trên khóa của item DynamoDB. Nếu client gửi lại, đối chiếu nội dung với giao dịch đã lưu. |
+| **Partial batch response** | Phản hồi chỉ rõ từng bản ghi xử lý lỗi trong lô | Only two records in the SQS batch failed. | Với Lambda đọc SQS, bật `ReportBatchItemFailures` và trả ID các message lỗi để giới hạn phạm vi phải xử lý lại. |
+| **Change set** | Bản xem trước thay đổi của stack | Determine which resources would be replaced before deployment. | Xem change set của CloudFormation, kiểm tra mục Replacement trước khi execute. Tạo change set chưa làm thay đổi tài nguyên ứng dụng. |
+| **Bake time** | Khoảng theo dõi bản mới trước bước phát hành tiếp theo | Observe the canary for ten minutes before shifting more traffic. | Cần cả thời gian quan sát, traffic đại diện và alarm có dữ liệu. Một canary chưa nhận request chưa chứng minh bản mới ổn định. |
+| **Immutable artifact** | Gói triển khai cố định theo phiên bản hoặc nội dung | Promote the exact build that passed staging to production. | Triển khai cùng image digest hoặc cùng phiên bản artifact đã kiểm thử. Build lại từ nhánh có thể lấy dependency khác. |
+
+[Phát triển serverless](./AWS_Services/Development_and_Operations/Developer_SDK_Serverless_Dev.md) · [Chiến lược phát hành](./AWS_Services/Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md) · [AWS về vòng đời message SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+
+### 7.3. Nạp và truy vấn dữ liệu
+
+**Lộ trình liên quan:** DEA-C01 · SAA-C03.
+
+| Từ hoặc cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Cách đọc tình huống |
+|---|---|---|---|
+| **Event time** | Thời điểm sự kiện xảy ra tại nguồn | A sale occurred at 23:59 and reached the pipeline at 00:03. | Nếu báo cáo theo ngày bán, giao dịch thuộc ngày trước. Dùng cùng múi giờ nghiệp vụ khi xác định partition. |
+| **Processing time** | Thời điểm hệ thống xử lý sự kiện | Group records by the time the stream processor handles them. | Sự kiện được worker xử lý sau nửa đêm có thể thuộc cửa sổ xử lý của ngày mới dù giao dịch phát sinh hôm trước. |
+| **Late-arriving data** | Dữ liệu đến muộn so với thời điểm sự kiện | Yesterday’s sales report changes after an offline store reconnects. | Xác định ngày bị ảnh hưởng, cách cập nhật partition và quy tắc chống đếm đôi trước khi công bố lại báo cáo. |
+| **Watermark** | Mốc tiến độ theo thời gian sự kiện | Close event-time windows while allowing for out-of-order arrivals. | Watermark giúp bộ xử lý quyết định khi nào cửa sổ đã đủ tiến độ để tính kết quả. Vẫn cần quy tắc cho sự kiện đến sau mốc. |
+| **Backfill** | Nạp hoặc tính bù dữ liệu lịch sử | Recompute the past seven days after correcting the tax rule. | Khoanh phạm vi bảy ngày, đọc lại dữ liệu nguồn, rồi thay hoặc cập nhật kết quả cũ theo khóa. Append toàn bộ dễ nhân đôi doanh thu. |
+| **Partition pruning** | Bỏ qua các partition ngoài điều kiện truy vấn | The Athena report reads only the partition for the selected sale date. | Dùng điều kiện trên khóa partition, xem kế hoạch truy vấn và số byte quét. Giảm số dòng trả về chưa đủ để kết luận giảm lượng dữ liệu đọc. |
+
+[Streaming và cửa sổ thời gian](./AWS_Services/Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) · [Glue và Athena](./AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) · [AWS về partition trong Athena](https://docs.aws.amazon.com/athena/latest/ug/partitions.html)
+
+### 7.4. Đánh giá mô hình và câu trả lời AI
+
+**Lộ trình liên quan:** AIF-C01 · MLA-C02 · AIP-C01.
+
+| Từ hoặc cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Cách đọc tình huống |
+|---|---|---|---|
+| **Ground truth** | Nhãn hoặc kết quả thực tế dùng để đối chiếu | Confirmed fraud labels arrive thirty days after prediction. | Lưu ID dự đoán để ghép với kết quả điều tra. Muốn tính chất lượng phát hiện gian lận phải chờ nhãn tương ứng. |
+| **Target leakage** | Rò rỉ thông tin về kết quả cần dự đoán | A training feature records the refund issued after a fraud investigation. | Khoản hoàn tiền chỉ có sau điều tra. Loại thông tin đó khỏi feature dùng lúc quyết định và chia dữ liệu theo thời điểm phù hợp. |
+| **Precision** | Tỷ lệ đúng trong số trường hợp được dự đoán dương tính | Of 20 orders flagged for fraud, only 5 were fraudulent. | Precision = 5/20 = 25%. Chỉ số này trả lời bao nhiêu cảnh báo đáng để đội điều tra xử lý. |
+| **Recall** | Tỷ lệ phát hiện trong tổng số trường hợp dương tính thực tế | Of 50 confirmed fraudulent orders, the model flagged 5. | Recall = 5/50 = 10%. Mẫu số gồm cả những đơn gian lận mà mô hình đã bỏ sót. |
+| **Retrieval relevance** | Mức phù hợp của tài liệu truy xuất với câu hỏi | Did the retriever return the current refund policy for this country? | Kiểm tra đoạn văn, thị trường và phiên bản chính sách trong kết quả truy xuất trước khi chỉnh prompt sinh câu trả lời. |
+| **Groundedness** | Mức độ câu trả lời được nguồn tham chiếu hỗ trợ | The source says 14 days, but the assistant promises a 30-day refund. | Tài liệu đã đúng chủ đề. Đối chiếu từng khẳng định với đoạn nguồn để tìm nội dung mô hình tự thêm. |
+
+[SageMaker và MLOps](./AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md) · [Bedrock và RAG](./AWS_Services/GenAI_Bedrock_Agents_AgentCore.md) · [AWS về contextual grounding](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html)
+
+### 7.5. Quản trị nhiều tài khoản, mạng và migration
+
+**Lộ trình liên quan:** SAP-C03 · SOA-C03 · SCS-C03.
+
+| Từ hoặc cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Cách đọc tình huống |
+|---|---|---|---|
+| **Delegated administrator** | Tài khoản thành viên được ủy quyền quản trị một dịch vụ | Manage security findings centrally from a member account. | Xác định dịch vụ tích hợp với Organizations và phạm vi được ủy quyền. Vai trò này gắn với dịch vụ cụ thể. |
+| **Permissions boundary** | Chính sách giới hạn quyền có thể cấp qua identity policy | Developers may create roles within an approved permissions ceiling. | Kiểm tra cả identity policy của role và boundary. Boundary đặt mức trần cho phần quyền này và tự nó không cấp quyền. |
+| **Route table association** | Liên kết xác định bảng định tuyến dùng để tra đường | Which transit gateway route table handles traffic entering from attachment A? | Bắt đầu ở bảng gắn với attachment A. Tra prefix đích trong chính bảng đó. |
+| **Route propagation** | Lan truyền tuyến đường vào bảng định tuyến | Advertise the prefix of VPC B into the transit gateway route table used by A. | Kiểm tra propagation của B vào bảng phía A và trạng thái tuyến. Sau đó kiểm tra riêng đường về ở phía B. |
+| **Asymmetric routing** | Định tuyến bất đối xứng | Requests cross one stateful firewall and responses cross a different appliance. | Vẽ riêng chiều đi và chiều về. Firewall thứ hai có thể loại gói trả lời vì thiếu trạng thái của phiên. |
+| **Migration wave** | Đợt di chuyển của một nhóm workload | Move checkout and inventory together because they share a transactional database. | Xếp lịch theo quan hệ phụ thuộc, thời điểm dừng ghi và điều kiện rollback. Một wave có thể gồm nhiều ứng dụng. |
+
+[Quản trị nhiều tài khoản](./AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) · [Mạng hybrid](./AWS_Services/Enterprise_Architecture/Hybrid_Advanced_Networking.md) · [Migration](./AWS_Services/Disaster_Recovery_Migration.md)
+
+### 7.6. Điều tra sự cố và bảo vệ dữ liệu
+
+**Lộ trình liên quan:** SCS-C03 · SOA-C03.
+
+| Từ hoặc cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Cách đọc tình huống |
+|---|---|---|---|
+| **Security finding** | Bản ghi về dấu hiệu hoặc vấn đề bảo mật | Several findings refer to the same role during the same hour. | Ghép finding theo account, Region, tài nguyên và thời điểm. Kiểm tra sự kiện gốc trước khi kết luận role đã đọc object cụ thể. |
+| **Chain of custody** | Chuỗi bàn giao chứng cứ | Demonstrate who collected, stored, and transferred the evidence. | Ghi người thu thập, thời điểm, nguồn, checksum và các lần bàn giao để có thể kiểm tra tính toàn vẹn và lịch sử xử lý. |
+| **Scan coverage** | Phạm vi tài nguyên thực sự được quét | The dashboard shows no findings for the new workload. | Xác nhận workload thuộc phạm vi hỗ trợ, đã bật quét đúng Region và có lần quét thành công trước khi kết luận. |
+| **Attestation** | Chứng thực môi trường thực thi | Release a decryption key only to an enclave running an approved image. | Đối chiếu phép đo trong tài liệu attestation của Nitro Enclaves với điều kiện cho phép dùng khóa trong KMS. |
+| **Rotation window** | Khoảng thời gian lên lịch xoay secret | The database password must rotate during a maintenance window. | Kiểm tra lịch rotation, cách ứng dụng làm mới secret đang cache và khả năng mở kết nối mới sau khi đổi mật khẩu. |
+| **Subject Alternative Name (SAN)** | Trường ghi các tên miền hoặc định danh mà chứng chỉ TLS bao phủ | The certificate is valid for pay.example.com, but the client opens reports.example.com. | Đối chiếu hostname client gọi với SAN của chứng chỉ thực sự được listener trả về, kể cả khi chứng chỉ vẫn còn hạn. |
+
+[Phát hiện và ứng phó](./AWS_Services/Security/Security_Detection_Response_Services.md) · [Secrets và chứng thư](./AWS_Services/Security/Data_Protection_Secrets_Certificates.md)
+
+---
+
 ### Liên Kết Đến Các Bộ Đề Thi & Chuyên Đề Kiến Trúc
 
 - 📝 [Bộ đề thi thực hành Tutorials Dojo - Jon Bonso (Set 1 đến Set 6 & Set 8 - 414 câu)](./Practices_Test/Dojo/)
 - 📝 [Bộ đề thi thực hành Cloud Mentor (PT1 đến PT6 - 390 câu)](./Practices_Test/Cloud_Mentor/)
 - 📝 [Bộ đề thi thực hành Udemy - Stephane Maarek (PT1 đến PT4, PT6 - 325 câu)](./Practices_Test/Udemy/)
-- 📚 [Thư viện tài liệu chuyên sâu 21 chuyên đề Master AWS Services](./AWS_Services/)
+- 📚 [Chuyên đề dịch vụ AWS theo chứng chỉ](./AWS_Services/README.md)
 - 📖 [Bảng thuật ngữ công nghệ Cloud & DevOps tổng quát (GLOSSARY.md)](./GLOSSARY.md)
