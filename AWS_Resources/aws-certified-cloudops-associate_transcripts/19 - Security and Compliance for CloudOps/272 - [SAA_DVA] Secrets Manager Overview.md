@@ -1,0 +1,21 @@
+# [SAA/DVA] Secrets Manager Overview
+
+> **Khóa học (Course):** AWS Certified CloudOps Engineer Associate SOA-C03 2027  
+> **Chương (Section):** 19 - Security and Compliance for CloudOps  
+> **Bài giảng (Lecture):** 272  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-cloudops-associate/learn/lecture/27516384)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:43]
+
+So now let's talk about a very simple service called the AWS Secrets Manager. So it's a newer service and it's meant for storing secrets and it's going to be different from the SSM Parameter Store, because on Secrets Manager, you have the capability to force the rotation of secrets every X number of days, and therefore you have a better secret management schedule. On top of it, from within Secrets Manager, you can force and automate the generation of secrets on the rotation. And for this, you have to define a Lambda function that will generate that new secrets. Moreover, Secrets Manager is really well integrated with different services on AWS. And I just showed you Amazon RDS for example, for MySQL, PostgreSQL, or Aurora.
+
+### ⏱️ [00:43 - 01:25]
+
+But there are other services as well with AWS, other databases, that are integrated with Secrets Manager out of the box. That means that the username and the password to get into your database is stored directly in Secrets Manager and it can be rotated and so on. Now, the secrets can be encrypted using the KMS service. And so anytime in the exam you see secrets, or integration for RDS, or for Aurora of secrets, really think Secrets Manager. There's one more feature you need to know about which is the concept of multi-region secrets. So the idea is that you can replicate your secrets across multiple AWS regions and Secrets Manager Service will keep read replicas in sync with the primary secret. So here I have two regions.
+
+### ⏱️ [01:25 - 02:09]
+
+We create a secret in the primary one and it gets replicated as the same secret into a secondary region. Now, why would we do this? Well, multiple things. Number one, in case there is a problem with us-east-1, you're able, for example, to promote a replica secret as a standalone secret. And then thanks to the fact that that secret is replicated across regions, then you can build multiple regions apps. You can also have disaster recovery strategies, or if you have an RDS database that is also being replicated from one region to the next, then you can use the same secret to access, the same, RDS database, the corresponding one, in the corresponding region. So that's it for this lecture. I hope you liked it, and I will see you in the next lecture.

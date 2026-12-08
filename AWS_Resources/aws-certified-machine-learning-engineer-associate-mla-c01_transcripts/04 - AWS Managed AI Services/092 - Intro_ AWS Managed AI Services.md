@@ -1,0 +1,13 @@
+# Intro: AWS Managed AI Services
+
+> **Khóa học (Course):** AWS Certified Machine Learning Engineer Associate: Hands On!  
+> **Chương (Section):** 04 - AWS Managed AI Services  
+> **Bài giảng (Lecture):** 092  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-machine-learning-engineer-associate-mla-c01/learn/lecture/45285369)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:35]
+
+If you want to use AI in your organization, there's an easy way out. AWS offers a full suite of managed AI services, where all the work of training and deploying specialized models is already done for you. Now, whether you need to analyze images or translate text, or convert text to speech or speech to text, or build a chatbot around your organization's data. AWS has a service ready to go that will fit the bill. Now, we're not going to go into a ton of depth on them, because it's just important to know what each service does for the purpose of this exam. I'm going to hand it back off to Stefan for this section. So let's go discover Amazon's suite of managed AI services right now.

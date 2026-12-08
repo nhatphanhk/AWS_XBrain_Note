@@ -1,0 +1,53 @@
+# CloudFormation - Nested Stacks
+
+> **Khóa học (Course):** AWS Certified CloudOps Engineer Associate SOA-C03 2027  
+> **Chương (Section):** 07 - CloudFormation for CloudOps  
+> **Bài giảng (Lecture):** 103  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-cloudops-associate/learn/lecture/42314304)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:44]
+
+So now let's talk about "CloudFormation Nested Stacks." So, nested stacks are stacks within other stacks, and they allow you to isolate repeated patterns and common components in a separate stack and then call them from other stacks. For example, if you have a load balancer configuration that is reused, you can do it as a nested stack, or a security group that is reused and so on. And the nested stacks are considered best practice because, well, you let the knowledge of one component in one stack, and this is very good for reusability. So if you wanted to update a nested stack, you always update the parent, the root stacks. And the nested stacks can also have nested stacks within themselves.
+
+### ⏱️ [00:44 - 01:30]
+
+So you can go very, very deep. So this is very helpful, but we've seen also cross stacks. So what is the difference between cross stacks and nested stacks? So cross stacks are very helpful when stacks have a different lifecycle. Remember we had the VPC stack and it was exporting some variables as an output. And then we have the application stacks referencing the output of that VPC stack. And then we use the function ImportValue to actually import the exported value into our application stacks. So this is very handy when you need to pass values between stacks. Nested stacks are a little bit different. It's when you have components that must be reused, for example, how to properly configure an application load balancer.
+
+### ⏱️ [01:30 - 02:16]
+
+And it's only important to the higher level stack, so it's not shared. So, your app stack may have an RDS stack, an ASG stack, an ELB stack with other things in it. And if you spin up another instance of your application stack, you will have another RDS stack, another ASG stack, another ELB stack. And so that is the difference between cross stack and nested stacks, and obviously from the context, you will know which one to use. So let's have a look at nested stacks. And for this, I've created this file, nestedstacks.yaml. And so as you can see in it, we create an EC2::KeyPair. So it's just a resource within our stack, so this is completely normal. But in here we have myStack and the type of it is AWS::CloudFormation::Stack.
+
+### ⏱️ [02:16 - 02:59]
+
+And so this represents a nested stack. And so being a nested stack, the first thing we need to indicate is the template URL, so where to find this nested stack. So, if you have a look at it here and we paste it, as you can see, I'm going to use the raw data. As you can see, all of this is the nested stack we're going to invoke, and this is a very long one. So let's have a look at it and let's see if we can make it look a bit prettier. Okay, so as you can see, this is in the JSON form, but we will still be able to read it easily. So the first parameter is a KeyName and it's the name of an existing EC2 KeyPair to enable SSH access to the instance.
+
+### ⏱️ [03:00 - 03:47]
+
+So we have this parameter that we must fill in. There's also a DBName, there's also a DBUser, and we're seeing parameters with constraints such as Min and MaxLength, AllowedPatterns, and so on. This is a user, so it's secret, so there is a "NoEcho": "true", and so on. So lots of different variables and parameters we need to input. Here, we have an instance type and we have AllowedValues with a default value, so very handy, and so on. Then we have a Mappings to map the different instances to a different architecture, so this is great. And then we have resources. So we have a WebServer EC2::Instance, and it has a CloudFormation::Init data in which we're going to install "mysql", "mysql-server", "httpd", "php", and so on.
+
+### ⏱️ [03:47 - 04:29]
+
+We have files that we're creating. So index.php is being created with all that content. We have setup.mysql being created and so on, more files being created. Some services being initialized such as "mysql", "httpd", and "cfn-hup", some commands to run, and then the properties itself of the EC2 instance. So as you can see, it's quite a lot of things. And we have the CreationPolicy with a ResourceSignal to wait for this timeout until we know that the resource has been successfully created. So, all of this is great, and so therefore, because we want to use this stack into myStack, then we're going to need to send parameters to it.
+
+### ⏱️ [04:29 - 05:13]
+
+So we're sending the KeyName as a reference to the KeyPair we have created above. We are sending the database name, the user, the password, the root password, the InstanceType, and the SSHLocation. And from the output, we get a reference to our stack as well as the output of the stack itself. So OutputFromNestedStack being the WebsiteURL. So let's go ahead and actually launch this template. So we're going to upload a sample template, Next, nested stack, DemoNestedStack, Next, and then next. And one thing you're going to notice is that we have capabilities.
+
+### ⏱️ [05:13 - 06:00]
+
+So here we are creating IAM resources. So we have to check this capability. And then we have this one called CAPABILITY_AUTO_EXPAND. That is because we are using a nested stack. And so this template we had from before, which looked very simple, will be expanded by the content of this template. And so we don't know, of course we know what's inside, but we may not know what's inside, and so this is a specific capability. And so we're saying, yes, we know that CloudFormation will auto expand our template, and so therefore, we are aware of the risk and we trust what we're expanding. So let's click on Submit. And now the create is in progress. And so this stack is going to be created, and you'll see in a second that the key pair was created very quickly.
+
+### ⏱️ [06:01 - 06:44]
+
+And now we have myStack and myStack is in CREATE_IN_PROGRESS. And if I refresh on the left hand side, as you can see now, you see that myStack is nested, it says NESTED, and there is a separate view in here. So you can view nested or don't view nested, but I like to view nested. And so within the nested stack, we have our own events. So we have the WebServerSecurityGroup, we have the WebServerInstance that is being created, and let's wait a little bit. So now we have a look. So the web server was in progress and it was waiting, and it received a SUCCESS signal. So my cfn-signal script was working correctly. And then the create is complete.
+
+### ⏱️ [06:44 - 07:34]
+
+So the nested stack had a CREATE_COMPLETE. And so back into my main stack, as we can see, the myStack went into the CREATE_COMPLETE phase, and then therefore my overall parent stack also was complete. So now both of them are working. If I look at the output of this one, this is the nested stack, it only has one WebsiteURL. But if I look at the output of this nested stack, it has the stack reference as well as the output from the nested stack. So if I click on it, I get the hello page of PHP, which is saying that everything is connected, I'm connected to my localhost database, here is my server ID, and so on. So this is quite basic, but just showing that my LAMP server, LAMP for the piece for PHP is working great.
+
+### ⏱️ [07:34 - 08:04]
+
+And so this is the whole power of nested stack. And so the thing is you should never update the nested stack itself. You should always update the parent stack with a new template, and then automatically, it will update the nested stack if necessary. As well for deletion purposes, the one thing you need to delete is not the nested stack, but instead, to delete the parent stack, and this is going to delete the nested stack as well. So that's it for this lecture, I hope you liked it, and I will see you in the next lecture.

@@ -1,0 +1,13 @@
+# Lambda & CloudWatch Events / EventBridge
+
+> **Khóa học (Course):** AWS Certified CloudOps Engineer Associate SOA-C03 2027  
+> **Chương (Section):** 08 - Lambda for CloudOps  
+> **Bài giảng (Lecture):** 117  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-cloudops-associate/learn/lecture/36566332)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:28]
+
+So now let's talk about how we can integrate CloudWatch Events or EventBridge with Lambda. So two ways, number one is to do a serverless CRON or a rate. So we're going to create an EventBridge Rule, and then every, for example, one hour it's going to trigger our Lambda function to perform a task. Or we can create a CodePipeline EventBridge Rule, for example to detect every time CodePipeline State Changes, and on State Changes is going to invoke our Lambda function to perform a task. Very simple idea, but let's see how we can do it in the hands-on.

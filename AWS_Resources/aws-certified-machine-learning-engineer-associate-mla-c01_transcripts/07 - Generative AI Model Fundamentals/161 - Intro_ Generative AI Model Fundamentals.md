@@ -1,0 +1,13 @@
+# Intro: Generative AI Model Fundamentals
+
+> **Khóa học (Course):** AWS Certified Machine Learning Engineer Associate: Hands On!  
+> **Chương (Section):** 07 - Generative AI Model Fundamentals  
+> **Bài giảng (Lecture):** 161  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-machine-learning-engineer-associate-mla-c01/learn/lecture/45285865)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:32]
+
+In 2023. Large language models changed the world. But how do they work? Well, they're built on something called the transformer architecture. And although the exam might not expect you to know the details of that, I think it's helpful to have some background on the inner workings of large language models such as GPT and Claude, before we get into using them. Now, together with a series of hands on labs using SageMaker, I'll show you how generative AI works under the hood. And I think you'll agree it's both fascinating and maybe not as complicated as you thought. So let's find out how modern AI works and get a little bit more experience with SageMaker along the way.

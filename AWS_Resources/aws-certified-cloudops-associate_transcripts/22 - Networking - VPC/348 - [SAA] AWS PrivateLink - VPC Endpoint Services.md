@@ -1,0 +1,29 @@
+# [SAA] AWS PrivateLink - VPC Endpoint Services
+
+> **Khóa học (Course):** AWS Certified CloudOps Engineer Associate SOA-C03 2027  
+> **Chương (Section):** 22 - Networking - VPC  
+> **Bài giảng (Lecture):** 348  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-cloudops-associate/learn/lecture/27516546)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:43]
+
+So now let's talk about how we can expose services in our VPC to other VPCs. So option number one is to make it public. And in which case, the traffic of the internet will go through the public internet and it's tough to manage access. So here's an example. We have a service VPC with an application service and customer VPC with internet gateways and through the public internet, they can communicate. So this works, but this is not very optimal. It's not reliable because it goes through the public internet. I mean, there's definitely some better options. Option number two, you may think of based on what you've seen in this section is to use VPC peering. And in this case, in case you need to have one VPC connected to multiple customer VPCs you need to set up the peering connections between all these VPCs together and that's a lot.
+
+### ⏱️ [00:43 - 01:26]
+
+And on top of it, when you set up a VPC peering connection, you open up the whole network of one VPC to another whereas all you wanted was just to externalize one application service. So as you can expect, there is a better way of doing it. And this way is called AWS PrivateLink which is what powers the VPC endpoints. And it's also called VPC endpoint services. So it's a more secure and scalable way to expose a service, say to thousands of VPC, either in your own or other accounts. And this is what the exam will test you on. You want to expose a service to thousands of VPC? What do you use? Well, the answer is PrivateLink. So it does not require VPC peering or internet gateway, or NATs or route tables. You know, it's actually kind of magical. So the way it works is that you have a service VPC.
+
+### ⏱️ [01:26 - 02:08]
+
+With your application service and a customer VPC with a consumer application now to expose your service, you need to have a network load balancer and an ENI or a gateway load balancer, but network load balancer is the most common. So this network load balancer is going to expose our application service. Okay? And on the customer VPC side, we're going to create an ENI. And this ENI through PrivateLink is going to be connected to your network load balancer. And this is going to go all through the private network of AWS. And this is the power of PrivateLink. So in this example, to establish a connection between the NLB and the ENI there was no need to establish VPC peering before. And that's really, really, really powerful as a concept.
+
+### ⏱️ [02:08 - 02:54]
+
+So if the NLB is in multiple availability zones, then you need also ENIs in multiple availability zones and you have a fault tolerance solution on top of that. So highly secure, highly scalable doesn't require much setup and really is a good way to have a fault-tolerant solution. So PrivateLink is an awesome solution. So a way you could set us up, for example, just to show you how PrivateLink can be used is for using PrivateLink with ECS. So we have an ECS service with multiple tasks. They're exposed through an application load balancer, okay? But we know that we need a network load balancer to expose this. So how do we do it? Well, we connect a network load balancer to the application load balancer, because the ALB can now be a target of the NLB. The PrivateLink can be established directly into your NLB. And so for other VPCs it could be an ENI directly into PrivateLink.
+
+### ⏱️ [02:54 - 03:05]
+
+And for your corporate data center, it could be a private connection, for example, going over Direct Connect or a VPN connection. Okay. So that's it for PrivateLink. I hope you liked it. And I will see you in the next lecture.

@@ -1,0 +1,17 @@
+# S3 Access Logs
+
+> **Khóa học (Course):** Ultimate AWS Certified Developer Associate 2026 DVA-C02  
+> **Chương (Section):** 14 - Amazon S3 Security  
+> **Bài giảng (Lecture):** 148  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-developer-associate-dva-c01/learn/lecture/19729204)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:43]
+
+So now, let's talk about S3 Access Logs. So for audit purposes, you may want to log all the access made into your S3 buckets. So that means that any request made to your S3 bucket from any account, whether or not it's authorized or denied, is going to be logged as a file into another S3 bucket. And that data then can be analyzed using data analysis tools such as Amazon Athena. Now, the target logging bucket must also be in the same AWS region. So how does that work? Well, you're going to request against your S3 buckets, and then you're going to enable the access logs. So that all the requests are being logged into the logging buckets. Now, there's a specific format to these logs, and you can find it at this URL to find the LogFormat.
+
+### ⏱️ [00:43 - 01:15]
+
+Now, with access logs, there is a little bit of warning. Never ever set your logging bucket to be the same as the bucket you are monitoring, because otherwise, it will create a logging loop and it will be infinite and your bucket will grow in size exponentially. So what does that mean? Well, you do PutObject, but the app bucket and the logging bucket is the same. So there will be a logging loop and it will log that again and log that again and log that again and you will pay a lot of money. So do not try this at home. Okay, that's it for S3 access logs. I hope you liked it, and I will see you in the next lecture.

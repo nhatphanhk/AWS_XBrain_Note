@@ -1,0 +1,25 @@
+# [SAA/DVA] RDS & Aurora Security
+
+> **Khóa học (Course):** AWS Certified CloudOps Engineer Associate SOA-C03 2027  
+> **Chương (Section):** 15 - Databases for CloudOps  
+> **Bài giảng (Lecture):** 190  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-cloudops-associate/learn/lecture/27514080)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:45]
+
+Now, here is a quick lecture around RDS and Aurora Security. So you can encrypt the data at-rest on your RDS and Aurora database. That means that the data is encrypted on the volumes. For this, you will be having the master and any replica encrypted using KMS. And this is defined at launch time during the first launch of your database. If somehow you haven't encrypted the master database, the main database, then the read replicas cannot be encrypted. Also, if you wanted to encrypt an already existing unencrypted database, what you would have to do is to take a database snapshot from that un-encrypted database, and then you restore that database snapshot as an encrypted database.
+
+### ⏱️ [00:45 - 01:38]
+
+So you have to go through a snapshot and restore operation. So this is for at-rest encryption. Then you have in-flight encryption. So between your clients and your database. So each database on RDS and Aurora is ready to have in-flight encryption by default. And so therefore, your clients must use the TLS root certificates from AWS. They're provided on the AWS website. In terms of database authentication, because this is RDS and Aurora, you can use the classic combo of username and password. But because this is AWS, you can also use IAM roles to connect to your database. That means that, for example, if your EC2 instances had IAM roles, they can authenticate your database directly using that and not a username and a password, which can help you manage all the security within AWS and IAM.
+
+### ⏱️ [01:38 - 02:23]
+
+You can also control network access to your database using security groups. So you can allow or block specific ports, specific IPs, specific security groups. And then finally RDS and Aurora do not have SSH access, of course, because they're managed services, except if you use the RDS Custom service from AWS. And if you wanted Audit Logs. So to know what queries are being made on RDS and Aurora over time what's happening in databases, you can enable Audit Logs. And then they will be lost after a bit of time. Therefore, if you wanted to keep them for a long period of time, what you need to do is to send them into a dedicated service called the CloudWatch Logs service on AWS.
+
+### ⏱️ [02:23 - 02:31]
+
+So that's it for the short lecture on the summary options for security, for RDS and Aurora. I hope you liked it. And I will see you in the next lecture.

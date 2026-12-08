@@ -1,0 +1,53 @@
+# Vector Stores and Semantic Search
+
+> **Khóa học (Course):** Ultimate AWS Certified Generative AI Developer Professional  
+> **Chương (Section):** 02 - Generative AI Fundamentals and Bedrock  
+> **Bài giảng (Lecture):** 014  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/ultimate-aws-certified-generative-ai-developer-professional/learn/lecture/53542857)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:01 - 00:46]
+
+So a critical component of Rag is the data store that you're storing stuff in. So again this really depends on your ability to retrieve relevant results to the prompt that you're given. And there's a more than one way to do it right. So now in the context of bedrock we call this a data store that's used by a knowledge base. So for whatever reason bedrock doesn't call it retrieval augmented generation, even though that's what it is. Now. You could just use whatever database is appropriate for the type of data that you're retrieving. Right? So if you have graph data like recommendations or for products or relationships between items or a knowledge graph of some sort, a graph database is a great choice and generally that will produce really good results. Neo4j's being one example of a graph database, you can also use OpenSearch or something for traditional text search just using old school tfidf. That's fine.
+
+### ⏱️ [00:46 - 01:29]
+
+Um, you know, if you just want to do it the old fashioned way and search text using Tfidf or any other method, you can just do it the way you've always done search before, that's fine. And in fact, there are hybrid approaches that combine sort of these older search techniques with a newer semantic search techniques and but that's really how pretty much every example you see these days does it using a vector database and semantic search. So why? Well, because vector databases leverage AI. So what we're storing in these vector databases are embeddings that sort of encode the underlying meaning of the information you're storing and that leverages AI. So in theory that gives you better results. Now notice that Elasticsearch and OpenSearch can function as a vector database.
+
+### ⏱️ [01:29 - 02:11]
+
+And that's why you'll often see OpenSearch used within knowledge bases in Amazon bedrock. So before we can understand how vector databases or vector stores work, we first need to review what embeddings are, because those are the vectors that we're storing. And embedding is just a giant vector that's associated with your data. So if you have some chunk of text that you're storing in a vector database, you're associating an embedding vector with that text. So we can use to search against. And this can be very high dimensions. So we can have a vector that's, you know thousands of dimensions in size. And In this example on the right here, we're just using two dimensions so you can actually wrap your head around it. But you can think about it as a point in multidimensional space. Typically, like I said, hundreds or even thousands of dimensions.
+
+### ⏱️ [02:11 - 03:05]
+
+That represents, if you will, the meaning of the text that you're storing associated with that vector. Now, these are computed such that items that are similar to each other are close to each other within that space. So things that are semantically similar are going to be close together geometrically within this vector space. And that's why we call it semantic search. So taking a look at this example on the right, the words potato and rhubarb might be pretty close to each other in that vector space, where those vectors to those locations in that space are the vectors that we're talking about. The embedding vectors for potato and rhubarb, they are just geometrically close to each other because they have a similar meaning. They're both, you know, vegetables or whatever. Similarly, we might have science fiction oriented stuff up in another section of our space, you know, the Starship Enterprise, Spaceballs, The Orville, those all might be in a very similar neighborhood within this vector space because they're talking about science fiction spaceships right now.
+
+### ⏱️ [03:06 - 03:50]
+
+How do you compute these embedding vectors? Well, there are embedding foundation models like Titan, for example, that can compute these en masse. So it's actually relatively inexpensive to say, here's a pile of text. Go give me a bunch of embedding vectors that I can use to store these in vector store. And this is easy to do because if you remember how transformers work, the first stage is to transform your. That's not why they call them Transformers, but we are transforming your prompt into, uh, tokens which correspond to embedding vectors. So embedding is sort of baked into the capabilities of all these large language models from the get go. We're just repurposing them for storing our information in a vector store for semantic search here. So embeddings are vectors right.
+
+### ⏱️ [03:50 - 04:33]
+
+So how do we store them. Well we store them in a vector database. Right. And that's just going to store your original text data or whatever it is. It could be images as well alongside their computed embedding vectors. So we can find things that are semantically similar to each other. And again this leverages the embedding capability that your underlying model already has when it was being trained. So usually that's a pretty easy thing to get when you're building a generative AI system. So retrieval when you're actually doing a lookup into vector database will work like this. So first you need to create an embedding vector for the thing you want to search for. So whatever your prompt is you need to convert that to an embedding vector. And then you just query the vector database for the top items that are close to that vector you're searching for. You get back the top n most similar things.
+
+### ⏱️ [04:33 - 05:15]
+
+So that's basically the same thing as k nearest neighbor. And that's what we call vector search. Now you might say to yourself self what if I have, you know, thousands or millions of things in my database? Do I really have to do a linear search through every single vector and find the ones that are most close to the one that I'm searching for? Well, no. There are some optimizations that these vector databases typically employ to narrow things down to a smaller set that you need to search through. So, you know, basically there'll be some underlying probability of it being, uh, close to a given vector that it starts from, and you don't actually have to search through everything to find those k nearest neighbors. Now, there are some a lot of implementations of vector databases out there. Most popularly, you can coerce an existing database to do vector search.
+
+### ⏱️ [05:15 - 06:00]
+
+So a lot of database companies out there have added vector capabilities in response to the rise of generative AI. So OpenSearch and Elasticsearch being a notable example. So OpenSearch does have the ability to store and search by vectors. And that is what bedrock is going to steer you toward because OpenSearch is an Amazon product, right? So, um, it does a fine job. OpenSearch is a perfectly valid choice for doing that, but you can also get SQL databases to do it. You can get Neptune to do it. You can get ready to do it. MongoDB, Cassandra. They've all adapted to this world of vector databases and semantic search as an option. There are also purpose built vector data stores out there, such as pinecone. Uh weave is another commercial alternative chroma Marco Vespa quadrant. Usually I see pinecone um in this context.
+
+### ⏱️ [06:00 - 06:44]
+
+More than anything else, they seem to be winning the battle, but you can store this in whatever database you want and tie bedrock to it. If you're doing a knowledge base with bedrock. Let's take another look at an example just to drive it home as to what's going on here, let's say that I have a Rag system that has all the scripts of Star Trek in it, and I want to ask it data, referring to Lieutenant Commander data from Star Trek The Next Generation. Tell me about your daughter lol. The first thing I would do would be to compute an embedding vector for that prompt. So I'm going to go to my foundation model that can do text to embedding and say take that prompt, give me an embedding vector. And that might be a vector with thousands of dimensions. Right? I then query my vector database of everything data ever said in Star Trek The Next Generation.
+
+### ⏱️ [06:44 - 07:29]
+
+And it's going to do a semantic search there. And all that is is a fancy way of saying, give me the top vectors that are closest to my embedding vector that I'm searching for, and those are going to be my top results. That's all there is to it. It's just geometrically saying, what is the distance between all these vectors? Give me the closest one to the thing I'm searching for. Usually that's done using a cosine metric if you want to get technical. What I get back are the top end results that are closest to that embedding vector. So these might be script lines for example, that are relevant to the prompt. So things that are about LOL presumably will come back. Then I just embed the responses that came back into the prompt. So I say you are Commander data from Star Trek. How might data respond to the question data? Tell me about your data lol.
+
+### ⏱️ [07:29 - 08:03]
+
+Taking into account the following related lines from data. And then I would just list the top five results or whatever it is into that prompt. Now you can see there's a lot of things that can influence your quality of the result here, right? What choice do I have for K? How many of those similar lines am I including in the prompt that's going to make a difference there, right. And how relevant they are is going to make a big difference. How I phrase that prompt is going to make a difference. So again, these systems can be rather sensitive in practice. But generally you're taking the original prompt. You're going to take a query and retrieve the relevant data from that prompt and include that into the prompt itself.

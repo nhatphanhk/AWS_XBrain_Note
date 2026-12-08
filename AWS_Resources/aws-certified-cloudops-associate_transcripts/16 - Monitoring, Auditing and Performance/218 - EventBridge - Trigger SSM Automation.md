@@ -1,0 +1,17 @@
+# EventBridge - Trigger SSM Automation
+
+> **Khóa học (Course):** AWS Certified CloudOps Engineer Associate SOA-C03 2027  
+> **Chương (Section):** 16 - Monitoring, Auditing and Performance  
+> **Bài giảng (Lecture):** 218  
+> **Link bài học:** [Xem trên Udemy](https://telekomhu.udemy.com/course/aws-certified-cloudops-associate/learn/lecture/53218055)  
+
+---
+
+## 📝 Nội dung bài giảng (Transcript)
+### ⏱️ [00:00 - 00:44]
+
+A common use case for Amazon EventBridge is to trigger SSM Automations. So they can be targets of EventBridge events. For example, we have a user that starts an EC2 instance. This is going to trigger an event, in EventBridge called the EC2 instance state change. From there, we can invoke an SSM Automation, for example, the BootstrapInstance one that we've created, and then we'll install the software on our EC2 instance this way. That's just one idea. But the idea, and we need to know from an exam perspective is that thanks to SSM Automations and EventBridge, you can automate a lot of your infrastructure. Just like anything in EventBridge, you can set up a schedule to invoke your SSM Automations or you can react to specific events occurring within your infrastructure. So that's it for this lecture.
+
+### ⏱️ [00:44 - 00:47]
+
+I hope you liked it, and I will see you in the next lecture.
