@@ -18,7 +18,8 @@
 | **Thời gian** | **130 phút** |
 | **Dạng câu hỏi** | **Multiple choice** (1 đúng / 3 nhiễu) và **Multiple response** (≥ 2 đúng trong ≥ 5 lựa chọn, phải chọn đủ mới có điểm). Không trừ điểm đoán bừa |
 | **Chấm điểm** | Thang **100–1.000**, đạt **700**. **Compensatory scoring** — không cần đạt từng domain, chỉ cần đạt tổng |
-| **Số câu / lệ phí** | Exam guide **không công bố** số câu và lệ phí — kiểm tra trang đăng ký thi trước khi đặt lịch |
+| **Số câu / lệ phí** | Bản chuẩn: exam guide **không công bố** số câu, lệ phí tham khảo \$100 USD. *(Giai đoạn Beta tới 15/02/2027: **85 câu / 170 phút**, lệ phí **\$50 USD**, chỉ thi **1 lần** trong kỳ beta, trả kết quả qua email trong **5 ngày làm việc** kèm **Early Adopter Digital Badge**)* |
+| **Quy tắc phòng thi** | Thi online hoặc tại Pearson (cần **2 giấy tờ tùy thân**); tuyệt đối không ghi chú, không bút, không nói thành tiếng |
 
 | Domain | Tỷ trọng | Task statements |
 | :--- | :--- | :--- |
@@ -41,11 +42,11 @@
 * 👉 **Mẹo**: Nếu một phương án đòi "cấu hình VPC endpoint / viết policy JSON / chọn thuật toán XGBoost" → gần như chắc chắn là **distractor** trong AIB-C01.
 
 ### 3. Bài toán cốt lõi mà AI Business Strategist giải quyết
-1. **Chọn đúng bài toán**: Biến năng lực AI thành **business outcome đo được**; biết khi nào **KHÔNG** dùng AI.
+1. **Chọn đúng bài toán**: Trả lời 3 câu hỏi cho mọi sáng kiến — *AI có phải công cụ đúng không? Chi phí & lợi ích là gì? Quản trị & duy trì hoạt động ra sao?* Biết khi nào **KHÔNG** dùng AI (*Rules Before AI*).
 2. **Chọn đúng con đường**: **Build / Buy / Partner** theo ngân sách, thời gian, năng lực, rủi ro tuân thủ.
-3. **Chứng minh giá trị**: Baseline → KPI → ROI/TCO → leading indicators → quyết định **scale / pause / terminate**.
-4. **Quản trị có trách nhiệm**: Responsible AI by design, phân loại rủi ro, human oversight, tuân thủ pháp lý (EU AI Act, ISO/IEC 42001).
-5. **Chuyển đổi tổ chức**: Readiness, dữ liệu, văn hóa, kỹ năng, **AI CoE**, mở rộng theo **Envision → Align → Launch → Scale**.
+3. **Chứng minh giá trị**: Baseline → KPI → Value Statement (tách yếu tố gây nhiễu) → ROI/TCO → leading indicators → quyết định **scale / pause / terminate**.
+4. **Quản trị có trách nhiệm**: Responsible AI by design (chốt 3 quyết định rẻ-để-sửa ngay lúc lập kế hoạch), phân loại rủi ro, human oversight, tuân thủ quy trình ngành (EU AI Act, ISO/IEC 42001).
+5. **Chuyển đổi tổ chức**: Readiness theo nguyên tắc **chiều yếu nhất quyết định tất cả**, dữ liệu, văn hóa, kỹ năng, **AI CoE**, mở rộng theo **Envision → Align → Launch → Scale**.
 
 ---
 
@@ -82,9 +83,11 @@
 | **Semi-structured** | JSON, log, XML, email có header | ML + GenAI (trích xuất) |
 | **Unstructured** | Văn bản, PDF, ảnh, audio, video, ticket hỗ trợ | **GenAI / DL** (RAG, tóm tắt, computer vision, NLP) |
 
-* **~80%+ dữ liệu doanh nghiệp là unstructured** → GenAI mở khóa giá trị dữ liệu trước đây "chết".
-* **Các chiều chất lượng dữ liệu**: **Accuracy, Completeness, Consistency, Timeliness (freshness), Validity, Uniqueness, Relevance, Representativeness**.
-* **"Garbage in, garbage out"**: Với RAG, tài liệu lỗi thời/mâu thuẫn → câu trả lời sai nhưng tự tin. CAF-AI: khi model "đứng" ở độ chính xác, **cải thiện dữ liệu thường dễ hơn tinh chỉnh model**.
+* **Shared vocabulary & Quy tắc đọc Output (không đọc động từ)**: Nói "chúng tôi dùng AI" không đủ để lập ngân sách hay quản trị — trợ lý GenAI tính phí theo token và có rủi ro hallucination, mô hình ML tính phí theo prediction và có rủi ro drift, còn script rule-based chỉ tốn công viết một lần và không drift. Khi phân loại bài toán trong đề, hãy nhìn vào **đầu ra (output)** chứ không nhìn động từ (ví dụ *"generate a ranked list"* là **ML** vì đầu ra là bảng xếp hạng/điểm số, không phải GenAI sinh nội dung mới).
+* **History Sets the Ceiling**: Chuỗi tạo mô hình luôn đi theo thứ tự `Historical Data + Algorithm → Training → Model → Inference (trên dữ liệu mới) → Prediction`. Mô hình chỉ tổng quát hóa được từ mẫu có trong dữ liệu lịch sử; khi đánh giá, luôn đặt 2 câu hỏi: *Dữ liệu phủ giai đoạn thời gian nào?* và *Phủ phân khúc/danh mục nào?* Nếu phát sinh danh mục hoàn toàn mới ngoài dữ liệu lịch sử, đổi thuật toán hay chạy thêm inference đều vô ích — chỉ có **bổ sung dữ liệu mới vào tập lịch sử và train lại**.
+* **~80%+ dữ liệu doanh nghiệp là unstructured** → GenAI mở khóa giá trị dữ liệu trước đây "chết" (nhưng khối lượng dữ liệu lớn không bao giờ bù được cho sai kiểu dữ liệu).
+* **Các chiều chất lượng dữ liệu**: **Accuracy, Completeness** (thiếu trường), **Consistency** (một thực thể mang nhiều mã ID khác nhau), **Timeliness / Currency** (phản ánh quy trình hiện tại thay vì quy trình cũ), **Validity, Uniqueness, Relevance, Representativeness** (đại diện đủ các nhóm phục vụ).
+* **"Garbage in, garbage out"**: Model không tự từ chối bản ghi lỗi mà âm thầm học và trả lời sai một cách tự tin. Cách sửa hợp lệ duy nhất là **sửa dữ liệu tại nguồn rồi train lại** (thêm dữ liệu cùng chất lượng kém hay đổi model xịn hơn đều không giải quyết được). CAF-AI: khi model "đứng" ở độ chính xác, **cải thiện dữ liệu thường dễ hơn tinh chỉnh model**.
 
 #### c) Khung chuẩn & từ vựng toàn cầu (Skill 1.1.6)
 
@@ -92,7 +95,7 @@
 | :--- | :--- | :--- |
 | **ISO/IEC 22989** | **Khái niệm & thuật ngữ AI** (AI concepts and terminology) | "Từ vựng thống nhất" |
 | **ISO/IEC 23053** | **Framework cho hệ thống AI dùng ML** — mô tả các thành phần, chức năng hệ AI/ML | Ngôn ngữ chung giữa business & kỹ thuật |
-| **ISO/IEC 42001** | **AI Management System (AIMS)** — chuẩn quản lý **có thể chứng nhận (certifiable)**, tương tự ISO 27001 cho AI | AWS đạt chứng nhận ISO/IEC 42001 (11/2024) cho Amazon Bedrock, Amazon Q Business, Textract, Transcribe; audit giám sát 2025 & 2026 không có finding |
+| **ISO/IEC 42001** | **AI Management System (AIMS)** — chuẩn quản lý **có thể chứng nhận (certifiable)**, tương tự ISO 27001 cho AI | AWS đạt chứng nhận ISO/IEC 42001 (11/2024) cho Amazon Bedrock, Amazon Q Business, Textract, Transcribe; audit giám sát 2025 & 2026 không có finding. **Khi thẩm định nhà cung cấp**: chỉ chứng nhận chuẩn AI độc lập mới có giá trị — chứng nhận bảo mật (`ISO 27001`, `SOC 2`) hay trang web tiếp thị "Responsible AI" không thay thế được |
 | **ISO/IEC 23894** | Hướng dẫn **quản lý rủi ro AI** (dựa ISO 31000) | Risk management |
 | **NIST AI RMF 1.0** | 4 function: **Govern, Map, Measure, Manage** | Khung rủi ro tự nguyện (Mỹ) |
 | **EU AI Act** | Luật **dựa trên rủi ro**: Unacceptable / High / Limited / Minimal | Xem 2.6 |
@@ -109,7 +112,14 @@
 | Chi phí | Thấp, dễ audit | Trung bình (data + training) | Theo token/seat, biến động |
 | Khi nào chọn | Quy tắc pháp lý cứng, tính toán chính xác (thuế, lãi), ngưỡng phê duyệt cố định | Dự báo, scoring, phát hiện bất thường | Văn bản phi cấu trúc, hội thoại, sáng tạo nội dung, tác vụ đa bước |
 
-> 🎯 **Quy tắc vàng**: Nếu bài toán có **luật rõ ràng, ổn định, đòi hỏi chính xác tuyệt đối và giải thích được** → **rule-based**. Dùng AI ở đó là tăng chi phí + rủi ro mà không tăng giá trị.
+> 🎯 **Quy tắc vàng (*Rules Before AI*)**: Nếu viết được logic đúng từ trước và quy tắc đó ổn định (đòi hỏi chính xác tuyệt đối, giải thích 100%) → dùng **rule-based** và ghi rõ ranh giới vào đề xuất dự án (ví dụ: *"Không dùng AI cho hoàn tiền dưới \$20"*). Khối lượng lớn, tự động hóa, tích hợp 5 hệ thống hay giải thích bằng ngôn ngữ tự nhiên **không** phải lý do để chọn AI.
+
+* **Chẩn đoán sự cố chất lượng theo biểu hiện & thời gian (Skill 1.2.3 & 1.3.3)**:
+  * **Sai giọng văn / cấu trúc / định dạng**: lỗi chỉ dẫn → sửa bằng **Prompt engineering** (mỗi lần chỉ đổi **1 biến**).
+  * **Quên lượt hội thoại đầu / hỏng với input dài**: lỗi dung lượng **Context window** → dùng **compaction** (tóm tắt lịch sử) hoặc giảm số chunk RAG, *không phải nâng cấp gói cước* (pricing tier chỉ đổi chi phí, không đổi năng lực model).
+  * **Sự kiện sai hoặc lỗi thời**: lỗi tri thức → sửa bằng **Grounding / RAG**.
+  * **Đúng sự kiện nhưng sai hành vi/phong cách dai dẳng**: lỗi hành vi → **Fine-tuning**.
+  * **Theo hình dạng suy giảm theo thời gian**: sụt đột ngột ở **1 request đơn lẻ** = **Hallucination**; sụt đột ngột và **giữ nguyên mức thấp** sau thay đổi upstream = **Data quality degradation** (sửa nguồn, tuyệt đối không retrain trên dữ liệu hỏng); suy giảm **từ từ theo thời gian** = **Model drift** (train lại trên dữ liệu mới).
 
 #### b) AI Agents (Skill 1.2.2)
 
@@ -619,7 +629,24 @@ flowchart LR
 
 * **4 yếu tố hành trình CAF-AI**: *Đích đến* (business outcomes, làm ngược lại) · **AI flywheel** (động cơ) · **Dữ liệu & data strategy** (nhiên liệu giữ flywheel quay) · **Foundational capabilities** (quyết định thành bại).
 
-### 3.3. Ví dụ business case (số liệu **minh họa**, không phải giá niêm yết)
+* **3 quyết định "rẻ-để-sửa" phải chốt ngay ở giai đoạn Planning (Governance by Design)**: (1) Nguồn dữ liệu nào được phép dùng, (2) Phạm vi quyết định tự chủ của AI, và (3) Cách giải thích kết quả. Hội đồng quản trị cần đủ 4 chức năng (**Business, Technical, Legal/Compliance, Risk**) và **1 accountable owner** — nếu không có owner chịu trách nhiệm, hội đồng chỉ họp bàn mà không ra quyết định.
+* **Kiểm soát vận hành thực chất**: Mọi control trong production phải đủ 3 yếu tố: **Tín hiệu đo được (Measured signal) + Ngưỡng cảnh báo (Threshold) + Chủ sở hữu định danh (Named owner)**. Một dashboard không có owner hay một chính sách không có chỉ số đo không phải là control.
+* **Rủi ro IP hai chiều**: Dữ liệu/prompt bí mật đưa vào model công cộng có nguy cơ rò rỉ hoặc bị dùng để train; ngược lại, đầu ra của model có thể không có quyền sở hữu độc quyền hoặc vô tình vi phạm bản quyền bên thứ ba — cần kiểm tra điều khoản nhà cung cấp, phân tầng duyệt theo rủi ro và rà soát pháp lý với sản phẩm xuất bản/thương mại hóa.
+* **Đánh giá độ sẵn sàng theo chiều yếu nhất (*Weakest Dimension Rule*)**: Mức sẵn sàng tổng thể **không** tính bằng trung bình cộng hay đa số biểu quyết — **chiều yếu nhất quyết định trần sẵn sàng của cả tổ chức** và phải chỉ đích danh hạng mục còn thiếu (ví dụ thiếu mã định danh đơn hàng dùng chung giữa hai hệ thống, thiếu quy trình bàn giao vận hành).
+* **Cloud-ready ≠ AI-ready**: Hạ tầng đã lên cloud chưa đồng nghĩa sẵn sàng cho AI — AI đòi hỏi thêm năng lực GPU compute, ML pipelines, theo dõi thử nghiệm (experiment tracking), tách biệt môi trường dev/prod và giám sát mô hình sau triển khai.
+* **Product Manager không thay thế Legal**: Đội xây dựng (*Building Team*) phải có Business, Tech và **Legal/Compliance ngay từ Ngày 1** (PM chỉ điều phối, không thể ký thay thẩm định pháp lý).
+
+### 3.3. Case Study Xuyên Suốt: CozyCo (Chuyển Đổi AI Từ Nghiệp Vụ Tới Quy Mô Doanh Nghiệp)
+
+*(Tình huống thực chiến xuyên suốt 4 domain AIB-C01 giúp liên kết bài toán kinh doanh, ROI, quản trị rủi ro và mở rộng quy mô)*
+
+| Giai đoạn / Dự án | Bối cảnh & Số liệu gốc | Quyết định kiến trúc & Quản trị | Kết quả & Bài học thi |
+| :--- | :--- | :--- | :--- |
+| **Domain 1–2: Phân loại Ticket & Trợ lý hỗ trợ** | Nhà bán lẻ nội thất **1.200 nhân viên**, **40.000 ticket/tháng** qua 3 đội; thời gian xử lý **3,1 ngày**, tỷ lệ chuyển nhầm đội (**bounce rate**) **14%**, chi phí hàng trả về **\$18M/năm**; có 6 năm dữ liệu đơn hàng & ticket từ 2019 | • Hoàn tiền **< \$20**: giữ **Rule-based** (*Rules Before AI*).<br>• **Support Assistant**: **Buy** + RAG tài liệu chính sách.<br>• **Ticket Routing**: **ML phân loại** (đầu ra là nhãn đội), **Buy** mô hình managed để đi nhanh; chạy **song song bàn phân loại thủ công 2 tháng** kèm kill switch (\$60K tích hợp).<br>• **Demand Forecast**: **Build** trên 6 năm dữ liệu bán hàng độc quyền.<br>• **Damage Assessment**: **Partner** (nội bộ thiếu kỹ năng, tự xây mất 4 tháng). | • **Routing** đạt **85%** sau 6 tuần (lên **91%** đúng đội lúc vào, giảm thời gian xử lý **3,1 → 1,5 ngày**, bounce **14% → 2%**) → **Scale**. Chi phí **\$0,02/ticket** chuyển từ ngân sách thử nghiệm trung tâm về **cost center của đội Support** (two-stage funding).<br>• **Demand Forecast**: dữ liệu sản phẩm chưa hợp nhất → **Pause** (sửa xong vào Q2 mới đánh giá lại).<br>• **Website Chatbot**: chỉ **2%** khách dùng → **Terminate** (tránh bẫy sunk cost).<br>• **Value Statement & ROI năm 1**: Tách riêng doanh thu tăng thêm do AI (**\$780K**) + giờ agent tiết kiệm (**\$100K**) + tránh liên hệ lặp (**\$50K**, CSAT 3,9 → 4,2) = **\$930K** lợi ích vs **\$310K** TCO (xây dựng \$310K + vận hành \$130K/năm cho kịch bản 3 năm \$700K) → **200% ROI** (đã loại trừ nhiễu mùa vụ tháng 12 và quy mô ticket giữ ổn định). |
+| **Domain 3: CozyCo PayLater (Trả góp 4 kỳ)** | **9.000 hồ sơ/tháng**; test đạt **94% accuracy**, tự duyệt **70%** và chuyển chuyên viên tín dụng **30%**, nhưng **không giải thích được** lý do từ chối | • **Xung đột Accuracy vs Explainability**: Luật tín dụng bắt buộc nêu lý do từ chối → bổ sung lớp giải thích khiến accuracy giảm **94% → 92%** và trễ **6 tuần**; **CFO** làm accountable owner.<br>• **Risk Tier**: Xếp nhóm **High risk** (tác động tiền bạc, pháp lý, khó đảo ngược).<br>• **Confidence-based routing**: Chỉ tự động khi **confidence ≥ 70%** và số tiền **< \$2.000**; dưới ngưỡng hoặc **> \$2.000** chuyển chuyên viên (quyết định người dùng để train lại).<br>• **Kiểm soát Bias drift**: Tỷ lệ duyệt cho khách cũ tăng dần từ **55% → 68% → 80%** ở năm 2; thiết lập ngưỡng cảnh báo chênh lệch nhóm **> 5 điểm %** báo **credit risk lead** + lấy mẫu duyệt ngẫu nhiên một phần nhỏ hồ sơ bị từ chối để quan sát khả năng trả nợ thật. | • **Governance by Design**: Xây xong 5 tháng mới trình hội đồng khiến phải sửa tốn kém để ghi log lý do từ chối.<br>• Phân biệt **Accuracy tổng thể (94%)** với **Fairness (61% vs 48%** giữa hai nhóm có lịch sử trả nợ ngang nhau). |
+| **Domain 4: Mở rộng Pilot toàn doanh nghiệp** | Pilot Team 1 đạt **86%** accuracy (**3,1 → 1,5 ngày**); muốn mở rộng cho cả **3 đội Support + đội Returns** | • **Lỗ hổng ẩn chặn Scale**: chỉ có **2 data scientist** (thiếu tài liệu bàn giao & quy trình deploy), đội Returns dùng **công cụ khác với mã đơn hàng khác** (data silo), **Head of Support** chưa được tham vấn (thiếu aligned leader), Team 2–3 **sợ cắt giảm việc**.<br>• **Đánh giá Readiness**: Ở pha **Experiment** → bước tiếp theo là **Launch** (không nhảy cóc lên Scale); điểm yếu nhất là **Culture** và **Data**. | • **Thứ tự đầu tư**: Bổ sung nhân lực (**People**) → viết quy trình triển khai lặp lại (**Process**) → mở rộng Team 2–3 (**chạy song song bàn thủ công 4 tuần**) → cử **1 champion/đội** và truyền thông rõ *"không ai mất việc, agent chuyển sang xử lý ca khó"* → đưa **General Counsel** vào từ Tuần 1 → thống nhất mã đơn hàng trước khi nối đội Returns. |
+
+### 3.4. Ví dụ business case mẫu (số liệu **minh họa**, không phải giá niêm yết)
 
 | Hạng mục | Giả định | Giá trị/năm |
 | :--- | :--- | :--- |

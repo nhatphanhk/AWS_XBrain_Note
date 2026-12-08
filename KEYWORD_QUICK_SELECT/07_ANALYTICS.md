@@ -150,6 +150,41 @@ flowchart TD
 
 ---
 
+## Data Engineering: từ chất lượng dữ liệu đến replay
+
+Nguồn: [Data fundamentals](../AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md), [Glue](../AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md), [Streaming](../AWS_Services/Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md), [EMR/Spark/MWAA](../AWS_Services/Data_Engineering/EMR_Spark_MWAA_Orchestration.md), [BI](../AWS_Services/Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md), [Governance](../AWS_Services/Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao | Bẫy cần tránh |
+|---|---|---|---|
+| **"update catalog from ETL", "no crawler rerun"** | **enableUpdateCatalog / updateBehavior / partitionKeys** | Sink hỗ trợ có thể cập nhật metadata; xác định schema owner | Không áp sink options này như API transaction của Iceberg |
+| **"bookmarks enabled but output duplicates"** | **job.init / transformation_ctx / job.commit**, idempotent target | Bookmark lưu tiến độ source; reset không xóa output | Bookmark không tự bảo đảm exactly-once ở đích |
+| **"DQDL composite rule", "row vs column"** | **COLUMN** kết hợp outcome dataset; **ROW** kết hợp điều kiện từng dòng khi hỗ trợ | Chọn đúng compositeRuleEvaluation.method | Không giải thích khác biệt này chỉ bằng short-circuit |
+| **"one order has multiple lines", "total sales doubled"** | Chốt **grain**, join cardinality và aggregation | Fact/order-line join payment có thể nhân dòng | Tổng đúng trước join không bảo đảm đúng sau join |
+| **"LAC-A", "LAC-W PRE_FILTER/PRE_AGG"** | Chọn cấp tính và visual aggregation phù hợp | Window result có thể lặp trên nhiều dòng | PRE_FILTER không vượt RLS; SUM lại có thể đếm lặp |
+| **"KCL ExpiredIteratorException"** | Logs/iterator age, tốc độ consumer và lease/checkpoint metrics | Iterator có thể hết hạn vì nhiều nguyên nhân | Không mặc định tăng DynamoDB WCU cho mọi lỗi này |
+| **"Flink exactly-once", "external sink"** | Checkpoint + connector transaction/idempotency | End-to-end semantics phụ thuộc sink | Checkpoint thành công không chứng minh mọi side effect chỉ xảy ra một lần |
+| **"Spark skew", "one task dominates"** | Shuffle/spill/key distribution, broadcast/AQE/salting khi phù hợp | Giải bottleneck của stage rồi kiểm chứng kết quả | Thêm worker không tự chia một hot key |
+| **"password key salting" vs "join salting"** | Salt mật mã khác phân phối key cho hiệu năng | Hai nghĩa khác mục tiêu | Hash/salt PII không tự bảo đảm anonymization |
+| **"lineage", "subscription revoked", "disallowed Region"** | Dataset/run/version + quyền nguồn/derived copies + destination controls | Catalog approval khác thực thi/revoke quyền | RequestedRegion không kiểm soát mọi replica/side effect |
+
+## AI/ML, GenAI và agent: chọn đúng lớp giải pháp
+
+Nguồn: [ML fundamentals/evaluation](../AWS_Services/AI_ML_Fundamentals_Responsible_AI.md), [ML training](../AWS_Services/AI_ML/ML_Data_Prep_Feature_Engineering_Training.md), [MLOps](../AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md), [Bedrock/Agents](../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md), [ML security](../AWS_Services/Security/GenAI_ML_Security_Governance.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Điều kiện / bẫy |
+|---|---|---|
+| **"tabular classification/regression", "LightGBM"** | Chọn thuật toán theo dữ liệu, input và hyperparameters | So với XGBoost/Linear Learner theo yêu cầu; không mặc định neural network cho mọi dữ liệu bảng |
+| **"LoRA / PEFT", "limited training memory"** | Tinh chỉnh tập tham số nhỏ theo kỹ thuật hỗ trợ | Giảm chi phí training không thay việc chuẩn bị/evaluate dữ liệu |
+| **"catastrophic forgetting"** | Data mixing, learning-rate/epoch phù hợp, đánh giá năng lực cũ và mới | Fine-tune hẹp có thể làm suy giảm năng lực tổng quát |
+| **"document/media extraction", "Data Automation"** | **Amazon Bedrock Data Automation** | Khác orchestration agent hoặc vector retrieval |
+| **"Agent Squad", "Strands", "multi-agent routing"** | Framework orchestration phù hợp; runtime/security vận hành riêng | Thêm agent tăng cost/latency; giới hạn iterations/tokens/timeout |
+| **"agent runtime / gateway / identity / memory"** | **Amazon Bedrock AgentCore** theo chức năng | Gateway đưa tool ra giao thức; Identity quản lý auth; memory không phải nguồn sự thật tự xác minh |
+| **"RAG returns another tenant's document"** | ACL/tenant filtering ở retrieval và tool authorization | Guardrails/content filter không thay quyền dữ liệu |
+| **"private VPC" vs "container network isolation"** | Hai lớp cấu hình SageMaker khác nhau | NAT không phải cách khắc phục việc container đã cố ý bị network-isolated |
+| **"shadow test vs production variant"** | Mirror để quan sát khác chia traffic phục vụ kết quả | Đo latency/quality/cost, không chỉ deployment thành công |
+| **"ROUGE / BLEU / BERTScore / LLM-as-a-judge"** | Chọn metric theo loại output, reference và tiêu chí | Điểm similarity hoặc judge không tự chứng minh factual correctness |
+| **"human review", "Augmented AI (A2I)"** | Human-in-the-loop theo use case và trạng thái dịch vụ | Giữ nhãn legacy của nguồn; không mặc định dịch vụ mở cho khách mới |
+
 ## 🚀 BẢNG CHỌN NHANH ANALYTICS & AI/ML
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

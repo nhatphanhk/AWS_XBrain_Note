@@ -84,7 +84,7 @@ flowchart TD
 | AssumeRoot | Management account hoặc delegated admin | Phiên root ngắn hạn, giới hạn tác vụ, khi bật centralized root access cho member account |
 
 - **MaxSessionDuration** của role cấu hình từ 1 đến 12 giờ. **Role chaining** (dùng credentials của role để assume role khác) giới hạn phiên tối đa 1 giờ, đề hay hỏi "tại sao đặt 8 giờ mà phiên vẫn hết hạn sau 1 giờ".
-- Credentials tạm thời **không thu hồi được từng phiên**; muốn vô hiệu hóa phiên đã phát hành, dùng "Revoke active sessions" (gắn policy deny theo aws:TokenIssueTime) hoặc xóa/đổi trust policy.
+- Với role session thông thường, "Revoke active sessions" gắn policy Deny theo `aws:TokenIssueTime` để vô hiệu quyền của các phiên cũ. Xóa/đổi trust policy chặn lần assume tiếp theo, **không tự hủy phiên đã phát hành**.
 
 ### 2.4. Session tags và source identity
 
@@ -423,7 +423,40 @@ Trước khi áp dụng diện rộng: chạy thử trên OU sandbox, rà CloudT
 
 Mẹo chung: đọc kỹ thông báo AccessDenied (AWS đã bổ sung thông tin loại policy gây deny cho nhiều dịch vụ), dùng CloudTrail để xem principal thật (userIdentity.arn, sessionContext), rồi tái hiện bằng policy simulator cho phần identity/resource policy.
 
-## 8. Checklist tự kiểm tra
+## 8. Chẩn đoán federation, khôi phục S3 và governance
+
+**Nguồn:** SCS · Section 06 · Lectures 133, 139–149, 162–166; Sections 08–09 · Lectures 236–245, 262–271.
+
+### 8.1 STS version và federation troubleshooting
+
+**STS Version 1 vs Version 2 là định dạng session token**, không phải hai phiên bản API STS. Token v1 chỉ hợp Region enabled-by-default; token v2 hợp mọi Region, với điều kiện account đã bật Region cần dùng. Regional STS endpoints phát v2; global endpoint có cấu hình compatibility. Không lưu token vào field có chiều dài cố định. Global hostname không còn đồng nghĩa mọi request luôn được phục vụ tại `us-east-1`; AWS đã thay routing cho một số điều kiện, nên dùng Regional endpoint rõ ràng và xem CloudTrail để chẩn đoán. [STS endpoints và compatibility](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_enable-regions.html)
+
+SAML troubleshooting theo đường: **metadata IdP đã đăng ký → signing certificate/expiry → assertion issuer/audience/recipient và thời gian → role/principal ARN → trust policy → session permissions**. Phân biệt metadata XML hết hiệu lực với assertion hết hạn và certificate hết hạn; rollover certificate ở IdP cần cập nhật trust metadata phía AWS. Không log nguyên assertion vì chứa dữ liệu định danh và có thể dùng lại trong cửa sổ hiệu lực.
+
+Identity Center permission-set provisioning không tự tạo customer managed policy theo tên ở mọi account. Với Cognito user pool groups, JWT group claim phục vụ phân quyền ứng dụng; IAM role gắn group chỉ trở thành AWS credentials qua identity pool và role mapping thích hợp. Nhiều group có precedence khác nhau có thể ảnh hưởng preferred role; kiểm tra claim thay vì chỉ nhìn membership.
+
+IAM Roles Anywhere dùng chứng thư X.509 từ trust anchor, profile và role để nhận credentials tạm thời cho workload ngoài AWS. Trust anchor không thay policy quyền của role; vẫn phải kiểm soát chứng thư, revocation và permission session.
+
+### 8.2 S3 Regain Access to Locked S3 Bucket
+
+Lecture 149 đơn giản hóa thành “root bỏ qua Deny”. Cách hiểu đúng cho **general purpose bucket**: root của account sở hữu bucket có ngoại lệ với **`GetBucketPolicy`, `PutBucketPolicy`, `DeleteBucketPolicy`** ngay khi bucket policy Deny. Ngoại lệ đó không cho root đọc mọi object và không bỏ qua Organizations policy hay VPC endpoint policy. Xác định loại bucket, chủ sở hữu, SCP/RCP và đường endpoint trước khi dùng quy trình break-glass; lưu bản policy để sửa statement gây khóa thay vì xóa tùy tiện. [Ngoại lệ chính thức của S3](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketPolicy.html)
+
+S3 authorization còn liên quan Object Ownership, Block Public Access, access-point policy và KMS. Với Bucket owner enforced, ACL bị tắt; không thêm canned ACL cũ như giải pháp mặc định. Cross-account GetObject cần cả quyền S3 lẫn KMS khi SSE-KMS được dùng.
+
+### 8.3 Governance và bảo mật theo dịch vụ
+
+| Chủ đề | Nội dung cần giữ từ transcript | Bẫy quyết định |
+|---|---|---|
+| AWS Acceptable Use Policy (AUP) | Quy tắc sử dụng dịch vụ, xử lý nội dung/hành vi bị cấm và abuse report | Không nhầm AUP với IAM policy hay giấy phép pentest; tra [AUP hiện hành](https://aws.amazon.com/aup/) |
+| AWS Audit Manager **[Legacy / Maintenance]** | Framework → assessment scope → evidence collection → review/delegation → assessment report | Evidence không tự chứng nhận tuân thủ; giữ trạng thái không nhận khách mới theo bản cập nhật repo |
+| CloudFormation Guard | Kiểm tra template theo policy-as-code trong pipeline | Không thay parser/cfn-lint, SCP hay kiểm tra drift tài nguyên đang chạy |
+| WorkSpaces Security | IP access control group xét IP nguồn public mà dịch vụ nhìn thấy; certificate/device và directory là lớp khác | Qua NAT/VPN phải xét egress public IP; không nhầm với SG của desktop |
+| Glue Security | Catalog policy/Lake Formation, job execution role, S3 data và KMS là các quyền riêng | Đọc metadata catalog không tự cho đọc object; secret connection và job bookmarks cần bảo vệ riêng |
+| Redshift Security | Network/SG → database identity/role → schema/table/row/column; COPY/UNLOAD thêm S3 và IAM role/KMS | IAM permission gọi API không tự cấp SELECT mọi bảng; encryption at rest không giới hạn người đọc SQL hợp lệ |
+
+Đối chiếu [bản cập nhật 2024–2026](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md) trước khi chọn dịch vụ legacy cho thiết kế mới.
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Vẽ lại sơ đồ evaluation logic có SCP, RCP, resource policy, identity policy, boundary, session policy mà không nhìn tài liệu.
 - [ ] Giải thích vì sao SCP không bảo vệ được bucket khỏi principal ngoài tổ chức, còn RCP thì được.

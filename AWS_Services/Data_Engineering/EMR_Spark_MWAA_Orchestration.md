@@ -236,7 +236,19 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Replay, skew và orchestration từ DEA
+
+**Nguồn:** DEA · Section 08 · Lectures 157, 160–166; Section 09 · Lecture 206. Phân biệt orchestration DAG của Airflow với execution DAG bên trong Spark.
+
+Spark shuffle xảy ra khi repartition/join/groupBy cần trao đổi dữ liệu. Khi job chậm, xem stage/task duration, shuffle spill, skew và executor memory trước khi tăng worker hàng loạt. Một key quá nóng có thể khiến một task quyết định thời gian toàn job; broadcast phía nhỏ, adaptive execution hoặc salting join theo workload cần cân nhắc và kiểm chứng tổng kết quả sau khi gộp lại. Đây là **salting hiệu năng**, khác salt password trong DEA Lecture 210.
+
+S3 durable data khác HDFS/local disk gắn với cluster. Terminate EMR không giữ mọi intermediate/checkpoint nếu đặt trên node; logs và output cần đích bền vững. Managed scaling/Spot giảm chi phí theo loại node và workload nhưng node interruption có thể gây recompute/shuffle fetch failure; kiểm tra resilience của job trước khi tối ưu giá.
+
+MWAA/Airflow điều phối lịch/dependencies/retry, không tự xử lý dữ liệu phân tán như Spark. DAG parse thường xuyên nên tránh network/heavy computation ở top level. Task dùng logical data interval và output path theo partition/run để retry/backfill idempotent; không dùng “now” làm tất cả partition keys. XCom dùng metadata nhỏ/pointer, dữ liệu lớn để S3. Retry task downstream không cần chạy lại toàn bộ upstream nếu output/contract vẫn hợp lệ, nhưng phải kiểm tra freshness.
+
+Chọn Glue Workflows cho chuỗi Glue đơn giản, Step Functions cho service orchestration phù hợp, MWAA khi cần hệ sinh thái Airflow/DAG và dependencies phức tạp. Đừng đặt worker chờ polling dài mà không xét sensor/deferrable operator theo version hỗ trợ và chi phí environment.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Của Spark, EMR & MWAA
 1. **Apache Spark** xử lý in-memory + DAG Optimizer nhanh hơn MapReduce gấp bội; **Structured Streaming** dùng chung mô hình DataFrame với batch.

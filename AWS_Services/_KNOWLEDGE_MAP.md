@@ -179,7 +179,7 @@ Bảng dưới đây ánh xạ các tình huống, từ khóa "bẫy" và câu h
 | **Redshift Data Sharing** | Chia sẻ dữ liệu live, chỉ đọc giữa cụm Prod và Dev/BI không copy, cô lập workload | **Redshift Data Sharing** (yêu cầu **RA3 / Serverless** + bật mã hóa) | `DEA-C01` | [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) |
 | **Redshift Serverless API** | Gọi SQL từ Lambda/Step Functions vào Redshift không giữ kết nối JDBC/driver | **Redshift Data API** (bất đồng bộ, Secrets Manager, EventBridge `WithEvent=true`, 64 KB/row) | `DEA-C01` | [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) |
 | **Redshift Federated** | Truy vấn live Aurora/RDS PostgreSQL & MySQL trực tiếp từ Redshift không cần ETL | **Redshift Federated Queries** (`CREATE EXTERNAL SCHEMA` + Secrets Manager) | `DEA-C01` | [Redshift_Data_Warehouse_DeepDive.md](./Data_Engineering/Redshift_Data_Warehouse_DeepDive.md) |
-| **Kinesis KPL / KCL** | Tăng tốc PUT bằng Aggregation; KCL lỗi `ExpiredIteratorException` khi đọc shard | **KPL** (`RecordMaxBufferedTime` 100ms) & **KCL** (tăng WCU bảng DynamoDB checkpointing) | `DEA-C01` | [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) |
+| **Kinesis KPL / KCL** | Tăng tốc PUT bằng Aggregation; KCL lỗi `ExpiredIteratorException` khi đọc shard | **KPL** (`RecordMaxBufferedTime` 100ms) & **KCL** (kiểm tra iterator age, xử lý chậm và throttling lease/checkpoint) | `DEA-C01` | [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) |
 | **Streaming Apache Flink** | Phát hiện ngoại lai trên luồng Kinesis/MSK bằng cửa sổ trượt thời gian thực | **Managed Service for Apache Flink** + **`RANDOM_CUT_FOREST`** (thay KDA SQL đã ngừng 01/2026) | `DEA-C01` | [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) |
 | **Airflow & Orchestration** | Di chuyển Python Airflow DAGs lên AWS không quản server; điều phối đa dịch vụ | **Amazon MWAA** (S3 DAGs, 2-VPC Fargate) vs **Step Functions Distributed Map** | `DEA-C01` | [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md) |
 | **EMR Serverless / EKS** | Chạy Spark không đoán số worker hoặc chạy nhiều Spark version chung cụm Kubernetes | **EMR Serverless** (+10% memory overhead) & **EMR on EKS** | `DEA-C01` | [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md) |
@@ -192,6 +192,23 @@ Bảng dưới đây ánh xạ các tình huống, từ khóa "bẫy" và câu h
 | **IaC Code & CI/CD** | Viết IaC bằng Python/TS test local với SAM; triển khai Hybrid EC2 + On-Premises | **AWS CDK** (`cdk synth` + `sam local invoke`) & **CodeBuild / CodeDeploy / CodePipeline** | `DEA-C01` | [CI_CD_Developer_Tools.md](./CI_CD_Developer_Tools.md) |
 
 ---
+
+### 2.1 Kịch bản bổ sung từ các transcript chuyên sâu
+
+| Tình huống | Cơ chế/câu hỏi cần giải | Tài liệu |
+|---|---|---|
+| Cần phân biệt pentest với diễn tập DDoS | Phạm vi được phép hiện hành, AWS DDoS Test Partner, protected resource; xử lý AWS Abuse Report | [Detection/response](Security/Security_Detection_Response_Services.md) |
+| EC2 mất key hoặc không boot/network | authorized_keys, Serial Console, EC2 Rescue; bảo toàn chứng cứ trước khi stop | [EC2 recovery](Security/Security_Detection_Response_Services.md) |
+| Bucket policy khóa mọi người | Ngoại lệ root chỉ cho quản trị bucket policy; còn Organizations/endpoint policy | [S3 Regain Access](Security/Identity_Federation_Access_Control_Advanced.md) |
+| IAM Allow nhưng multipart SSE-KMS fail | Hai lớp S3/KMS, GenerateDataKey + Decrypt, key policy và context | [Data protection](Security/Data_Protection_Secrets_Certificates.md) · [KMS](KMS_Security_Encryption.md) |
+| Instance running nhưng stack vẫn chờ | cfn-init/cfn-signal, CreationPolicy so với WaitCondition, endpoint/logs | [CloudFormation](CloudFormation_Systems_Manager.md) |
+| Pipeline deploy sang account khác bị Deny | S3 artifact policy, KMS key policy, cross-account role và CloudFormation service role | [CI/CD](CI_CD_Developer_Tools.md) |
+| Workflow chờ người duyệt/hệ thống ngoài | Callback token so với Activity polling, timeout/heartbeat và idempotency | [Step Functions](APIGateway_Cognito_StepFunctions.md) |
+| ASG scale chậm hoặc blue/green không rollback dữ liệu | Lifecycle hooks/warm pools, capacity, health gates, schema compatibility | [Deployment](Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md) |
+| Merger làm CIDR trùng hoặc route leak | IPAM scopes/pools, TGW association/propagation, PrivateLink/Lattice | [Hybrid networking](Enterprise_Architecture/Hybrid_Advanced_Networking.md) |
+| Migration xong full load nhưng chưa thể cutover | CDC lag/validation, dừng writer, DNS/client cache, rollback sau write | [Migration](Enterprise_Architecture/Migration_Modernization_Strategy.md) |
+| Glue bookmark bật nhưng output vẫn trùng | Source state khác target commit; reset không xóa output, backfill/upsert riêng | [Glue](Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| Salt bị hiểu nhầm hoặc dữ liệu ra Region cấm | Password salt khác Spark salting; explicit Deny/destination controls khác Allow endpoint Region | [Data fundamentals](Data_Engineering/Data_Engineering_Fundamentals.md) · [Governance](Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md) |
 
 ## 3. Chỉ Mục Tra Cứu Theo Dịch Vụ AWS (Alphabetical Service Index)
 
@@ -301,6 +318,36 @@ Danh mục đối chiếu nhanh 40+ dịch vụ cốt lõi và tài liệu chuy�
 | **SageMaker training, Pipelines, Model Registry, inference endpoints, Model Monitor** | [SageMaker_ML_Engineering_MLOps.md](./AI_ML/SageMaker_ML_Engineering_MLOps.md) | MLA-C02: HPO, distributed training, serverless/async/batch inference, drift |
 
 ---
+
+### 3.1 Chỉ mục dịch vụ và cơ chế bổ sung từ transcript
+
+| Dịch vụ/thuật ngữ | Tài liệu chính | Nội dung để tra |
+|---|---|---|
+| A2I — Amazon Augmented AI | [Managed AI](AI_Machine_Learning_Services.md) | Human review, nhãn legacy và tích hợp |
+| Agent Squad / Strands / AgentCore | [GenAI agents](GenAI_Bedrock_Agents_AgentCore.md) | Orchestration, memory và runtime |
+| AWS Acceptable Use Policy (AUP) / Audit Manager | [Identity/governance](Security/Identity_Federation_Access_Control_Advanced.md) | Quy tắc sử dụng, evidence và trạng thái legacy |
+| AWS Clean Rooms | [Multi-account](Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) | Collaboration, analysis rules, aggregation so với list output |
+| AWS Signer | [Data protection](Security/Data_Protection_Secrets_Certificates.md) | Lambda ZIP code signing, ECR signatures và image digest |
+| AWS Verified Access / Client VPN authentication | [Network security](Security/Network_Security_WAF_Shield_Firewall.md) | Trust context, certificates/AD/SAML và route/authorization |
+| Bedrock Data Automation | [Bedrock](GenAI_Bedrock_Agents_AgentCore.md) | Xử lý tài liệu/media đa phương thức |
+| cfn-init / cfn-signal / cfn-hup | [CloudFormation](CloudFormation_Systems_Manager.md) | Bootstrap, signals và metadata reloader |
+| CloudWatch Contributor Insights / RUM | [Detection](Security/Security_Detection_Response_Services.md) · [Observability](Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md) | Top contributors so với trải nghiệm browser |
+| CodeArtifact upstream / domain | [CI/CD](CI_CD_Developer_Tools.md) | Dependency resolution, token và origin control |
+| CozyCo / ROI / attribution | [AI business strategy](AI_Business_Strategy_Value.md) | Case study và quyết định scale/pause |
+| Data Transfer Terminal / DMS monitoring | [Migration](Enterprise_Architecture/Migration_Modernization_Strategy.md) | Đường chuyển dữ liệu, CDC latency và cutover |
+| DDoS Simulation / AWS Abuse Report | [Incident response](Security/Security_Detection_Response_Services.md) | Testing policy, case evidence và thông báo |
+| DQDL / Glue bookmarks / catalog updates | [Glue lakehouse](Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) | ROW/COLUMN, source state, replay và schema owner |
+| EC2 Serial Console / EC2 Rescue / lost key pair | [Recovery](Security/Security_Detection_Response_Services.md) | Boot/network/OS recovery, authorized_keys và forensic copy |
+| ECS Service Connect / native blue-green | [ECS/Fargate](ECS_Fargate_Containers.md) | Namespace/proxy và deployment controller/strategy |
+| Key Salting / Data Masking | [Data fundamentals](Data_Engineering/Data_Engineering_Fundamentals.md) · [ML security](Security/GenAI_ML_Security_Governance.md) | Password salt, Spark skew và nguy cơ tái định danh |
+| KMS Grants / ViaService / encryption context | [KMS](KMS_Security_Encryption.md) | Policy evaluation, ABAC, caching và pending deletion |
+| LightGBM / built-in algorithms | [ML training](AI_ML/ML_Data_Prep_Feature_Engineering_Training.md) | Input, hyperparameter và chọn thuật toán |
+| Route 53 DNSSEC / query logging | [Network security](Security/Network_Security_WAF_Shield_Firewall.md) · [Detection](Security/Security_Detection_Response_Services.md) | Signing/validation và public/Resolver logs |
+| S3 Regain Access / STS token v1-v2 | [Identity nâng cao](Security/Identity_Federation_Access_Control_Advanced.md) | Root exception và token compatibility |
+| SAM environments / CDK constructs | [Developer](Development_and_Operations/Developer_SDK_Serverless_Dev.md) | Local simulation, change set, L1/L2/L3 và assertions |
+| Tag Editor / SSM DHMC / EIC Endpoint | [CloudOps](Development_and_Operations/CloudOps_Operations_Automation.md) | Fleet identity, private management và ABAC |
+| VPC IPAM / TGW propagation | [Hybrid networking](Enterprise_Architecture/Hybrid_Advanced_Networking.md) | CIDR pools/scopes và segmentation |
+| VPC Network Access Analyzer / Traffic Mirroring | [Detection](Security/Security_Detection_Response_Services.md) | Potential paths so với packet capture |
 
 ## 4. Nguyên Tắc "3 Không - 3 Luôn" Khi Giải Đề Thi AWS
 

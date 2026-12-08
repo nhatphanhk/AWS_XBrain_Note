@@ -126,6 +126,20 @@ flowchart LR
 
 ---
 
+## Phân biệt lỗi giao event, lỗi xử lý và công việc chờ callback
+
+Nguồn: [Step Functions](../AWS_Services/APIGateway_Cognito_StepFunctions.md), [Lambda](../AWS_Services/Lambda_Serverless_Architecture.md), [Observability](../AWS_Services/Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Móc nhớ | Bẫy cần tránh |
+|---|---|---|---|
+| **"human approval", "waitForTaskToken"** | Standard workflow callback + broker/worker | Worker trả SendTaskSuccess/Failure bằng token | Token nhạy cảm; callback principal phải thuộc cùng account workflow |
+| **"legacy worker polls for tasks"** | **Activity Tasks / GetActivityTask** | Worker kéo việc và nhận task token | Không đồng nhất Activity polling với workflow push message |
+| **"heartbeat timeout", "callback arrives twice"** | Timeout/heartbeat, token lifecycle và idempotent worker | Token mới có thể được cấp sau retry | Callback trễ không tự hoàn tất task của lần retry mới |
+| **"SNS cannot deliver to subscriber"** | **Subscription redrive policy** | DLQ cho lỗi delivery sau retry | Không thay DLQ của SQS consumer hoặc lỗi business trong Lambda |
+| **"EventBridge target delivery failed"** | Target retry policy/DLQ, IAM/resource policy/KMS | Đã giao thành công chưa bảo đảm xử lý business thành công | Nhầm delivery DLQ với Lambda async execution destination |
+| **"content filtering vs input transformer"** | Pattern chọn event; transformer tạo payload | Hai bước khác chức năng | Transformer không tự dedupe hay xác thực dữ liệu nghiệp vụ |
+| **"producer retry", "consumer restart"** | Business event ID + idempotent sink | Stream sequence/offset không phải business ID | Checkpoint không tạo transaction chung với external DB |
+
 ## 🚀 BẢNG CHỌN NHANH MESSAGING & INTEGRATION
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

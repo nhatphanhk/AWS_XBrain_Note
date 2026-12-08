@@ -482,7 +482,32 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Hợp đồng API và workflow chờ bên ngoài từ DVA
+
+**Nguồn:** DVA · Section 23 · Lectures 339–342 và chuỗi OpenAPI/Stages/CORS; Section 28 · Lectures 394–397.
+
+### 8.1 OpenAPI, VTL và canary stage
+
+OpenAPI mô tả API contract; extension của API Gateway mô tả integration/authorizer theo loại API hỗ trợ. Import schema không tự bảo đảm IAM/Lambda permission đã đúng. Với REST API non-proxy integration, VTL mapping template biến đổi request/response theo content type; passthrough behavior quyết định điều gì xảy ra khi không có template phù hợp. Escape/validate dữ liệu để tránh chèn chuỗi vào JSON/XML. Lambda proxy integration cần response đúng envelope, không tự dùng cùng mapping với non-proxy.
+
+Stage trỏ deployment snapshot, còn stage variables là cấu hình theo stage. Sửa method/integration của REST API thường cần redeploy để stage sử dụng. Canary stage chuyển một tỷ lệ request sang deployment mới và có thể override stage variables; tách metric/log của canary, xét cache để không nhầm kết quả. Không coi phần trăm canary là bảo đảm mỗi user luôn ở cùng version.
+
+CORS là kiểm soát của browser: preflight OPTIONS và header trên response thực tế, gồm error response, đều cần đúng. CORS không phải authentication và không chặn caller ngoài browser. Giữ ngoại lệ integration timeout REST Regional/Private theo [bản cập nhật](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md), không áp trần 29 giây cho mọi loại API.
+
+### 8.2 Callback token, Activity và error handling
+
+| Pattern | Luồng công việc | Khi dùng |
+|---|---|---|
+| Request/response | Task kết thúc khi lời gọi API trả về | Công việc ngắn, không cần chờ job hoàn tất |
+| `.sync` | Step Functions theo dõi job hoàn tất | Integration hỗ trợ job-run; xét quyền polling/EventBridge |
+| `.waitForTaskToken` | Gửi token cho worker/approval broker, chờ `SendTaskSuccess` hoặc `SendTaskFailure` | Human approval, third-party callback; dùng Standard Workflow |
+| Activity task | Worker poll `GetActivityTask`, nhận input/token rồi gửi kết quả | Hệ thống tự kéo việc, kể cả worker ngoài AWS; Standard Workflow |
+
+Task token là capability nhạy cảm; không đưa thẳng vào email/log công khai. Callback phải từ principal trong cùng account với workflow; broker có thể nhận webhook bên ngoài rồi gọi API bằng role phù hợp. Đặt timeout/heartbeat theo nghiệp vụ, xử lý callback trễ/lặp và token của lần retry khác token trước. [Integration patterns](https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html)
+
+Retry áp trước Catch; các retrier được xét theo thứ tự và loại error. Dùng backoff, giới hạn attempts và jitter khi phù hợp. Catch chuyển sang compensation/failure path với ngữ cảnh lỗi, không tự hoàn tác side effect. `States.ALL` không bắt được mọi lỗi terminal như `States.Runtime`/`States.DataLimitExceeded`; giữ payload trong giới hạn và kiểm thử JSON path. Worker phải idempotent vì orchestration retry có thể lặp thao tác đã thành công ở hệ thống đích.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Kiến Trúc "Sống Còn" Của Serverless Integration
 1. **HTTP API cho Microservices, REST API cho Enterprise SaaS**: Khi cần API siêu nhanh, giá rẻ, chuẩn OIDC $\rightarrow$ Chọn HTTP API. Khi cần WAF, Caching, Usage Plans, Request Transformation $\rightarrow$ Chọn REST API.

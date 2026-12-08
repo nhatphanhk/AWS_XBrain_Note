@@ -463,7 +463,23 @@ sequenceDiagram
 
 ---
 
-## 9. Bảng Quyết Định Nhanh — Cost Optimization
+## 9. Bài toán kiến trúc SAA và đánh đổi chi phí
+
+**Nguồn:** SAA · Lectures 226–227, 229, 364–365; SAP · Section 07 · Lecture 099, Sections 12–13. Các tên miền dưới đây là **tên case study**, không phải website cần truy cập.
+
+| Tình huống | Thiết kế rút ra từ bài giảng | Chi phí/rủi ro cần tính |
+|---|---|---|
+| MyTodoList | API Gateway + Lambda + DynamoDB; Cognito cho sign-in, identity pool khi client cần AWS credentials; S3 upload với quyền theo user | Cache API/DAX chỉ khi dữ liệu và auth context cho phép; DynamoDB hot key và retry không idempotent vẫn gây lỗi |
+| MyBlog.com | S3/CloudFront cho static, serverless API và upload processing qua events, SES cho email | Hạn chế duplicate side effects và tránh vòng lặp S3 event khi ghi output cùng prefix |
+| Software updates distribution | CloudFront cache artifact bất biến, origin S3 hoặc origin hiện hữu | Versioned URL/cache-control, cache hit ratio và egress; không rebuild fleet chỉ để hấp thụ download burst |
+| Blocking an IP Address in AWS | Xác định IP mà tầng thực thi nhìn thấy; WAF IP set/rate rule ở HTTP entry, NACL/SG theo semantics tầng mạng | SG chỉ Allow, không có explicit Deny; sau proxy có thể thấy IP proxy. Không tin X-Forwarded-For từ client tùy ý |
+| High Performance Computing (HPC) | EFA/MPI cho workload phù hợp, placement theo latency, FSx for Lustre khi cần parallel filesystem, Batch/ParallelCluster theo mô hình job | Loại instance/OS/Region hỗ trợ, quota và capacity; cluster lớn có thể tăng compute/network/storage cost |
+
+Với Handling Extreme Rates, giảm origin load trước bằng cache, bảo vệ downstream bằng backpressure và hàng đợi, rồi mới chọn capacity commitment cho tải nền đã đo. Savings Plans/RI không tự giảm thời gian xử lý của hot partition. TCO gồm thời gian vận hành, dữ liệu truyền qua AZ/TGW/NAT, storage/cache và restore/cutover, không chỉ giá compute.
+
+Các lựa chọn Snowball/Snowmobile/Snowcone trong bảng keyword phía dưới phải được đọc theo **ngữ cảnh đề legacy** và [trạng thái hiện hành](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md); khi triển khai mới, đối chiếu DataSync/Data Transfer Terminal và dịch vụ còn khả dụng.
+
+## 10. Bảng Quyết Định Nhanh — Cost Optimization
 
 ### 9.1 Chọn Công Cụ Quản Lý Chi Phí
 
@@ -513,7 +529,7 @@ flowchart TD
 
 ---
 
-## 10. Bẫy Thi Thường Gặp (Exam Traps) — Tổng Hợp
+## 11. Bẫy Thi Thường Gặp (Exam Traps) — Tổng Hợp
 
 ### ❌ Lỗi Sai Phổ Biến:
 
@@ -549,7 +565,7 @@ flowchart TD
 
 ---
 
-## 11. Quick Reference — Từ Khóa Nhận Dạng Dịch Vụ
+## 12. Quick Reference — Từ Khóa Nhận Dạng Dịch Vụ
 
 | Từ Khóa / Pattern | → Dịch Vụ |
 | :--- | :--- |

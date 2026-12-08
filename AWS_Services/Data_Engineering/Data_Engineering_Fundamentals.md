@@ -254,7 +254,21 @@ flowchart LR
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Data contract và mô hình truy cập: delta DEA
+
+**Nguồn:** DEA · Section 02 · Lecture 012; Section 04 · Lectures 065, 078–079; Section 10 · Lectures 209–211.
+
+Mô hình dữ liệu phải bắt đầu từ **grain**: một dòng là order, order line hay event? Fact order-line join với payment/order-header có thể nhân doanh thu nếu hai phía đều nhiều dòng. Chốt primary/business key, event time/ingestion time, currency/unit và quy tắc sửa dữ liệu trước khi chọn star/snowflake. Normalization giảm dư thừa cập nhật; denormalization phục vụ access pattern, không mặc định tốt cho mọi workload.
+
+**Data Lineage** trả lời output nào sinh từ dataset/version nào, job/run nào và phép biến đổi nào; schema registry chỉ lưu/kiểm tra schema, không tự tạo đầy đủ lineage. Lưu source location/version, code revision, schema version, watermark/run ID và quality outcome. Khi xóa PII, dùng lineage để tìm cả curated tables, feature stores, extracts, embeddings và bản sao; lineage đầy đủ vẫn cần cơ chế thực thi deletion/retention riêng.
+
+**Schema Evolution:** thêm nullable/default field thường dễ tương thích hơn đổi kiểu/xóa/đổi nghĩa cột. Kiểm tra cả producer mới với consumer cũ và consumer mới với dữ liệu cũ. Glue Schema Registry compatibility, crawler schema policy và Iceberg field-ID evolution nằm ở ba lớp khác nhau; không dùng việc crawler phát hiện cột mới làm bằng chứng consumer đã đọc được. Rename bằng field ID của table format khác xóa cột cũ rồi thêm cột cùng tên.
+
+**DynamoDB in Big Data:** dữ liệu hot theo key, session/counter/idempotency/metadata phù hợp; large blobs để S3 với pointer/metadata trong DynamoDB. Metadata và object ở hai hệ thống không có transaction chung: thiết kế trạng thái pending/ready, retry và cleanup orphan. ETL/analytics nên đánh giá export/stream thay Scan dồn tải lên bảng online; xem [DynamoDB concurrency](../DynamoDB_NoSQL_Databases.md).
+
+Phân biệt **Key Salting** trong DEA Lecture 210 (salt trước hash) với partition/join salting của Spark. Salt mật mã là giá trị ngẫu nhiên riêng cho từng password, có thể lưu cùng hash; không phải secret chung. Ví dụ SHA-256 trong lecture chỉ minh họa đầu ra khác nhau; hệ thống mật khẩu cần cơ chế password hashing chuyên dụng, không chỉ SHA-256 một vòng. Không coi hash/salt PII là bảo đảm anonymization hoặc không còn nghĩa vụ quản trị dữ liệu. [Cognito lưu password hash với user-specific salt](https://docs.aws.amazon.com/cognito/latest/developerguide/managing-users-passwords.html)
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Kiến Trúc Dữ Liệu Cốt Lõi
 1. Hiểu rõ **3Vs (Volume, Velocity, Variety)** trước khi chọn dịch vụ lưu trữ và xử lý.

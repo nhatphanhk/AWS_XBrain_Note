@@ -1,0 +1,314 @@
+{
+    "CapturedAt":  "2026-12-08T17:01:19.4157925+07:00",
+    "Sources":  [
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\AI_Business_Strategy_Value.md",
+                        "SHA256":  "D2A17BE388F27EAF8B1FE9533CBF44FC53BAA995A663575DAE2D8DAABB43F0E5"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\AI_Machine_Learning_Services.md",
+                        "SHA256":  "BEE2BE12B8DCD36EFCC4FFBD1F807D4FE5AFFDA7C42FB45CB4F4D7745A89CD4F"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\AI_ML_Fundamentals_Responsible_AI.md",
+                        "SHA256":  "E3C8BCC4B92655F19600586E127748E360929FB89413D96E5361A06E2F3460A9"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Analytics_Big_Data_Services.md",
+                        "SHA256":  "930D0BFD779074766FEC2D7F1CD493A021D34CFB89C40E5CB17AB527ABA37A88"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\APIGateway_Cognito_StepFunctions.md",
+                        "SHA256":  "AD41EABA691D111A89E21C05FC537A31F6546071EB7B0EAB9CF2E22C5ABF9A6B"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\AWS_Well_Architected_Framework.md",
+                        "SHA256":  "62C06DC664FB35029464B948DDA5AB224AE79E6089879ABBBC7B2C3FA316A7DB"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\CI_CD_Developer_Tools.md",
+                        "SHA256":  "32CD3112D725BD72885E48C8B470C2568F3DD3591B46669B1A831F0EA142E415"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\CloudFormation_Systems_Manager.md",
+                        "SHA256":  "1358E40F2A9631B92D01119F63A480F4075CA472E9371879E0E521800BCCC0EE"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\CloudWatch_CloudTrail_Observability.md",
+                        "SHA256":  "0CA7643BC7E351BFD019EFE31108EE0EC54F44EA049E45E692B02ACC11D47DC3"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Cloud_Foundations_Billing_Support.md",
+                        "SHA256":  "4388C475CE447B1F77C7A5EDBB219E22C42A6A6CF433E0BAD08DC247F01D6E01"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Cost_Optimization_Database_Migration.md",
+                        "SHA256":  "57AF5BC78531597EE5E8FE7AD912B6F9677D0B3A7E263A954D9773E978D22E68"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Disaster_Recovery_Migration.md",
+                        "SHA256":  "CA34D9C159C73994E9FAED2965719366E5A54E315DA90D704B0A13F06148A738"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\DynamoDB_NoSQL_Databases.md",
+                        "SHA256":  "9442E09E58A51B2250485A9BBAB85F4E8FBCBA6D2D05207A8881B15B6C0FAC91"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\EBS_EFS_Storage.md",
+                        "SHA256":  "F94C7A250744F397A47C3E64F9C2647833254DBF8E7DD1D2BF728610E086ADF2"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\EC2_Elastic_Compute_Cloud.md",
+                        "SHA256":  "27989555658E2B438A1B3B4F181BF8476BFD8D2314EF1C785AE1D1BDBC10BFB4"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\ECS_Fargate_Containers.md",
+                        "SHA256":  "877220EE5A78A54D50F42BA91CF5874B8DAD06B92D1A348BFB90E6922DC78966"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\ELB_and_ASG_High_Availability.md",
+                        "SHA256":  "02E3D0AF218BA68C1BD8627296171E677495D15F56BBC5ACCBF50E11C3F8475B"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\FSx_StorageGateway_HybridStorage.md",
+                        "SHA256":  "F1660AEB14B90C5A97F15937F4765AF2289D1A638109442C07687630B738D637"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\GenAI_Bedrock_Agents_AgentCore.md",
+                        "SHA256":  "BAFFE25F9584E9A5FB07978CF2E3ECD42DF26E24FCD20607D24F2C2F119C5FD9"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\IAM_Identity_and_Access_Management.md",
+                        "SHA256":  "EC7129F21E4F07580230E6020FF969053EC1EC9CF101B12B7212D31354000874"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\KMS_Security_Encryption.md",
+                        "SHA256":  "1BDAABC12E896D8471BDC0FE0748FD997886439202268D666DE77FD0880A6AF7"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Lambda_Serverless_Architecture.md",
+                        "SHA256":  "7E5061A8E6EA8030B4C41EFCC0AF7E9C9A7CC984C62CB2BE73D8FAC6466BE280"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Other_Services_Deployment_Management.md",
+                        "SHA256":  "BB6F4085BAA0D3E633A13FC842796517077CB47E4FFC5C99944ADCE5B6732BBD"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\RDS_Aurora_Databases.md",
+                        "SHA256":  "7B9E6DFBB8F4182A5CAF086DB6FF49CBF8F595696F5633E35BA9B6CEE55EDC33"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\README.md",
+                        "SHA256":  "E23F4D3E7D947789A8A69DCFDCA9876EE905CA61C5B3F4E24FF5F5A23335CA26"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Route53_DNS.md",
+                        "SHA256":  "FBCC57054DB10B86D5C0DDBB0DFA22EEE512BC9CE3032594383BAC8B8F20F603"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\S3_and_CloudFront_Storage.md",
+                        "SHA256":  "81902893800D8D774D503453C0246A003922E62BEDD8B744AF889EB9A0F189CF"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\SQS_SNS_EventBridge_Decoupling.md",
+                        "SHA256":  "D1D852268365FD4EC62A0F6EF01100FCC91E258E2D8ED48C83CDAA93B354C674"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\VPC_Networking.md",
+                        "SHA256":  "5B24B84B9DD7D78702D1F66B3FC97053F6E3F84B99F3C8BE560317FBF5D4D05F"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\_KNOWLEDGE_MAP.md",
+                        "SHA256":  "8B39633B37058CF5486D908EE56DD6381564EFA046F2EB340FAA46B3F62098D5"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\AI_ML\\ML_Data_Prep_Feature_Engineering_Training.md",
+                        "SHA256":  "B7FEFFBD878B4950F787C8C35757BA659521ABC92A32834405E23988C57B7A09"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\AI_ML\\SageMaker_ML_Engineering_MLOps.md",
+                        "SHA256":  "88444E91152EB5669D12674AA218C1DB967D56FB8637A10A9BC958546A43A96D"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\Data_Engineering_Fundamentals.md",
+                        "SHA256":  "8F9ED3FF2855D0069418CDFB1DFF86701AC494C7ED7A224526140F6D4505757A"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\Data_Governance_DataZone_UnifiedStudio.md",
+                        "SHA256":  "00BBE6A8FCF886779BFCE9D9FAA75B6AB5F2287B6C12E422D4CE16935272F3CE"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\EMR_Spark_MWAA_Orchestration.md",
+                        "SHA256":  "A83A5409280D0C4B6D64712D06C7B2E0A0884635DF2D27D4D51CD774DBC2F7F9"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\GenAI_RAG_VectorStores_SageMaker_Data.md",
+                        "SHA256":  "38A451B16421DABA244974FE9C6D69D40D661D10FCCC1EBFBABA3012CA351A98"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\Glue_LakeFormation_Athena_Iceberg.md",
+                        "SHA256":  "5E4697823D23BCADC6D1ACCD4CD027D911E671985256B5E3D3353A229EF7F45D"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\OpenSearch_QuickSight_BI_Analytics.md",
+                        "SHA256":  "E6F0DE1343D1D7D8B659AD4651DCFE95DCD993F6D884B8B2F809A9F1FFF0E6C1"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\RealTime_Streaming_Kinesis_MSK_Flink.md",
+                        "SHA256":  "365D62B2A4FC6EA4450A25882AAA79379DA83AECBB36CCA2EE54F097C8E55AD9"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Data_Engineering\\Redshift_Data_Warehouse_DeepDive.md",
+                        "SHA256":  "07CE554BD8ACE7BCFF3FB0E1F44C38ECDEC664A14DB24BF1FEBD6BF80C105EE6"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Development_and_Operations\\CloudOps_Operations_Automation.md",
+                        "SHA256":  "57907A7A36F19B556F5024CC5FFDFA3FB80C232D3B1C4D150DBD49A0BD114464"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Development_and_Operations\\Developer_SDK_Serverless_Dev.md",
+                        "SHA256":  "3BBBF530A2BF4F12A21EC5ED800E295B3E7D06110B8388A3F43681CCB1C7FFDB"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Development_and_Operations\\DevOps_Deployment_Strategies_Advanced.md",
+                        "SHA256":  "5E36A6F2BC2A6EE8DB48CF940B95DD87D3C543CA778C70B088DBB214DFFC9F1B"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Development_and_Operations\\Observability_XRay_OpenTelemetry_AppSignals.md",
+                        "SHA256":  "61B7DC44A6C7E81C648410FE38168E4A087C92B2897794A2DD7A2F5000E56F0E"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Development_and_Operations\\Resilience_Testing_FIS_ResilienceHub.md",
+                        "SHA256":  "D1ADF83D004A6DDEF4568F94A61D7C1A53B0D2A45881F846261110A51F3721CE"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Enterprise_Architecture\\Hybrid_Advanced_Networking.md",
+                        "SHA256":  "18820BD96095E260610A808DA644AD22E1C167256AAF75873897AA791EC15B39"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Enterprise_Architecture\\Migration_Modernization_Strategy.md",
+                        "SHA256":  "C14EA7BF024F0D564938F0C8BDF39C7BFEEB77A5E8809A5D8569A43CA0511206"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Enterprise_Architecture\\Multi_Account_Governance_ControlTower.md",
+                        "SHA256":  "C400E11A64B8B03A70E8616CA7DD36912029E9096FD190466BA2E54F4E95917E"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Security\\Data_Protection_Secrets_Certificates.md",
+                        "SHA256":  "C4B96E8B2C3308E4C90AFFC64F78F26225556002EF3F4284B9A29C4F9A7A9140"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Security\\GenAI_ML_Security_Governance.md",
+                        "SHA256":  "6348C4EE6CA4AA1743EEFC527EF16C987D8B3FA16B7388465DAFDB3D5DB931B5"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Security\\Identity_Federation_Access_Control_Advanced.md",
+                        "SHA256":  "F10FB4136C1C4DC61CA7C0161EC5FF725EA4CF9ABBC0137AE3746D137817556F"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Security\\Network_Security_WAF_Shield_Firewall.md",
+                        "SHA256":  "7C1254A6E2A2EACB07FC44057FF49F30FFC51B748F79748A01540D4A65F7A2CA"
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\AWS_Services\\Security\\Security_Detection_Response_Services.md",
+                        "SHA256":  "854AD0C60EFBE9E82CE8F4559206495101BD89A6AC48E43F8CA52056B192895D"
+                    }
+                ],
+    "Targets":  [
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\00_MASTER_REFLEX.md",
+                        "SHA256":  "04412C03902DE3D0A1C6DB75EFCE24077EBBB6BFF8E0333D16AB4E0ABF1A9D59",
+                        "Lines":  279
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\01_COMPUTE.md",
+                        "SHA256":  "897F68653CDEB41C569791A728C366FDCFA5D7E0BC77F016244356D073C5017B",
+                        "Lines":  200
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\02_STORAGE.md",
+                        "SHA256":  "E216BD24255BEED70B461A111F2CD9898FE7BD84272E7D5960660C4A374C9528",
+                        "Lines":  219
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\03_DATABASE.md",
+                        "SHA256":  "CD2A67C4C243B7DF59E8690BCD0B3C27A07BB1876C7C900EF2E46003F29178F2",
+                        "Lines":  212
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\04_NETWORK.md",
+                        "SHA256":  "7E52FD41AFB85E4F472CB3A9FD5813D3CC4D5BC31AE9967111263E6BE97F54B5",
+                        "Lines":  278
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\05_SECURITY.md",
+                        "SHA256":  "A696D69DB064CBBDB6A4B58A68062E34B753896761B6F63B67F8D79D4D0734B4",
+                        "Lines":  199
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\06_MESSAGING.md",
+                        "SHA256":  "C12131248796658C60CA1C8CC02E3DC7B35316B7BA2BCD2A9672B7084940FA9B",
+                        "Lines":  152
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\07_ANALYTICS.md",
+                        "SHA256":  "2BB2EFAA3333F0946D85E97D701F2620D6F1C7BE1F27D888CB64D00AAA06CBC6",
+                        "Lines":  179
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\08_MIGRATION_DR.md",
+                        "SHA256":  "651E8532C4F83D8F86F3805A0AA39059C8088A623656BE62274E751FDBD91AAE",
+                        "Lines":  127
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\09_COST.md",
+                        "SHA256":  "0EA6490315AC2722E7DC590EE35CE9AEA4820C2008185197F2810584D6F2693D",
+                        "Lines":  126
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\10_TRAPS.md",
+                        "SHA256":  "54F41CF5CB84E28699418C31391C27046BBEBD2E7BD175EF0746236B5FD466D9",
+                        "Lines":  532
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\11_MANAGEMENT_GOVERNANCE.md",
+                        "SHA256":  "B59F177CA20DB66EA50C59D2B705AEA4303489C017F6B8BD27AD541174DDFB87",
+                        "Lines":  190
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\12_DEVELOPER_TOOLS.md",
+                        "SHA256":  "17216D1AEBBDEED8A6A05F22AD6A53D9D36562F90A153DC2EE3602777AADCCE3",
+                        "Lines":  130
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\13_MEDIA_FRONTEND.md",
+                        "SHA256":  "33DF0CD635F9F18AFF86F8C0F1EF2CD53C4A12BBF8AD46BED410DFF63585EBB8",
+                        "Lines":  120
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\14_SERVERLESS_PATTERNS.md",
+                        "SHA256":  "7F10B2A503DCB164F5568D731AB9E4754D31689E92E3B09CF335449420C97FF4",
+                        "Lines":  161
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\15_SERVICE_UPDATES_2024_2026.md",
+                        "SHA256":  "BCAF54289AB0B14F7B58069E6FE2D07C9B2B353C680E0061C6AE0E0EB3C7E3CD",
+                        "Lines":  146
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\README.md",
+                        "SHA256":  "57B5035D080D78FAF214FC755F60C1BF11AEC6DB72EEF6D31F9A88FEB2CD09E8",
+                        "Lines":  58
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\KEYWORD_QUICK_SELECT\\SERVICE_DEFINITIONS.md",
+                        "SHA256":  "5E1315CBA4A609CB56D3D109C7CFEC24357FA5B0F19232CFBC7703565D39C5E6",
+                        "Lines":  510
+                    },
+                    {
+                        "Path":  "N:\\AWS_XBrain_Note\\EXAM_VOCABULARY.md",
+                        "SHA256":  "F334092ADFD30425538D82D248229591078B700A3D6E5F9E4BEA4578D901117B",
+                        "Lines":  804
+                    }
+                ]
+}

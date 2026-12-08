@@ -65,7 +65,7 @@
 |:---|:---:|:---:|:---|:---|
 | **Internet Gateway (IGW)** | IPv4 & IPv6 | **2 chiều** (Inbound & Outbound) | Gắn vào VPC (1 VPC = 1 IGW) | Tự động co giãn, tính sẵn sàng cao, hoàn toàn **MIỄN PHÍ**. Thực hiện NAT 1-1 cho IP public. |
 | **Egress-Only IGW** | **Chỉ IPv6** | **1 chiều ra ngoài** (Outbound only) | Gắn vào VPC | Cho phép instance IPv6 đi ra internet tải bản vá, chặn hoàn toàn internet khởi tạo kết nối vào. |
-| **NAT Gateway** | **Chỉ IPv4** | **1 chiều ra ngoài** (Outbound only) | Đặt tại **Public Subnet** | Cho instance trong private subnet ra internet. Cần gắn **Elastic IP**. Scale tới 100 Gbps. **Không gắn Security Group**. Tính phí theo giờ + GB dữ liệu. |
+| **NAT Gateway** | **IPv4; IPv6 → IPv4 qua NAT64** | Kết nối do phía workload khởi tạo | Public NAT ở public subnet; private NAT có use case riêng | Public NAT ra internet cần **Elastic IP + IGW**; DNS64/NAT64 cho IPv6-only tới IPv4. **Không gắn Security Group**. Xét quota/loại gateway và phí theo cấu hình. |
 | **Private NAT Gateway** | IPv4 | 1 chiều qua mạng riêng | Đặt tại Private Subnet | Không cần IGW/EIP, dùng để định tuyến giữa các dải mạng private chồng lấn hoặc ra on-prem qua TGW. |
 | **NAT Instance** (Legacy) | IPv4 | 1 chiều ra ngoài | Đặt tại Public Subnet | Chạy trên máy ảo EC2. Bắt buộc tắt cờ `Source/Dest Check`. Tự quản lý cấu hình, Security Group và tính HA. |
 
@@ -243,6 +243,25 @@ flowchart TD
 - **Caching** (REST API): TTL mặc định 300 giây, tối đa 3600 giây; cache theo stage.
 
 ---
+
+## Tình huống mạng enterprise và kiểm chứng bảo mật
+
+Nguồn: [Hybrid networking](../AWS_Services/Enterprise_Architecture/Hybrid_Advanced_Networking.md), [network security](../AWS_Services/Security/Network_Security_WAF_Shield_Firewall.md), [detection](../AWS_Services/Security/Security_Detection_Response_Services.md), [ELB](../AWS_Services/ELB_and_ASG_High_Availability.md), [VPC](../AWS_Services/VPC_Networking.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Móc nhớ | Bẫy cần tránh |
+|---|---|---|---|
+| **"central CIDR allocation", "multi-account overlap"** | **VPC IPAM scopes/pools** | Pool phân bổ CIDR; scope tách không gian địa chỉ | IPAM không tự renumber VPC hay tạo route |
+| **"TGW association vs propagation"** | Association chọn bảng tra cho ingress; propagation đưa prefix vào bảng | Kiểm tra riêng đường đi và đường về | Propagate mọi attachment vào một bảng dễ phá segmentation |
+| **"TGW peering route missing"** | Static routes qua peering attachment | Peering không tự lan truyền mọi route transitively | Chờ propagation như VPC attachment thông thường |
+| **"application access by user/device trust", "no VPN"** | **AWS Verified Access** | Policy theo trust context, backend vẫn cần reachable | Authentication thành công không sửa network path |
+| **"Client VPN authentication types"** | Mutual certificates, AD hoặc SAML theo cấu hình | Authentication khác authorization rule và route | Có certificate không có nghĩa tới được mọi subnet |
+| **"VPC endpoint policy allows but AccessDenied"** | IAM/resource policy/KMS và principal thực tế | Endpoint policy chỉ giới hạn đường qua endpoint | Endpoint policy không tự cấp quyền dịch vụ |
+| **"potential forbidden paths", "no active probe"** | **VPC Network Access Analyzer** | Network Access Scope kiểm tra cấu hình đường có thể tồn tại | Không chứng minh app đang lắng nghe |
+| **"packet payload for security appliance"** | **VPC Traffic Mirroring** tới collector | Flow Logs chỉ metadata; collector mới lưu/phân tích packet | S3 không phải mirror target trực tiếp |
+| **"public hosted-zone logs vs VPC DNS queries"** | Public query logs khác **Resolver query logging** | Nguồn query, Region và đích log khác nhau | Không coi mọi DNS lookup đều sinh log mới do cache |
+| **"DNSSEC", "SERVFAIL after DS change"** | Signing/DS chain; Resolver validation là phía kiểm tra | DNSSEC xác thực toàn vẹn/nguồn DNS | DNSSEC không mã hóa query |
+| **"weighted ALB target group unhealthy"** | Health/weights/stickiness của từng group | Weighted forward không tự failover mọi traffic sang group khác | Nhầm weight với cơ chế HA giữa target groups |
+| **"IPv6-only to IPv4-only destination"** | **DNS64 + NAT64** | Khác outbound IPv6 native qua Egress-Only IGW | Khẳng định NAT Gateway tuyệt đối không hỗ trợ IPv6 là sai; xem [AWS NAT64](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html) |
 
 ## 🚀 BẢNG CHỌN NHANH NETWORKING
 

@@ -615,7 +615,24 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Ma trận delta DEA: từ bài giảng sang cách vận hành
+
+**Nguồn:** DEA · Sections 02, 04, 08–10, 12–13. Phần dịch vụ nền giữ ở mục 2; các điều kiện thực hành nằm tại chuyên đề liên kết bên dưới.
+
+| Tình huống từ transcript | Cơ chế cần nắm | Đọc sâu |
+|---|---|---|
+| Schema mới khiến consumer cũ lỗi | Data contract, compatibility và lineage tới output | [Data fundamentals](Data_Engineering/Data_Engineering_Fundamentals.md) |
+| Chạy lại ETL sinh dữ liệu trùng | Bookmark theo source không làm target exactly-once; backfill/upsert riêng | [Glue/quality gates](Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| ETL cần cập nhật catalog không chạy crawler | enableUpdateCatalog, updateBehavior, partition order và schema owner | [Glue catalog updates](Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| One Spark task chậm hơn mọi task | Skew/shuffle/spill; chọn xử lý theo stage metrics | [EMR/Spark/MWAA](Data_Engineering/EMR_Spark_MWAA_Orchestration.md) |
+| Stream retry hoặc consumer restart | Event ID/dedupe, checkpoint và transaction boundary của sink | [Streaming](Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md) |
+| Dashboard tổng sales bị nhân đôi | Grain trước join, LAC-A/LAC-W và visual aggregation | [Search/BI](Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md) |
+| Snapshot/replica ra ngoài vùng cho phép | Deny đúng action/destination; RequestedRegion không kiểm soát mọi side effect | [Data governance](Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md) |
+| ML/RAG không truy được nguồn dữ liệu | Dataset/model/chunk version và quyền derived artifacts | [ML/RAG data](Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md) |
+
+Không dùng dịch vụ warehouse như store ảnh thô chỉ vì “big data”, hoặc DynamoDB thay SQL warehouse chỉ vì ingest nhanh. Tách latency online, query pattern, cost scan/shuffle, data residency và khả năng replay để chọn dịch vụ. Dịch vụ legacy và giới hạn mới được giữ theo [bản cập nhật](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md).
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Kiến Trúc "Sống Còn" Của AWS Analytics
 1. **AWS Lake Formation cho Data Lake đa tài khoản**: Quản trị tập trung metadata và phân quyền chi tiết (table, column, row) qua Glue Catalog mà không cần duplicate file trên S3.

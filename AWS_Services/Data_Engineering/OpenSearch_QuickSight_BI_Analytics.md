@@ -113,7 +113,7 @@ flowchart LR
     * **`PRE_FILTER`**: Chạy **trước cả bộ lọc (display-level filters)** — hữu ích khi cần tính tỷ trọng % trên tổng toàn bộ dữ liệu bất kể người dùng đang lọc xem vùng nào.
 * **⚠️ Bẫy Độ Chính Xác Số Thập Phân (Decimal Precision Trap)**:
   * Kiểu **`FIXED`** (Decimal) trong QuickSight chỉ chính xác tối đa **4 chữ số sau dấu phẩy** → dễ gây sai số làm tròn hoặc tràn số (*overflow*) khi chia (`1/3 = 0.3333...`).
-  * 👉 **Giải pháp chuẩn**: Chuyển kiểu dữ liệu trường sang **`FLOAT`** (hỗ trợ tối đa **16 chữ số có nghĩa**, tức ~15 chữ số thập phân) khi cần phép chia chính xác cao!
+  * **Lựa chọn kiểu số**: `FLOAT` hỗ trợ khoảng 16 chữ số có nghĩa nhưng là số xấp xỉ; số chữ số thập phân phụ thuộc độ lớn. Chọn theo range/scale/rounding và kiểm chứng kết quả, nhất là tiền tệ, thay vì coi FLOAT luôn chính xác hơn FIXED.
 
 ---
 
@@ -129,7 +129,7 @@ flowchart LR
 ### 🏛️ I. Các Kịch Bản Kiến Trúc Chuẩn (Best Practice Scenarios)
 
 1. **Quản trị vòng đời log 1 năm trên OpenSearch tiết kiệm 90% chi phí**: Tạo domain với **3 Dedicated Master Nodes**, dữ liệu < 30 ngày ở **Hot SSD**, thiết lập **ISM Policy** tự động chuyển 30–90 ngày sang **UltraWarm**, > 90 ngày sang **Cold Storage**, và xóa sau 365 ngày.
-2. **Tính % đóng góp của từng sản phẩm trên tổng doanh số cả đơn hàng hoặc cả quốc gia ngay trên QuickSight**: Sử dụng **Level-Aware Calculations (`LAC-A` / `LAC-W` với `PRE_AGG` hoặc `PRE_FILTER`)** và dùng kiểu **`FLOAT`** nếu có phép chia nhiều số lẻ.
+2. **Tính % đóng góp của từng sản phẩm trên tổng doanh số cả đơn hàng hoặc cả quốc gia ngay trên QuickSight**: Dùng **LAC-A / LAC-W** ở cấp phù hợp; kiểm tra grain, filter, kiểu số và rounding trước khi so tổng.
 3. **Nhúng dashboard BI vào cổng khách hàng SaaS mà không lộ dữ liệu giữa các khách hàng**: Dùng **QuickSight Enterprise Edition Embedded Dashboards** + **Domain Whitelisting** + **Row-Level Security (RLS)** theo `TenantID`.
 
 ### 🪤 II. Các Bẫy Thi Tinh Vi & Phân Tích Phương Án Sai (Exam Traps & Distractors)
@@ -139,7 +139,7 @@ flowchart LR
 * **🪤 Bẫy 2 — Lỗi `JVM Memory Pressure` trên OpenSearch Cluster**:
   * Không chỉ tăng RAM; nguyên nhân phổ biến trong đề thi là **quá nhiều shards (oversharding)** hoặc **unbalanced shard allocation**. Giải pháp đúng: xóa index cũ không dùng, gộp index nhỏ, giảm số shards.
 * **🪤 Bẫy 3 — Lỗi làm tròn sai số liệu tài chính khi tính tỷ lệ trên QuickSight**:
-  * Do dùng kiểu dữ liệu `FIXED` (giới hạn 4 chữ số thập phân). Phải chuyển sang kiểu **`FLOAT`** (16 chữ số có nghĩa).
+  * Kiểm tra scale của `FIXED`, phép tính, grain và import rounding. `FLOAT` có range/precision khác nhưng không biểu diễn chính xác mọi số thập phân; thử dữ liệu biên trước khi chuyển.
 * **🪤 Bẫy 4 — Nạp bảng lớn từ Athena vào QuickSight SPICE bị timeout**:
   * Quá trình import vào SPICE có giới hạn timeout **30 phút**. Cần dùng Parquet/Partitioning, lọc bớt cột/dòng ở tầng Athena/SQL hoặc dùng Incremental Refresh.
 * **🪤 Bẫy 5 — Không bật được Cold Storage trên OpenSearch với instance `t3.medium`**:
@@ -223,14 +223,28 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Search stability và tính đúng chỉ số BI từ DEA
+
+**Nguồn:** DEA · Section 08 · Lectures 184–192. Tên QuickSight/Quick Suite/Quick được đọc cùng [bản cập nhật](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md); các lecture cũ vẫn dùng tên QuickSight cho năng lực BI.
+
+OpenSearch shard count là quyết định capacity và routing: quá nhiều shard nhỏ tốn heap/cluster overhead, quá ít có thể giới hạn parallelism. Theo dõi JVM pressure, disk watermarks, indexing/search latency, rejected requests và skew theo shard. ISM rollover/retention không thay snapshot/restore; UltraWarm/cold có điều kiện và đặc tính khác hot, không phải cache tùy ý cho mọi index/engine. Network policy/IAM/domain policy/fine-grained access phải được kiểm tra theo deployment type.
+
+**LAC-A** chọn aggregation grain khác visual, ví dụ `sum({sales}, [{country}])`; **LAC-W** tính cửa sổ ở `PRE_FILTER` hoặc `PRE_AGG` theo semantics được hỗ trợ. Ví dụ `sumOver({sales}, [{order_id}], PRE_AGG)` gán tổng đơn cho mỗi dòng của đơn; nếu tiếp tục SUM tất cả dòng, có thể đếm lặp. Đặt aggregation visual phù hợp và kiểm chứng bằng dataset nhỏ đã biết kết quả.
+
+`PRE_FILTER` chạy trước analysis filters, **không vượt qua dataset security/RLS**. Mẫu số “tổng toàn bộ” cần xác định là toàn bộ dữ liệu được phép thấy hay toàn doanh nghiệp; không làm lộ số liệu bằng denominator. LAC có hạn chế nesting/totals, tra docs thay vì ghép hàm bất kỳ. [LAC](https://docs.aws.amazon.com/quick/latest/userguide/level-aware-calculations.html) · [Evaluation order](https://docs.aws.amazon.com/quick/latest/userguide/order-of-evaluation-quicksight.html)
+
+SPICE là bản dữ liệu nhập, không tự cập nhật ngay khi source đổi. Incremental refresh cần key/time-window phù hợp cho late updates; direct query phụ thuộc latency/capacity và quyền của source. RLS/CLS phải thử bằng đúng viewer/embedded identity, không chỉ author/admin.
+
+`FIXED` và `FLOAT` có precision/range khác nhau; FLOAT không có nghĩa mọi số tiền đều chính xác hơn vì floating point là xấp xỉ. Xác định đơn vị, scale, rounding và kiểm tra total trước/sau import; tránh chuyển tiền sang float chỉ vì muốn nhiều chữ số thập phân. Dữ liệu sample cần có giá trị biên, phép chia và join gây lặp để phát hiện KPI sai.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Của OpenSearch, QuickSight & Managed Grafana
 1. Cụm OpenSearch Production cần **3 Dedicated Master Nodes** (tránh SPOF và Split Brain); bật UltraWarm/Cold bắt buộc có Master Nodes và không dùng T2/T3 cho Cold.
 2. **ISM Policies** chạy mỗi **30–48 phút** tự động chuyển tầng lưu trữ và xóa index; **Cross-Cluster Replication** cần FGAC + Node-to-Node Encryption.
 3. **OpenSearch Serverless** quản lý theo **Collections** và **OCUs** (tối thiểu 2 Indexing + 2 Search OCUs, luôn bắt buộc KMS).
 4. **QuickSight SPICE** (10 GB/user mặc định, import timeout 30 phút) bảo vệ DB backend; **Enterprise Edition** cần cho Encryption at rest, AD, CLS và Session pricing.
-5. **QuickSight LAC (`LAC-A`, `LAC-W` `PRE_AGG`/`PRE_FILTER`)** xử lý tổng hợp khác cấp hiển thị; dùng **`FLOAT`** (16 digits) thay **`FIXED`** (4 decimals) khi cần độ chính xác cao.
+5. **QuickSight LAC** xử lý tổng hợp ở cấp khác visual; chọn **FIXED/FLOAT** theo range, scale và yêu cầu làm tròn, không coi FLOAT là giải pháp chính xác tuyệt đối cho tiền tệ.
 6. **QuickSight ML Insights** tích hợp **`RANDOM_CUT_FOREST`** cho Anomaly Detection & Forecasting (xử lý outlier + missing values).
 7. **Amazon Managed Grafana** tích hợp **IAM Identity Center** và **Outbound VPC Connectivity** để trực quan hóa Prometheus, CloudWatch, X-Ray, OpenSearch, Timestream.
 

@@ -113,6 +113,26 @@ AWS CodeCommit / GitHub      AWS CodeBuild                      AWS CodeDeploy
 
 ---
 
+## Developer/DevOps: nhận diện lỗi theo đúng giai đoạn
+
+Nguồn: [CI/CD](../AWS_Services/CI_CD_Developer_Tools.md), [Developer](../AWS_Services/Development_and_Operations/Developer_SDK_Serverless_Dev.md), [Deployment](../AWS_Services/Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md), [Observability](../AWS_Services/Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Móc nhớ | Bẫy cần tránh |
+|---|---|---|---|
+| **"signature mismatch", "proxy modified headers"** | **SigV4** scope/canonical request, clock và session token | Region/service/date/body/header phải khớp | Tăng IAM quyền không sửa chữ ký sai |
+| **"throttling", "nested SDK retries"** | Backoff + jitter + retry budget | Tính cả retry SDK và workflow | Retry mọi AccessDenied hoặc retry write không idempotent |
+| **"SAM local start-api", "multiple environments"** | Local simulation; samconfig.toml/config-env và change set riêng | Local không mô phỏng đầy đủ IAM/quota/network production | `--no-execute-changeset` vẫn có thể upload artifact/tạo change set |
+| **"CDK L1/L2/L3", "assertions"** | Resource / abstraction / pattern; kiểm tra invariant | Synth template khác deploy; bootstrap theo environment | Snapshot test refresh mù có thể chấp nhận lại lỗi |
+| **"CodeBuild DOWNLOAD_SOURCE hangs in VPC"** | S3/KMS/source connection và NAT/endpoints | ENI build không tự có public IP | Chỉ chuyển build sang public subnet không đủ |
+| **"privileged Docker build", "cache poisoned/stale"** | Bật privileged khi cần; cache gắn lockfile/toolchain | Cache không thay release artifact đã test | In toàn bộ env có thể lộ secrets |
+| **"cross-account pipeline AccessDenied"** | S3 artifact policy + KMS key policy/IAM + action-role trust | CloudFormation service role là lớp riêng | Chỉ thêm sts:AssumeRole chưa đủ |
+| **"same runOrder", "parallel executions"** | Parallel actions trong stage khác pipeline execution mode | Dependency/revision cần rõ | Approval rồi build lại source khác revision được duyệt |
+| **"CodeDeploy ApplicationStop broken"** | Script từ revision thành công trước đó | Stop script cần idempotent | Sửa script ở revision mới không tự chữa lỗi stop cũ |
+| **"CodeArtifact upstream repositories / domain"** | Chuỗi resolve packages và ranh giới quản trị | External connection khác upstream nội bộ | Token login không cấp publish mọi repo |
+| **"feature flag rollout", "bake time"** | **AppConfig** validator/strategy/alarms và client polling | Tách config rollout khỏi binary deploy | Validator pass không chứng minh business metric ổn |
+| **"annotations vs metadata", "trace not found"** | X-Ray indexed annotations; metadata không index; xem sampling | Trace context phải qua service boundary | Request không sampled vẫn có thể đã xảy ra |
+| **"spec-driven IDE", "requirements/design/tasks"** | **Kiro**, đối chiếu vai trò Q Developer/AWS assistant trong nguồn | Spec và quality gates giúp review thay đổi | Công cụ AI không thay test, review IAM hay kiểm soát secret |
+
 ## 🚀 BẢNG CHỌN NHANH DEVELOPER TOOLS
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

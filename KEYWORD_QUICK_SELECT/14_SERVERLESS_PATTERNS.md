@@ -139,6 +139,21 @@ Khi làm bài thi, rất nhiều câu hỏi cố tình đưa ra các mốc thờ
 
 ---
 
+## Serverless: retry ownership, version và hợp đồng API
+
+Nguồn: [Lambda](../AWS_Services/Lambda_Serverless_Architecture.md), [API/Step Functions](../AWS_Services/APIGateway_Cognito_StepFunctions.md), [DynamoDB](../AWS_Services/DynamoDB_NoSQL_Databases.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao | Bẫy cần tránh |
+|---|---|---|---|
+| **"weighted Lambda alias", "canary bypassed"** | Published versions + alias; caller/ESM trỏ đúng alias | Gọi version ARN trực tiếp bỏ qua alias weight | `$LATEST` không phải published version cho weighted alias |
+| **"async invocation record", "Destinations vs DLQ"** | Destination giữ execution context; DLQ tập trung event gốc | Chọn theo nguồn gọi và kiểu lỗi | Không áp async destination như failure path mặc định của sync API |
+| **"SQS Lambda poison message"** | Visibility timeout, partial batch response, queue redrive | SQS quản lý redelivery của queue | Lambda async DLQ không thay SQS DLQ |
+| **"stream batch blocks shard"** | Retry/age/bisect/partial batch theo ESM hỗ trợ | Giới hạn tác động poison record | Exactly-once ở sink không tự có vì đã checkpoint |
+| **"non-proxy VTL", "unsupported content type"** | Mapping template/passthrough theo integration | OpenAPI contract khác permission và runtime behavior | Lambda proxy response envelope khác mapping non-proxy |
+| **"REST API stage points to old deployment"** | Redeploy snapshot; stage variables/canary overrides | Sửa method không luôn tự đi vào stage hiện tại | Canary percentage không bảo đảm sticky user cohort |
+| **"retry then catch", "States.ALL"** | Retrier theo thứ tự rồi failure/compensation path | Đặt timeout, backoff và idempotency | States.ALL không bắt mọi terminal error; rollback không tự đảo side effect |
+| **"function retry creates two payments"** | Business idempotency key + conditional/transactional write | Timeout không chứng minh lần đầu thất bại | Atomic increment hoặc retry SDK không đủ chống tác động kép |
+
 ## 🚀 BẢNG CHỌN NHANH SERVERLESS
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

@@ -448,7 +448,29 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Conditional writes, concurrency và CLI từ DVA
+
+**Nguồn:** DVA · Section 22 · Lectures 315, 319, 329 và các bài DynamoDB CLI/Transactions.
+
+`ConditionExpression` quyết định **write có được thực hiện**; `FilterExpression` chỉ lọc kết quả **sau khi đọc**. Tạo item với `attribute_not_exists(pk)` giúp tránh overwrite/idempotency key trùng. Optimistic locking lưu version, update theo điều kiện `version = :expected` và tăng version cùng thao tác; client bị conflict cần đọc lại và quyết định merge/retry, không ghi đè mù.
+
+Atomic counter tránh lost update khi cộng đồng thời nhưng **không tự idempotent**: retry sau timeout có thể cộng hai lần. Khi cần “một payment chỉ cộng một lần”, ràng buộc marker/idempotency item và cập nhật bằng transaction hoặc một conditional operation phù hợp. Transactions cung cấp all-or-nothing trong phạm vi hỗ trợ, tiêu thụ capacity nhiều hơn; không suy rộng thành distributed transaction across Region. MRSC Global Tables vẫn giữ các hạn chế riêng theo [bản cập nhật](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md).
+
+Ví dụ đọc, với `values.json` chứa `{":order":{"S":"ORDER#123"},":paid":{"S":"PAID"}}`; tên key tương ứng là `:order` và `:paid`:
+
+```bash
+aws dynamodb query --table-name Orders \
+  --key-condition-expression 'pk = :order' \
+  --filter-expression '#s = :paid' \
+  --projection-expression 'pk, sk, #s' \
+  --expression-attribute-names '{"#s":"status"}' \
+  --expression-attribute-values file://values.json \
+  --return-consumed-capacity TOTAL
+```
+
+Đây là cú pháp Bash; PowerShell nên đặt JSON vào file để tránh khác biệt quoting giữa phiên bản CLI/shell. `ProjectionExpression` giảm dữ liệu truyền nhưng không giảm RCU dựa trên item đã đọc; filter cũng không tiết kiệm RCU. Giới hạn trang Query 1 MB áp trước filter, nên trang có thể rỗng mà vẫn có `LastEvaluatedKey`. Lặp bằng `ExclusiveStartKey` tới khi hết key; phân biệt service `Limit` với CLI `--page-size`, `--max-items`, `--starting-token`. Chọn key/index phù hợp thay vì Scan + filter trên bảng lớn. [Query filtering](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.FilterExpression.html) · [Capacity và projection](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.Other.html)
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Kiến Trúc "Sống Còn" Của Amazon DynamoDB
 1. **Thiết kế Partition Key đồng đều**: Luôn chọn thuộc tính có tính phân tán cao (High Cardinality - như UserID, DeviceID) làm Partition Key để tránh hiện tượng **Hot Partition**.

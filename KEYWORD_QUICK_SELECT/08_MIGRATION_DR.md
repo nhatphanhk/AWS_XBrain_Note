@@ -105,6 +105,21 @@ flowchart LR
 
 ---
 
+## Migration enterprise: điểm quyết định trước cutover
+
+Nguồn: [Migration strategy](../AWS_Services/Enterprise_Architecture/Migration_Modernization_Strategy.md), [DR](../AWS_Services/Disaster_Recovery_Migration.md), [Resilience](../AWS_Services/Development_and_Operations/Resilience_Testing_FIS_ResilienceHub.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Móc nhớ | Bẫy cần tránh |
+|---|---|---|---|
+| **"shared DB dependency", "migration wave"** | Gom workload theo dependency và cửa sổ dừng ghi | 7 Rs là quyết định từng workload/thời điểm | Không chia wave chỉ theo số máy |
+| **"datacenter exit first, modernize later"** | Rehost rồi refactor theo business case | Một workload có thể đi qua nhiều chiến lược | Không coi 7 Rs là thứ tự bắt buộc |
+| **"full load complete, CDC still catching up"** | DMS latency/table validation/source log retention | Full load xong chưa đủ cutover | Chỉ nhìn task status mà bỏ CDC lag |
+| **"CDCLatencySource vs CDCLatencyTarget"** | Tách capture/đọc source khỏi backlog/apply ở đích | Đọc cùng throughput, logs và capacity | Một metric không tự chứng minh nguyên nhân |
+| **"rollback after target accepted writes"** | Reconcile/reverse-sync và fencing writer | Đổi DNS ngược không thu hồi write ở đích | Bỏ qua split-brain, sequence và dữ liệu phát sinh |
+| **"Data Transfer Terminal", "bring storage device"** | Đặt lịch/địa điểm, upload và verification | Tính cả travel/setup/device throughput | Line rate không phải tốc độ end-to-end cam kết |
+| **"restore succeeded but app cannot decrypt"** | KMS, IAM, secrets, endpoints và dependency tại DR | Restore tài nguyên khác khôi phục service | Snapshot tồn tại không chứng minh restore được bằng role ở đích |
+| **"FIS stop condition", "RTO/RPO assessment"** | Fault test theo scope/alarms; Resilience Hub assessment riêng | Đo khôi phục bằng đường người dùng và dữ liệu | Stop experiment không luôn hoàn tác mọi hậu quả |
+
 ## 🚀 BẢNG CHỌN NHANH MIGRATION & DISASTER RECOVERY
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

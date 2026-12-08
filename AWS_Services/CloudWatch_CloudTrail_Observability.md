@@ -513,7 +513,19 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Từ audit event đến alarm và event routing
+
+**Nguồn:** DVA · Section 20; DOP · Sections 06–07; CloudOps · Section 16. Chi tiết trace/SLO: [Observability nâng cao](Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md).
+
+Metric filter biến log event **mới ingest** khớp pattern thành metric, không tự backfill toàn bộ lịch sử. Chọn namespace, unit và dimensions ổn định; dùng requestId/userId làm dimension có thể tăng cardinality/chi phí mạnh. Alarm cần đúng statistic/period, evaluation periods và cách xử lý missing data; lỗi filter không match khác với thật sự không có lỗi ứng dụng.
+
+Anomaly Detection học baseline/seasonality, thích hợp tải có quy luật; band không thay business threshold cho lỗi cần chặn tuyệt đối. Khi deployment thay pattern traffic, ghi chú mốc thay đổi để phân biệt drift baseline với regression. Dùng metric math để đo tỷ lệ lỗi trên request, tránh đánh giá chỉ số đếm khi traffic thay đổi nhiều.
+
+CloudWatch cross-account observability qua **OAM sink/link** tập trung quan sát trong Region được hỗ trợ; không tự sao chép toàn bộ log vào account trung tâm. Organization CloudTrail lưu audit tập trung qua trail/log archive là luồng khác. Kiểm tra account nguồn/Region, link và quyền xem trước khi kết luận telemetry thiếu.
+
+CloudTrail → EventBridge phù hợp route theo API activity; kiểm tra trail/event type và supported delivery, không suy ra mọi data event đã có trên bus mặc định. EventBridge retry/DLQ cho target xử lý lỗi **giao event**, còn Lambda async destination hay SQS redrive xử lý lỗi **thực thi/xử lý sau đó**. Giữ event size **1 MB** theo [cập nhật](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md).
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Giám Sát & Kiểm Toán AWS (Golden Rules)
 1. **Cài đặt CloudWatch Agent để lấy RAM & Disk**: AWS Hypervisor không tự đo được RAM và Disk bên trong hệ điều hành máy ảo (`TD-Set2 Q61`).

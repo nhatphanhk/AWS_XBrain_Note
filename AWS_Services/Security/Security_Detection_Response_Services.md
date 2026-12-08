@@ -375,7 +375,68 @@ Chi phí sự cố cũng là FinOps: một access key lộ dùng để chạy EC
 | Snapshot chia sẻ không thấy ở account forensics | Snapshot mã hóa key không chia sẻ được hoặc chia sẻ sai Region | Copy với customer managed key, chia sẻ key, kiểm tra Region |
 | Revoke sessions nhưng hoạt động độc hại tiếp diễn | Kẻ tấn công vẫn lấy session mới từ nguồn bị nhiễm hoặc có access key/user khác | Cô lập nguồn, rà mọi principal mới tạo trong CloudTrail |
 
-## 8. Tự kiểm tra
+## 8. Điều tra chuyên sâu và khôi phục quyền truy cập máy
+
+### 8.1 Phạm vi pentest, DDoS Simulation và AWS Abuse Report
+
+**Nguồn:** SCS · Section 04 · Lectures 051–061. Transcript là nguồn tình huống; chính sách kiểm thử phải theo bản hiện hành.
+
+- **Penetration Testing:** khóa học nêu 8 nhóm EC2/NAT/ELB, RDS, CloudFront, Aurora, API Gateway, Lambda/Lambda@Edge, Lightsail và Beanstalk. Danh sách hiện hành đã mở rộng, gồm cả ECS/Fargate, OpenSearch, FSx và các dịch vụ khác. Chỉ kiểm thử tài sản được ủy quyền; không suy rộng quyền test ứng dụng thành quyền đánh giá hạ tầng AWS. C2 cần phê duyệt trước. DNS zone walking/hijacking, flooding và takeover nằm trong hoạt động bị cấm theo chính sách. [AWS pentest policy](https://aws.amazon.com/security/penetration-testing/)
+- **DDoS Simulation:** dùng AWS DDoS Test Partner đã được duyệt; target phải thuộc tài khoản sở hữu có Shield Advanced và đáp ứng điều kiện protected resource hoặc API Gateway edge-optimized. Không phát traffic từ tài nguyên AWS. Chính sách hiện hành giới hạn 20 Gbit/s, 5 triệu packet/s cho CloudFront hoặc 50.000 packet/s cho tài nguyên khác, và 50.000 request/s. Đối tác tuân thủ điều kiện không cần xin phép riêng từng đợt; ngoại lệ cần quy trình phê duyệt trước, không đồng nhất việc này với yêu cầu liên hệ SRT cho mọi test. [DDoS testing policy](https://aws.amazon.com/security/ddos-simulation-testing/)
+- **AWS Abuse Report:** lưu case ID, thời gian UTC, account/Region, resource/IP và bằng chứng hoạt động. Xác minh thông báo qua kênh AWS chính thức, điều tra workload/credential liên quan, phản hồi biện pháp đã xử lý và theo dõi case. AWS Health → EventBridge → hệ thống trực giúp không bỏ sót thông báo; không coi “24 giờ” trong lecture là SLA chung cho mọi case.
+
+### 8.2 Bằng chứng nào trả lời được câu hỏi nào?
+
+**Nguồn:** SCS · Sections 03–04 · Lectures 007–012, 023, 031–036, 043–049, 053–054.
+
+| Câu hỏi | Luồng điều tra | Giới hạn cần nhớ |
+|---|---|---|
+| Account nào chưa có độ phủ GuardDuty? | Đối chiếu organization inventory với membership, detector, Region và protection plans; delegated admin không đồng nghĩa mọi Region/plan đã sẵn sàng | GuardDuty lấy telemetry nền độc lập với log khách tự xuất; thiếu log group Flow Logs không chứng minh GuardDuty thiếu nguồn |
+| Finding nào liên quan cùng principal/instance? | Detective behavior graph: pivot từ finding sang role/session, IP và cửa sổ thời gian | Graph giúp điều tra; finding tương quan không tự chứng minh nguyên nhân |
+| Kiểm tra cấu hình hay attack path? | Security Hub CSPM dùng controls/standards và ASFF; Security Hub mới tương quan exposure/attack path với OCSF | Lecture 010 gọi bản cũ là Security Hub; không dùng API/format hai thế hệ thay nhau |
+| Ai sửa policy hoặc tắt logging? | Organization trail → S3 log archive → Athena, lọc thời gian/account/eventSource/eventName và session issuer | Event history không thay kho lưu dài hạn; data events phải có selector phù hợp |
+| Host nào trao đổi nhiều nhất? | Flow Logs hoặc Resolver logs → CloudWatch Contributor Insights, nhóm theo IP/domain và đếm hoặc tổng byte | Top contributor là tín hiệu ưu tiên điều tra, chưa phải bằng chứng tấn công |
+| Có đường mạng trái yêu cầu không? | VPC Network Access Analyzer: Network Access Scope mô tả đường cần tìm và ngoại lệ, phân tích cấu hình SG/NACL/routes | Phân tích đường có thể tồn tại; không gửi packet và không chứng minh ứng dụng đang lắng nghe |
+| Cần payload packet? | Traffic Mirroring từ ENI được hỗ trợ → appliance sau NLB; nhiều công cụ khác nhau có thể qua packet broker | Flow Logs chỉ có metadata; packet mã hóa vẫn cần cơ chế giải mã phù hợp |
+
+Traffic Mirroring tập trung qua peering/TGW cần kiểm tra đường tới collector, VXLAN, MTU, capacity và chi phí truyền; collector mới là nơi giải mã/phân tích/xuất capture sang S3. Không cấu hình S3 làm mirror target trực tiếp. Flow Logs không ghi mọi loại lưu lượng: ví dụ IMDS, Amazon DNS, DHCP và Time Sync; dùng nguồn telemetry tương ứng thay vì kết luận “không có hoạt động”.
+
+**Route 53 Query Logging:** public hosted-zone query logs gửi CloudWatch Logs tại `us-east-1`; đó là truy vấn tới authoritative DNS, không phải mọi query của EC2. Resolver query logging là theo Region/VPC, hỗ trợ CloudWatch Logs/S3/Firehose và chia sẻ cấu hình qua RAM. Cache DNS khiến một số lần phân giải không sinh bản ghi mới. OpenSearch VPC domain cần đường mạng và SG trước khi xét domain policy rồi fine-grained access control; IAM authentication cần SigV4, trong khi internal user database có luồng basic auth riêng.
+
+**CloudTrail Data Lake trong lecture 031** là pattern trail → S3 → Athena. Không đồng nhất thuật ngữ này với **CloudTrail Lake [Legacy / Maintenance]**, vốn đã được ghi nhận không nhận khách mới trong [bản cập nhật dịch vụ](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md). Xem [phân biệt dịch vụ và format](https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html).
+
+### 8.3 Tách containment khỏi bảo toàn chứng cứ
+
+Với EC2 nghi bị xâm nhập, ghi nhận instance/ENI/volume/role, thời gian và ticket; điều phối ASG/ELB để instance không bị tự thay thế trước khi thu chứng cứ. Termination protection của EC2 không đủ để ngăn Auto Scaling terminate. Chụp EBS không giữ RAM; nếu cần chứng cứ volatile, quy trình thu RAM phải đi trước thao tác stop, với công cụ đã chuẩn bị và quyền được giới hạn.
+
+Quarantine SG hạn chế kết nối mới nhưng **không bảo đảm cắt ngay flow đã được connection tracking theo dõi**; thiết kế containment phải xét kết nối đang mở và đường quản trị/thu chứng cứ. Phân tích trên bản sao snapshot, lưu chuỗi bàn giao và hash artifact. Với S3, đối chiếu CloudTrail data events nếu đã bật; với RDS, bổ sung DB audit log vì CloudTrail không thể hiện toàn bộ SQL. Với container, bảo toàn image digest, task/pod metadata và logs trước khi workload bị thay.
+
+Credential bị lộ cần xử lý cả khóa dài hạn lẫn STS session đã phát hành. Đổi trust policy ngăn lần assume tiếp theo nhưng không tự hủy session hiện hữu; xem [STS và thu hồi phiên](Identity_Federation_Access_Control_Advanced.md). Phạm vi điều tra gồm persistence như user/role/key mới, policy bị sửa và tài nguyên ở Region ít dùng.
+
+### 8.4 EC2 key pair, Serial Console và EC2 Rescue
+
+**Nguồn:** SCS · Section 04 · Lectures 055–060.
+
+| Tình huống | Cách tiếp cận | Điều kiện/bẫy |
+|---|---|---|
+| Private SSH key lộ | Thay public key trong `authorized_keys` của đúng OS user; rà soát AMI và automation cài key | Xóa EC2 key pair trên console không xóa public key trên máy; SSH chứng minh sở hữu private key bằng chữ ký, không gửi private key cho server |
+| Linux mất key, SSM còn hoạt động | Session Manager/Run Command qua đường quản trị đã cấu hình để sửa key | Cần IAM, agent và connectivity tương ứng; không mặc định mọi máy có SSM |
+| Linux SSH/network hỏng | EC2 Serial Console để sửa boot/network/sshd, hoặc cứu offline EBS trên helper instance cùng AZ | Serial Console cần instance/Region hỗ trợ, bật account access và IAM; OS login có điều kiện riêng, không phụ thuộc SG/đường mạng của instance |
+| Linux không còn đường truy cập | Snapshot trước; stop, tháo root EBS, mount trên helper, sửa file rồi gắn lại đúng thiết bị | Xét KMS, filesystem và owner/mode; stop có thể mất instance-store data. Sửa user data không bảo đảm cloud-init tự chạy lại ở mọi lần boot |
+| Windows mất Administrator password | Chọn runbook ResetAccess hoặc EC2Rescue theo EC2Config/EC2Launch/EC2Launch v2 của AMI | Không áp đường dẫn/config của agent đời cũ cho mọi Windows AMI; bảo vệ mật khẩu và artifact khôi phục |
+| Cần chẩn đoán OS | EC2Rescue Linux: boot, kernel, SSH và log; Windows: boot, registry, RDP/firewall và log | Bản thu thập/chẩn đoán khác bản sửa tự động; xem tham số runbook trước khi chạy |
+
+Ví dụ **chỉ đọc** để xem điều kiện và tham số của runbook trong Region đang chọn:
+
+```bash
+aws ssm describe-document --name AWSSupport-ResetAccess
+aws ssm get-document --name AWSSupport-ResetAccess --document-format JSON
+aws ec2 get-serial-console-access-status
+```
+
+Đối chiếu [Serial Console](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-serial-console.html) và [AWSSupport-ResetAccess](https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-resetaccess.html); runbook có thể dùng helper instance, nên không suy diễn rằng mọi máy đích bắt buộc đang online với SSM.
+
+## 9. Tự kiểm tra
 
 - [ ] Nêu một câu hỏi cho GuardDuty, Inspector và Macie; chỉ ra loại chứng cứ mỗi dịch vụ tạo ra.
 - [ ] Phân biệt exposure finding, control finding, raw event và đối chiếu chúng bằng tài nguyên cùng mốc thời gian.

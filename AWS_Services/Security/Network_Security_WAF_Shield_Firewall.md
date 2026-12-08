@@ -347,7 +347,29 @@ rm -f rules.json
 | Shield Advanced không phát hiện sự kiện L7 | Tài nguyên không gắn web ACL hoặc chưa bật automatic application layer mitigation | Gắn web ACL, bật tính năng, thêm health check |
 | Verified Access trả từ chối | Thuộc tính trust context không khớp policy Cedar | Đọc access log, kiểm tra claim từ trust provider |
 
-## 8. Checklist tự kiểm tra
+## 8. Các ranh giới mạng từ tình huống SCS
+
+**Nguồn:** SCS · Section 05 · Lectures 082, 088–095, 105–106, 113, 119–121; Section 09 · Lecture 260.
+
+### 8.1 Endpoint policy, SG outbound và Client VPN
+
+Endpoint policy **giới hạn** request đi qua endpoint, không tự cấp quyền dịch vụ và không chặn client đi qua public endpoint khác. Kiểm tra lần lượt DNS/route → endpoint SG (interface endpoint) → endpoint policy → IAM/resource policy → KMS nếu có. Với S3 gateway endpoint, route table dùng prefix list; policy phân biệt bucket ARN cho `ListBucket` và object ARN cho `GetObject`. Muốn ép đường truy cập phải xét thêm resource policy/SCP phù hợp và ngoại lệ cho AWS service gọi thay mặt.
+
+SG outbound tham chiếu managed prefix list giúp theo dõi dải IP dịch vụ thay vì chép CIDR tĩnh. Prefix list có weight/quota; SG tham chiếu SG khác không mang theo các rule của SG đó. AWS-managed prefix list cho S3/CloudFront chỉ đại diện dải địa chỉ, không chứng minh request thuộc tài khoản hay distribution cụ thể.
+
+Client VPN có **mutual certificate authentication**, **Active Directory authentication** hoặc **SAML federation**. Mutual auth có thể kết hợp một phương thức xác thực người dùng được hỗ trợ; route vào subnet và authorization rule vẫn cần sau khi authentication thành công. Với Verified Access, trust provider cung cấp user/device context để xét policy cho ứng dụng nội bộ; backend vẫn phải reachable và SG cho phép đường từ endpoint. Chọn Verified Access theo ứng dụng/trust context; chọn Client VPN khi cần kết nối mạng theo client và route.
+
+### 8.2 Firewall, CloudFront và DNSSEC
+
+Network Firewall centralized inspection cần đường đi/về đối xứng, TGW appliance mode khi phù hợp, và `HOME_NET` bao gồm CIDR của các spoke nếu rule kiểm tra traffic từ spoke. Domain rule dựa HTTP Host/TLS SNI không tự giải mã payload HTTPS; TLS inspection có cấu hình certificate và trust riêng. Chỉ sửa rule không giải quyết được route bỏ qua endpoint.
+
+**Shield Advanced metrics:** `DDoSDetected` cho trạng thái phát hiện, các metric attack BPS/PPS/RPS cho quy mô; metric availability phụ thuộc loại tài nguyên/lớp tấn công. Phân biệt traffic attack với traffic hợp lệ và theo dõi health/latency/5xx của ứng dụng; một điểm metric không thay incident timeline. [Shield metrics](https://docs.aws.amazon.com/waf/latest/developerguide/shield-metrics.html)
+
+**CloudFront Field-Level Encryption** dùng public key để mã hóa các field nhạy cảm được chọn, chỉ backend giữ private key giải mã. Nó bảo vệ field qua các hop trung gian, bổ sung cho HTTPS; không biến toàn bộ request thành nội dung mà WAF/backend đều đọc được. **OAC** dùng SigV4 và bucket policy giới hạn service principal CloudFront theo distribution ARN; với SSE-KMS cần xét key policy. **OAI** là cơ chế cũ cho S3 origin; S3 website endpoint là custom origin, không dùng OAC/OAI như S3 REST origin.
+
+**Route 53 DNSSEC:** signing public zone và DS record ở parent tạo chain of trust; thiếu/mismatch DS có thể làm resolver trả SERVFAIL. Resolver DNSSEC validation là cơ chế kiểm tra chữ ký ở phía truy vấn VPC, khác hosted-zone signing. DNSSEC xác thực nguồn/toàn vẹn DNS, không mã hóa query. [DNSSEC signing](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec.html)
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Vẽ ba đường riêng cho khách hàng, nhân viên nội bộ và workload cần egress.
 - [ ] Từ fixture, giải thích vì sao hai request đều match Count lại nhận hai kết quả khác nhau.

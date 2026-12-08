@@ -633,7 +633,23 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. ALB rules và ba kiến trúc SAA xuyên suốt
+
+**Nguồn:** DOP · Lectures 162–163; SAA · Section 11 · Lectures 122–124.
+
+ALB xét rule theo priority tăng dần, default cuối. Condition gồm host/path/header/method/query/source IP theo hỗ trợ; action forward/redirect/fixed response khác nhau. Weighted forward chia traffic giữa target groups, **không tự failover sang group khác khi một group thiếu healthy target**. Sticky session/cookie có thể làm phân phối thực tế khác tỷ lệ mong đợi; đo metric theo target group trước khi kết luận canary thành công. [Listener rules](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html) · [Forward actions](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html)
+
+Dualstack cho client IPv4/IPv6 không có nghĩa target group dùng lẫn mọi address type tùy ý. Kiểm tra DNS A/AAAA, subnet routes, SG/NACL từng họ IP và target type. Health check dùng port/path riêng và có thể fail dù process đang running; ASG muốn thay instance khi ELB đánh unhealthy cần cấu hình health-check source/grace/warmup phù hợp.
+
+| Case study | Tiến hóa kiến trúc | Bẫy cần giải thích |
+|---|---|---|
+| WhatsTheTime.com | Một EC2 → ALB + ASG, nhiều AZ, stateless | Scale instance không chia sẻ state RAM; baseline capacity mới phù hợp commitment, burst dùng lựa chọn linh hoạt |
+| MyClothes.com | Session ngoài instance qua ElastiCache; dữ liệu bền vững ở RDS/Aurora; read replica/cache theo bottleneck | Sticky session không thay shared session store/HA; replica không tự scale write |
+| MyWordPress.com | ASG nhiều AZ, DB managed và thư viện upload trên EFS dùng chung | EBS của một instance không tự thành shared filesystem cho cả fleet; cần kiểm tra throughput/permissions và backup |
+
+Mở rộng [ASG lifecycle hooks, warm pools và termination policy](Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md) trước khi thiết kế bootstrap dài. Multi-AZ đáp ứng lỗi AZ; multi-Region/backup cần [chiến lược DR](Disaster_Recovery_Migration.md) riêng.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Kiến Trúc "Sống Còn" Của ELB & ASG (Golden Rules)
 1. **Lựa chọn đúng loại Load Balancer**:  

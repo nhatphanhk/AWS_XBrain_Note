@@ -711,7 +711,24 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Cutover và đường chuyển dữ liệu từ SAP/SAA
+
+**Nguồn:** SAP · Section 14 · Lectures 160–164; SAA · Section 28. Phân tích 7 Rs và wave dependency: [Migration chuyên sâu](Enterprise_Architecture/Migration_Modernization_Strategy.md).
+
+| Nhu cầu | Cơ chế | Điều phải chứng minh |
+|---|---|---|
+| Chuyển file/object theo task, verify và lặp delta | DataSync | Metadata, overwrite/delete, bandwidth, verification và lần sync cuối sau dừng ghi |
+| Tiếp tục giao thức file/block/tape tại chỗ | Storage Gateway theo loại | Cache/upload buffer, dữ liệu đã upload, tính tương thích app và khả năng restore |
+| Database còn ghi trong migration | DMS full load + CDC | Source log retention, lag, table validation, schema/code compatibility và giới hạn engine |
+| Lượng dữ liệu lớn, WAN không đủ nhưng có thể mang thiết bị tới địa điểm AWS | Data Transfer Terminal | Lịch hẹn/địa điểm, throughput thiết bị, credentials/network và kiểm tra dữ liệu sau upload |
+
+Chọn theo dữ liệu/giao thức và RTO/RPO, không chỉ kích thước. DataSync không chuyển transaction semantics của DB; DMS không tự thay stored procedures; File Gateway không phải distributed lock service cho nhiều writer sửa cùng object. Bản copy chỉ có giá trị DR khi IAM/KMS, manifest/version và quy trình restore ở đích đã thử.
+
+Cutover rehearsal cần: ghi mốc dữ liệu → dừng/điều phối writer → chờ lag về ngưỡng chấp nhận → validate → chuyển endpoint/DNS → smoke test bằng đường người dùng → theo dõi lỗi/backlog. Hạ DNS TTL phải làm đủ sớm và client có thể giữ connection/cache riêng. Sau khi target nhận write, rollback phải xét dữ liệu phát sinh, sequence và split-brain; không coi đổi DNS ngược là hoàn tất.
+
+Giữ các nhãn **[Legacy / Maintenance]** của Migration Hub/Application Discovery/FSx File Gateway/Snowball khách mới theo [cập nhật](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md); lesson cũ vẫn có giá trị giải thích kiến trúc, không phải danh mục dịch vụ triển khai mới.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Khắc Phục Thảm Họa & Di Chuyển AWS (Golden Rules)
 1. **RPO & RTO là kim chỉ nam**: Mọi quyết định kiến trúc DR đều là sự đánh đổi trực tiếp giữa ngân sách tài chính và tốc độ phục hồi.

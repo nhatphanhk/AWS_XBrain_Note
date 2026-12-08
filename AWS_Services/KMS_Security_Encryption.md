@@ -639,7 +639,44 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Key policy, grants và giới hạn mật mã từ SCS
+
+**Nguồn:** Security Specialty · Section 07 · Lectures 175–186, 196. Xem thêm [vòng đời secret và certificate](Security/Data_Protection_Secrets_Certificates.md).
+
+### 8.1 Đánh giá một lời gọi KMS
+
+Đầu tiên xác định **key ARN/Region, principal thực tế, action, encryption context và đường gọi dịch vụ**. Explicit deny ở lớp áp dụng vẫn thắng. Key policy phải trực tiếp cấp quyền hoặc cho phép account ủy quyền bằng IAM; chỉ thêm IAM Allow không tự mở mọi KMS key. Cross-account cần key policy/grant phía chủ key **và** IAM permission phía caller; không phải mọi API quản trị key đều hỗ trợ cross-account.
+
+| Cơ chế | Vai trò | Bẫy |
+|---|---|---|
+| Key policy | Policy cốt lõi trên một KMS key, quản trị và sử dụng key | Statement cấp cho account root ARN thường có vai trò cho phép account dùng IAM để ủy quyền, không đồng nghĩa mọi user đã có quyền |
+| Grant | Ủy quyền các operation cụ thể trên một key cho grantee; hay dùng khi dịch vụ làm việc thay workload | Chỉ Allow, không có Deny; không có TTL tự hết hạn; phân biệt revoke và retire |
+| Grant token | Cho phép sử dụng grant mới trước khi eventual consistency hoàn tất | Không phải credential thay IAM và không phải secret giải mã |
+| IAM policy | Ủy quyền khi key policy cho phép; cần ở phía caller cross-account | AWS managed key không phải lựa chọn chia sẻ cross-account tùy ý |
+
+Ví dụ **fragment điều kiện** của statement KMS, chỉ dùng khi action/resource/principal đã được giới hạn phù hợp:
+
+```json
+{
+  "StringEquals": {
+    "kms:ViaService": "s3.ap-southeast-1.amazonaws.com",
+    "kms:CallerAccount": "111122223333",
+    "kms:EncryptionContext:tenant": "finance"
+  }
+}
+```
+
+`kms:ViaService` kiểm soát lời gọi thông qua dịch vụ tích hợp, không phải mọi lời gọi có source IP của AWS. `kms:CallerAccount` giới hạn account của caller. Encryption context là AAD cho symmetric encryption, phải khớp khi decrypt, **không phải secret** và có thể xuất hiện trong log. Ví dụ `tenant` phù hợp ứng dụng tự truyền context; không gắn tùy ý vào SSE-KMS S3 rồi mong S3 tự tạo đúng context. Với S3 Bucket Keys, context có thể ở mức bucket thay object; kiểm thử policy trước khi chuyển đổi. [KMS condition keys](https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html)
+
+ABAC theo tag/alias giảm số policy nhưng quyền sửa tag/alias trở thành quyền có thể thay đổi khả năng sử dụng key. Giới hạn `TagResource`, `UntagResource` và alias management, xét độ trễ đồng bộ thay đổi; không dùng tên alias như định danh bất biến của key.
+
+### 8.2 Asymmetric keys, caching và deletion
+
+- **Asymmetric:** public key có thể export và dùng ngoài AWS; private key của KMS không export. Chọn đúng `KeyUsage`/algorithm, encryption khác signing. Không dùng API `Encrypt` cho file lớn: symmetric KMS Encrypt chỉ nhận tối đa 4 KiB; asymmetric có giới hạn riêng theo thuật toán. Dữ liệu lớn dùng envelope encryption. [KMS cryptographic operations](https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html)
+- **Throttling:** kiểm tra quota theo Region và nhóm operation; dùng retry exponential backoff với jitter, giảm burst hoặc xin tăng quota. Data key caching của AWS Encryption SDK giảm KMS calls nhưng phải giới hạn age, số message và byte mỗi key; chỉ dùng với thuật toán hỗ trợ. Plaintext key tồn tại trong cache và có thể tiếp tục dùng sau khi key bị disable tới khi cache hết hạn. Đánh đổi này khác S3 Bucket Keys do S3 quản lý. [Data key caching](https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/data-key-caching.html)
+- **Pending deletion:** customer managed key chờ **7–30 ngày**, không dùng được cho thao tác mật mã trong thời gian đó. Cancel deletion đưa key về disabled, cần bước enable riêng. Xóa key không xóa ciphertext và có thể khiến toàn bộ bản backup dùng key đó không khôi phục được. Với public key đã export, bên ngoài vẫn có thể encrypt sau khi private key bị xóa, tạo ciphertext không giải mã được. [Key deletion](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Bảo Mật & Mã Hóa AWS (Golden Rules)
 1. **KMS Key Policy là tối thượng**: IAM Policy chỉ có hiệu lực khi được KMS Key Policy cho phép; mất khóa KMS là mất dữ liệu vĩnh viễn.

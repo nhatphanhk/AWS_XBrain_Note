@@ -2,7 +2,7 @@
 
 > **Cách dùng**: Nhấn `Ctrl + F` tìm từ khóa trong đề bài $\rightarrow$ Đọc ✅ **CHỌN** $\rightarrow$ Đọc 💡 **VÌ SAO / MÓC NHỚ** để hiểu bản chất $\rightarrow$ Gạch bỏ ❌ **BẪY (DISTRACTORS)**.
 >
-> 🆕 **Lưu ý cập nhật (11/2026)**: Một số con số/dịch vụ đã thay đổi so với tài liệu luyện thi cũ (SQS & Lambda async 1 MiB, Kinesis record 10 MiB, S3 object 50 TB, gp3 80,000 IOPS, Snowball Edge/Migration Hub ngừng nhận khách mới, Pinpoint đã ngừng hỗ trợ...). Xem bảng tổng hợp tại [`15_SERVICE_UPDATES_2024_2026.md`](./15_SERVICE_UPDATES_2024_2026.md). Đề thi có thể vẫn dùng số liệu cũ — khi đáp án chỉ khớp với số liệu cũ, hãy chọn theo logic kiến trúc của câu hỏi.
+> 🆕 **Lưu ý cập nhật (11/2026)**: Một số con số/dịch vụ đã thay đổi so với tài liệu luyện thi cũ (SQS 1 MiB, Lambda async/EventBridge 1 MB, Kinesis record 10 MiB, S3 object 50 TB, gp3 80,000 IOPS, Snowball Edge/Migration Hub ngừng nhận khách mới, Pinpoint đã ngừng hỗ trợ...). Xem bảng tổng hợp tại [`15_SERVICE_UPDATES_2024_2026.md`](./15_SERVICE_UPDATES_2024_2026.md). Đề thi có thể vẫn dùng số liệu cũ — khi đáp án chỉ khớp với số liệu cũ, hãy chọn theo logic kiến trúc của câu hỏi.
 
 ---
 
@@ -277,3 +277,73 @@
 | **Amazon SQS FIFO** | **300 msg/s/API (không batch), 3,000 msg/s (batch 10)**; High-throughput FIFO cao hơn nhiều | Cần thứ tự + thông lượng lớn $\rightarrow$ bật High Throughput mode, chia nhiều `MessageGroupId`. |
 | **Amazon EventBridge** | **Payload sự kiện: tối đa 1 MB** (tăng từ 256 KB vào 10/2025); tối đa 5 target / rule | Payload lớn $\rightarrow$ lưu S3, event chỉ chứa pointer (claim-check pattern). |
 | **Amazon S3** | **Object tối đa 50 TB** (từ 12/2025, trước là 5 TB); 1 PUT tối đa 5 GB | File > 5 GB bắt buộc **Multipart Upload** (khuyến nghị từ 100 MB). |
+
+## NHÓM 11: SECURITY SPECIALTY — ĐIỀU KIỆN VÀ NGOẠI LỆ
+
+Nguồn: [Security/IAM/KMS](./05_SECURITY.md) · [Detection/Response chuyên sâu](../AWS_Services/Security/Security_Detection_Response_Services.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao / điều kiện | Bẫy |
+|---|---|---|---|
+| **"EC2 Serial Console", "boot/network broken"** | Serial Console hoặc EC2 Rescue theo lỗi/OS | Đường cứu máy khác SSH network | SG port 22 không sửa boot |
+| **"key pair deleted, SSH still works"** | authorized_keys trên OS/AMI | Public key còn trên máy | Xóa console key không thu hồi SSH |
+| **"ForAllValues", "missing tags"** | Null: false + tag conditions phù hợp | Tập thiếu có thể vẫn match | Allowlist không ép từng tag hiện diện |
+| **"revoke old role sessions"** | Deny aws:TokenIssueTime + chặn assume mới | Đánh vào phiên đã cấp | Sửa trust policy chưa đủ |
+| **"KMS temporary delegation" / "grant token"** | Grants và cơ chế eventual consistency | Không tự có TTL | Grant token không phải AWS credential |
+| **"S3 multipart KMS AccessDenied"** | GenerateDataKey + Decrypt, S3/IAM/key policy | Multipart có quyền khác PUT nhỏ | Chỉ thêm quyền encrypt |
+| **"S3 Regain Access to Locked S3 Bucket"** | Root/break-glass cho bucket-policy APIs | Còn Organizations/endpoint policy | Root không bỏ qua mọi Deny |
+| **"AWS Signer", "trusted code publisher"** | Signing + consumer validation policy | Integrity/provenance | Ký code không thay quét CVE |
+| **"DDoS Simulation", "penetration test"** | Chính sách đúng loại test; DDoS Test Partner khi áp dụng | AUP khác quyền test | Không áp danh sách 8 dịch vụ cũ làm danh sách hiện hành |
+| **"potential network paths"** | VPC Network Access Analyzer | Phân tích cấu hình theo scope | Không phải packet capture |
+| **"AWS Verified Access", "device/user trust"** | Policy ứng dụng theo trust context | Backend vẫn cần reachable | Không tự trở thành full-network VPN |
+
+## NHÓM 12: DEVELOPER, CLOUDOPS VÀ DEVOPS
+
+Nguồn: [Developer Tools](./12_DEVELOPER_TOOLS.md) · [Management](./11_MANAGEMENT_GOVERNANCE.md) · [Serverless](./14_SERVERLESS_PATTERNS.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao / điều kiện | Bẫy |
+|---|---|---|---|
+| **"cfn-init / cfn-signal / cfn-hup"** | Configure / report result / watch metadata | CreationPolicy khác WaitCondition | Running không nghĩa ready |
+| **"custom resource hangs", "PhysicalResourceId"** | ResponseURL protocol + stable ID | Retry cần idempotent | Lambda return không đủ |
+| **"CodeBuild private subnet DOWNLOAD_SOURCE"** | NAT/endpoints, S3/KMS/source connection | ENI không tự có public IP | Chỉ đổi sang public subnet |
+| **"cross-account pipeline artifact"** | S3 + KMS + role/trust | Ba lớp quyền độc lập | Chỉ cấp AssumeRole |
+| **"CodeDeploy ApplicationStop"** | Previous successful revision | Stop script idempotent | Sửa revision mới chưa chữa stop cũ |
+| **"CodeArtifact upstream / domain"** | Package resolution + quyền domain/repo | External connection khác upstream | Token không cấp mọi quyền publish |
+| **"SSM DHMC", "Tag Editor"** | Managed-node prerequisites / resource tagging scope | Agent/Region và ABAC cần xét | Không mặc định luôn cần 3 endpoints |
+| **"CloudWatch RUM / Synthetics / OAM"** | Browser thực / probe chủ động / link quan sát | Ba bài toán khác nhau | Không tự gom mọi raw log |
+| **"callback task token", "Activity polling"** | Standard callback / worker GetActivityTask | Timeout/heartbeat và token lifecycle | Không log token công khai |
+| **"SQS partial batch failure"** | ESM batch response + queue redrive | Nguồn queue quản lý redelivery | Không thay bằng async Lambda DLQ |
+| **"atomic increment", "duplicate payment"** | Idempotency key/conditional transaction | Atomicity khác idempotency | Timeout rồi retry có thể cộng hai lần |
+
+## NHÓM 13: ENTERPRISE ARCHITECTURE VÀ DATA ENGINEERING
+
+Nguồn: [Network](./04_NETWORK.md) · [Migration](./08_MIGRATION_DR.md) · [Analytics](./07_ANALYTICS.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao / điều kiện | Bẫy |
+|---|---|---|---|
+| **"VPC IPAM", "CIDR pool"** | Scope/pool/allocation và overlap | Quản trị địa chỉ khác routing | Không tự renumber |
+| **"TGW association/propagation"** | Bảng ingress / quảng bá prefix | Kiểm tra cả đường về | Peering không tự propagate mọi route |
+| **"ECS Service Connect", "native blue/green"** | Namespace/proxy; controller/strategy đúng | Native khác CODE_DEPLOY | Không tự có reachability/capacity |
+| **"Clean Rooms list analysis rule"** | Analysis rule/output permissions | Có thể trả overlap rows theo quyền | Không luôn chỉ aggregate |
+| **"Data Transfer Terminal", "DMS CDC latency"** | Đường upload / capture-vs-apply backlog | Full load khác ready-to-cutover | Đổi DNS không tự rollback write |
+| **"Glue bookmark replay", "transformation_ctx"** | Source state + target commit strategy | Reset không xóa output | Không tự exactly-once |
+| **"DQDL ROW/COLUMN"** | Phạm vi kết hợp rule | Row-level khi rule hỗ trợ | Không chỉ là short-circuit |
+| **"LAC-W PRE_FILTER", "sales doubled"** | Grain, window result và RLS | Window value có thể lặp | PRE_FILTER không vượt security |
+| **"KCL expired iterator"** | Iterator age/logs/lease-checkpoint metrics | Nhiều nguyên nhân | Không luôn thiếu WCU |
+| **"Data Masking / Key Salting"** | PII treatment; salt password khác Spark skew | Phân biệt mục tiêu | Hash không tự anonymous |
+| **"backup destination outside allowed Regions"** | Deny/destination controls theo dịch vụ | Endpoint Region khác side effects | Allow ở Region được phép chưa phải cấm nơi khác |
+
+## NHÓM 14: AI/ML, GENAI VÀ GIÁ TRỊ KINH DOANH
+
+Nguồn: [AI/ML quick select](./07_ANALYTICS.md) · [AI business strategy](../AWS_Services/AI_Business_Strategy_Value.md) · [Bedrock](../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao / điều kiện | Bẫy |
+|---|---|---|---|
+| **"Rules Before AI"** | Deterministic workflow khi logic ổn định | Quy tắc cứng không cần model xác suất | Nhiều tác vụ không tự đòi GenAI |
+| **"CozyCo pilot", "attribution", "scale/pause"** | Baseline, incremental value, TCO và exit criteria | Business outcome có chất lượng/rủi ro | Demo hoặc tổng revenue không tự chứng minh tác động AI |
+| **"LightGBM", "tabular data"** | Thuật toán/input/hyperparameters phù hợp | So với các model tabular khác | Không chọn deep learning theo tên gọi |
+| **"LoRA / PEFT", "catastrophic forgetting"** | Parameter-efficient tuning; evaluate cả năng lực cũ/mới | Tune hẹp có thể làm quên năng lực chung | Fine-tuning không tự cập nhật tri thức động như RAG |
+| **"Bedrock Data Automation"** | Trích xuất/xử lý tài liệu/media | Khác agent orchestration | Không thay mọi bước workflow |
+| **"Agent Squad / Strands"** | Framework phối hợp agent, giới hạn vòng lặp | Framework khác managed runtime | Thêm agent không tự tăng độ đúng |
+| **"AgentCore Identity / Gateway / Memory"** | Auth / tools / memory theo chức năng | Quyền tool/tenant phải enforce ngoài model | Guardrails không thay IAM/ACL |
+| **"human review / Augmented AI (A2I)"** | Human-in-the-loop, kiểm tra trạng thái legacy | Chọn theo tình huống và khách hiện hữu | Không mặc định mọi dịch vụ khóa cũ còn mở cho khách mới |
+| **"Q Business / Amazon Quick", "Q Developer / Kiro"** | Trợ lý doanh nghiệp khác công cụ phát triển | Đọc mapping tên/vai trò theo nguồn | Không gộp hai dòng sản phẩm thành một |

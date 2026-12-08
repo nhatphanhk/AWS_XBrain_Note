@@ -76,7 +76,7 @@ flowchart TD
 * **AWS Glue Data Quality & Ngôn ngữ DQDL (Data Quality Definition Language)**:
   * Có thể tự động suy luận bộ luật (**Recommend ruleset**) từ dữ liệu mẫu tốt, hoặc viết thủ công bằng **DQDL** ngay trong Glue Studio / Data Catalog.
   * **Các luật DQDL trọng tâm**: `RowCount`, `IsComplete`, `IsUnique`, `ColumnValues`, `ColumnLength`, `Mean`, `Sum`, `StandardDeviation`, `DetectAnomalies`, `CustomSql`.
-  * **Luật kết hợp (Composite Rules) & Thứ tự đánh giá**: Dùng `AND` / `OR` để gộp nhiều điều kiện. **Khác biệt quan trọng với SQL**: DQDL đánh giá biểu thức kết hợp từ **trái sang phải theo kiểu short-circuit** (nếu vế đầu của `AND` sai thì bỏ qua vế sau); muốn đánh giá đầy đủ kiểu SQL phải truyền tham số `AdditionalOptions` tương ứng.
+  * **Luật kết hợp (Composite Rules)**: Kết hợp các rule trong ngoặc bằng `and` / `or`. Phải phân biệt **COLUMN** (đánh giá từng rule trên dataset rồi kết hợp outcome) với **ROW** (kết hợp điều kiện trên từng dòng cho loại rule hỗ trợ), dùng `compositeRuleEvaluation.method = ROW` trong additional options khi cần. Đây là khác biệt về phạm vi đánh giá, không nên giải thích chỉ bằng “short-circuit”. [DQDL composite rules](https://docs.aws.amazon.com/glue/latest/dg/dqdl.html)
   * Hỗ trợ **Filters** (`where` clause), **Constants** (tái sử dụng đoạn SQL chung), và **Labels** (gom nhóm luật theo team như `finance`).
   * **Chiến lược phản ứng**: Nên cân nhắc gửi kết quả sang **CloudWatch** để cảnh báo thay vì Fail toàn bộ job nếu ngưỡng quá chặt dễ gây *False Positive*.
 * **AWS Glue DataBrew (No-Code Visual Prep & PII Handling)**:
@@ -251,11 +251,56 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Bookmarks, catalog updates và quality gates từ DEA
+
+**Nguồn:** DEA · Section 08 · Lectures 139–150. Phần dưới bổ sung điều kiện vận hành cho các tùy chọn đã giới thiệu ở mục 2.
+
+### 8.1 Ai là chủ sở hữu schema?
+
+Chọn crawler hoặc ETL contract làm nguồn quyết định schema; hai tiến trình cùng overwrite table có thể gây dao động metadata. Với sink hỗ trợ, `enableUpdateCatalog=True` bật cập nhật, `partitionKeys` phải khớp định nghĩa/thứ tự partition của table; `updateBehavior="UPDATE_IN_DATABASE"` cho phép overwrite schema, còn `LOG` giữ schema theo điều kiện hỗ trợ và ghi nhận thay đổi. Quyền `glue:UpdateTable`/partition, quyền S3 và Lake Formation/KMS là các lớp riêng.
+
+Ví dụ **fragment Glue PySpark** cho sink S3 JSON; giả định đã có `glueContext`, `output_frame`, database, bucket và IAM thích hợp:
+
+```python
+sink = glueContext.getSink(
+    connection_type="s3", path="s3://example-curated/orders/",
+    enableUpdateCatalog=True, updateBehavior="UPDATE_IN_DATABASE",
+    partitionKeys=["order_date"], transformation_ctx="orders_sink"
+)
+sink.setCatalogInfo(catalogDatabase="analytics", catalogTableName="orders")
+sink.setFormat("json")
+sink.writeFrame(output_frame)
+```
+
+Đây là cơ chế catalog update cho sink hỗ trợ, không phải cách ghi Iceberg transaction. Không áp giới hạn sink CSV/JSON/Avro/Parquet thành giới hạn mọi job Glue; Parquet writer/schema có điều kiện riêng. [Update catalog từ job](https://docs.aws.amazon.com/glue/latest/dg/update-from-job.html)
+
+### 8.2 Bookmark không phải exactly-once ở đích
+
+Giữ `job.init(...)`, `transformation_ctx` ổn định theo source và `job.commit()` sau thành công. S3 bookmarks dùng thông tin last-modified của object theo format hỗ trợ; JDBC bookmark dùng key có thứ tự phù hợp, không thay CDC cho update/delete tùy ý. Đổi source nhưng giữ context cũ hoặc đổi context không chủ ý có thể làm bỏ sót/đọc lại dữ liệu.
+
+Reset/rewind bookmark **không xóa output cũ**. Nếu job đã ghi output nhưng fail trước commit, lần chạy lại có thể ghi trùng; dùng staging/run ID, upsert/merge hoặc commit protocol phù hợp. Backfill nên ghi prefix/table riêng hoặc có chiến lược replace partition, không chỉ reset rồi append. [Job bookmarks](https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html)
+
+### 8.3 DQDL, chi phí và Lake Formation
+
+```text
+Rules = [
+  IsComplete "order_id",
+  IsUnique "order_id",
+  ColumnValues "amount" >= 0
+]
+```
+
+Ruleset trên giả định batch có `order_id` unique và `amount` dạng số; với order-line grain, order_id có thể lặp hợp lệ nên phải đổi rule theo data contract. Rule recommendation là điểm bắt đầu từ sample, không phải business truth. Quyết định fail/quarantine/alert theo mức sai và consumer, lưu quality result cùng run ID trước khi publish dữ liệu curated. ROW composite chỉ có ý nghĩa với rule hỗ trợ row-level, không biến mọi aggregate rule thành SQL predicate.
+
+Glue cost review cần DPU/worker utilization, shuffle/skew, số file nhỏ, crawler scope/schedule, retry và interactive session idle; giá và minimum billing theo loại execution phải tra hiện hành. Không giữ “mọi Glue chỉ Spark” hoặc chọn Data Pipeline cũ làm khuyến nghị mới: chọn engine được hỗ trợ theo workload, EMR khi cần hệ sinh thái/tùy biến tương ứng.
+
+Lake Formation data filters kiểm soát row/column/cell trên engine/đường truy cập hỗ trợ. Catalog grant không tự giới hạn truy cập S3 trực tiếp nếu caller còn có quyền bucket; resource links phục vụ discovery, cần quyền underlying data ở producer. Test bằng đúng consumer role và engine, không dùng admin session để chứng minh least privilege.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Của Glue, Lake Formation, Athena & Iceberg
-1. **Job Bookmarks** giúp Glue ETL chỉ đọc dữ liệu mới; **Flex Jobs** tiết kiệm ~35% cho batch không cần SLA chặt (không dùng cho streaming/Python Shell/ML).
-2. **Glue Data Quality (DQDL)** kiểm soát chất lượng dữ liệu tự động — lưu ý cơ chế short-circuit trái-sang-phải của composite rules.
+1. **Job Bookmarks** theo dõi source đã xử lý, không tự bảo đảm exactly-once ở target; **Flex Jobs** phù hợp batch chịu được thời gian khởi chạy thay đổi (kiểm tra loại job hỗ trợ và giá hiện hành).
+2. **Glue Data Quality (DQDL)** kiểm soát chất lượng dữ liệu tự động — phân biệt COLUMN và ROW khi đánh giá composite rules.
 3. **Glue Workflows** chỉ điều phối Glue Jobs & Crawlers (Trigger: Schedule, On-demand, EventBridge); ngoài phạm vi Glue hãy chọn **Step Functions / MWAA**.
 4. **Lake Formation Data Filters (`CreateDataCellsFilter`)** cung cấp bảo mật cấp Cột, Dòng và Ô dữ liệu thống nhất cho Athena, Redshift Spectrum và EMR.
 5. **Athena + Apache Iceberg** mang lại **ACID, Row-level `UPDATE`/`DELETE` (GDPR), Schema/Partition Evolution, Time Travel** — nhớ chạy **`OPTIMIZE ... BIN_PACK`** định kỳ để chống phình file nhỏ.

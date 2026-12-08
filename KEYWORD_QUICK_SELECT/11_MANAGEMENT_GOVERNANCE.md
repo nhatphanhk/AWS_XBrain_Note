@@ -162,6 +162,26 @@ flowchart TD
 
 ---
 
+## Governance, bootstrap và observability chuyên sâu
+
+Nguồn: [CloudFormation/SSM](../AWS_Services/CloudFormation_Systems_Manager.md), [CloudOps](../AWS_Services/Development_and_Operations/CloudOps_Operations_Automation.md), [Observability](../AWS_Services/Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md), [multi-account](../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao | Bẫy cần tránh |
+|---|---|---|---|
+| **"cfn-init succeeded but stack waits"** | **cfn-signal**, đúng logical ID/Region/count/timeout | Bootstrap cần báo kết quả cho cơ chế đang chờ | EC2 running không đồng nghĩa ứng dụng ready |
+| **"metadata changed, reconfigure existing EC2"** | **cfn-hup** hook gọi cfn-init idempotent | Theo dõi metadata theo chu kỳ | Sửa template không luôn chạy lại UserData |
+| **"CreationPolicy vs WaitCondition"** | ResourceSignal hoặc WaitCondition/Handle theo thiết kế | Hai cơ chế signal khác nhau | Không phải mọi cfn-signal đều cần WaitCondition |
+| **"resource replacement retains old database"** | **UpdateReplacePolicy**; DeletionPolicy cho xóa/bỏ resource | Chọn đúng thời điểm lifecycle | Termination protection không chặn mọi update/replace |
+| **"Lambda custom resource timeout", "PhysicalResourceId"** | ResponseURL protocol, ID ổn định, idempotent Create/Update/Delete | Lambda return không hoàn tất response protocol | Retry/Delete có thể gặp resource đã được xử lý |
+| **"dynamic reference", "secret rotated only"** | Update resource khi cần; rotation cập nhật hệ thống đích riêng | CloudFormation không tự đọc lại chỉ vì secret value đổi | Đưa secret vào Output/primary identifier |
+| **"prevent bad template", "detect deployed drift"** | Guard/Hook khác Config/drift detection | Pre-provision kiểm định khác theo dõi trạng thái | Guard không thay SCP hoặc quét mọi OS config |
+| **"preapproved infrastructure products"** | Service Catalog portfolio/product/launch constraint | Role provision theo product đã quản trị | Portfolio share không tự chia sẻ mọi resource đã tạo |
+| **"CloudWatch RUM vs Synthetics"** | Browser telemetry thực khác canary chủ động | Sampling/đường người dùng và thời điểm đo khác nhau | Không thấy RUM sample không chứng minh không có lỗi |
+| **"cross-account observability", "OAM sink/link"** | Link quan sát theo Region và telemetry hỗ trợ | Khác trail/log archive tập trung | Không tự copy toàn bộ logs sang account trung tâm |
+| **"SAML / SCIM / OAuth / OIDC"** | SSO / provisioning / delegated authorization / identity layer | Giao thức ở các bước khác nhau | ID token không thay STS credentials cho AWS API |
+| **"Clean Rooms aggregation vs list rule"** | Analysis rule quyết định output/cột/phép tính | Collaboration không mặc định mở raw tables | List rule có thể trả row-level overlap theo quyền |
+| **"Tag Editor", "ABAC tags"** | Review tập resource/Region và quyền sửa tag | Tag thay đổi có thể đổi quyền dữ liệu | Không phải mọi resource hỗ trợ Tag Editor |
+
 ## 🚀 BẢNG CHỌN NHANH MANAGEMENT & GOVERNANCE
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

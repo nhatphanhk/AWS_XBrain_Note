@@ -344,7 +344,47 @@ Retry không kiểm soát là nguồn lãng phí âm thầm: mỗi tầng retry 
 | Express workflow lỗi nhưng không thấy lịch sử | Express không lưu history như Standard | Bật logging tới CloudWatch Logs với level ERROR hoặc ALL |
 | Trace X-Ray thiếu đoạn gọi DynamoDB | SDK client chưa được instrument | Bọc client bằng Powertools Tracer/OpenTelemetry instrumentation |
 
-## 8. Tự kiểm tra
+## 8. Cơ chế SDK và công cụ phát triển từ DVA
+
+**Nguồn:** DVA · Sections 12, 21–28, 30; các lecture “AWS CLI Profiles”, “AWS Signature v4 Signing”, “SAM - Multiple Environments”, “CDK - Constructs” và chuỗi Step Functions/API Gateway.
+
+### 8.1 Profiles, MFA và SigV4
+
+Profile chọn nguồn credentials/Region, không phải ranh giới quyền: môi trường có thể override cấu hình profile tùy credential provider chain của CLI/SDK. Trước thao tác, kiểm tra identity và Region thực sự bằng lệnh chỉ đọc:
+
+```bash
+aws configure list --profile dev
+aws sts get-caller-identity --profile dev --region ap-southeast-1
+```
+
+MFA cho IAM user CLI thường đi qua `GetSessionToken`; role profile có thể dùng `mfa_serial` với AssumeRole. Ưu tiên federation/Identity Center cho người dùng, không lưu khóa dài hạn trong source. SigV4 ký canonical request, string-to-sign và credential scope (date/Region/service); temporary credentials còn cần session token. Clock skew, proxy sửa header/body hoặc ký sai Region có thể gây signature mismatch. Presigned URL là bearer capability trong thời gian hiệu lực và còn chịu thời hạn credentials đã ký.
+
+Retry **exponential backoff + jitter** cho lỗi tạm thời/throttling trong retry budget, xét SDK đã retry để tránh nhân số lần gọi. Validation/AccessDenied cần sửa request/quyền; retry không giải quyết. Retry một API ghi phải xét idempotency token/conditional write vì timeout không chứng minh lần ghi đầu thất bại. Service quota increase xử lý trần được phép tăng, không sửa hot partition hoặc lỗi downstream.
+
+### 8.2 SAM và CDK: kiểm chứng đúng lớp
+
+`sam local invoke` chạy event mẫu trong container; `sam local start-api` giả lập route local, không tái tạo đầy đủ IAM, authorizer, service quota hay networking production. SAM Policy Templates sinh policy dựa tài nguyên được khai báo, vẫn phải đọc output transform để tránh cấp quá rộng. DynamoDB event cần phân biệt event API với stream record; SAM + CodeDeploy gắn `AutoPublishAlias`/`DeploymentPreference` để chuyển traffic giữa versions, kèm alarm và hook.
+
+```bash
+sam build
+sam local invoke OrderFunction --event events/order.json
+sam local start-api
+sam deploy --config-env dev --no-execute-changeset
+```
+
+Lệnh cuối **tạo change set trên AWS và có thể upload artifact**, dù chưa execute; chỉ dùng trong account lab đã chuẩn bị. `samconfig.toml` tách stack/Region/parameter của dev và prod; không đặt secret plaintext vào file. Kiểm tra change set trước khi execute, promote cùng artifact đã test.
+
+CDK **L1** bám CloudFormation resource, **L2** thêm abstraction/default, **L3** ghép pattern nhiều resource. `cdk bootstrap` tạo tài nguyên phục vụ deploy theo environment account/Region và trust; không cần chạy lại cho mọi lần synth. `synth` tạo template, `diff` cho thấy thay đổi, `deploy` tác động stack. Assertions kiểm tra invariant như encryption/IAM/resource count; snapshot test đơn thuần dễ chấp nhận lại lỗi khi refresh snapshot. Local test không chứng minh service integration đã đúng.
+
+KMS Encryption SDK dùng envelope encryption và có lựa chọn data key caching; giới hạn age/messages/bytes, bảo vệ plaintext cache và hiểu độ trễ thu hồi quyền. Xem [KMS](../KMS_Security_Encryption.md) thay vì tự viết lại cơ chế cache.
+
+### 8.3 Liên kết các chuyên đề serverless
+
+- [Lambda](../Lambda_Serverless_Architecture.md): version/alias, ESM, Destinations và DLQ.
+- [API Gateway/Cognito/Step Functions](../APIGateway_Cognito_StepFunctions.md): VTL/OpenAPI, canary stage, callback token, Activity và Retry/Catch.
+- AppSync resolver phân biệt unit với pipeline; GraphQL schema không tự giới hạn item tenant nào được đọc. Authorization ở field/resolver/data source và subscription phải theo cùng mô hình danh tính; IAM role gọi data source không được thay cho kiểm tra user.
+
+## 9. Tự kiểm tra
 
 - [ ] Giải thích vì sao timeout của client chưa đủ để kết luận một lần ghi thất bại.
 - [ ] Chỉ ra lúc nào conditional write đủ và lúc nào cần transaction hoặc idempotency phía đích.

@@ -347,7 +347,21 @@ Giá chi tiết thay đổi theo Region; luôn đối chiếu [CloudWatch pricin
 | RUM không có dữ liệu | Snippet chưa đúng app monitor, identity pool/role không cho gửi | Kiểm tra network tab trình duyệt và role |
 | Chi phí CloudWatch tăng đột biến | Dimension cardinality cao, debug log bật ở prod, retention vô hạn | Cost Explorer theo usage type, rà soát metric mới |
 
-## 8. Checklist tự kiểm tra
+## 8. Trace và điều phối sự kiện từ DVA/DOP
+
+**Nguồn:** DVA · Section 20; DOP · Sections 06–07; SAP · Section 11.
+
+X-Ray **segment** biểu diễn công việc của một service; **subsegment** chi tiết downstream call hoặc bước con. Trace context truyền qua boundary để nối đường đi; async queue cần propagation/link phù hợp, không chỉ trùng timestamp. **Annotations** được index để filter/group, **metadata** chứa chi tiết không index. Cả hai cần tránh PII/secret, đồng thời kiểm soát cardinality.
+
+Sampling rules có ưu tiên và cơ chế chọn mẫu; không thấy trace không đồng nghĩa request không xảy ra. Logs/metrics cần giữ đủ bằng chứng cho request không sampled. X-Ray daemon nhận segment rồi gửi dịch vụ, cần IAM/network; Beanstalk/ECS/Lambda có cơ chế instrumentation/daemon khác nhau. **[Legacy / Maintenance] X-Ray SDK/Daemon** theo [bản cập nhật](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md): hướng mới ưu tiên ADOT/OpenTelemetry, còn dịch vụ X-Ray vẫn dùng được làm backend.
+
+Synthetics chạy canary chủ động theo lịch, đo đường người dùng giả lập; CloudWatch RUM thu trải nghiệm browser thực, chịu ảnh hưởng sampling, consent/ad blocker và vị trí người dùng. Application Signals tạo service/dependency metrics và SLO khi có instrumentation phù hợp; không tự bảo đảm trace xuyên mọi hệ thống legacy. SLO phải định nghĩa SLI, cửa sổ đánh giá và budget; alarm hạ tầng CPU cao không tương đương vi phạm SLO người dùng.
+
+**EventBridge content filtering** xét cấu trúc field, array và operator như prefix/numeric/exists theo khả năng hỗ trợ; `exists` kiểm tra leaf, không phải mọi parent object. Input transformer lấy JSONPath từ event rồi tạo target payload; transformer không phải filter, không làm request tự idempotent. Test với event thực và field thiếu/null trước khi rollout rule.
+
+**SNS redrive policy** gắn vào subscription, lưu message khi SNS không giao được cho subscriber sau retry theo chính sách. Đó khác SQS consumer DLQ và khác Lambda async execution failure. Queue policy/KMS phải cho SNS gửi vào DLQ; metric delivery failure và alarm ở consumer cần được kiểm tra riêng.
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Giải thích namespace, dimension và vì sao không nên dùng request ID làm dimension.
 - [ ] Gửi một high-resolution metric và tạo alarm period 10 giây.

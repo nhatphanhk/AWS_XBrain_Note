@@ -375,7 +375,31 @@ Thử trên role ứng dụng trước, kiểm tra các API khác (Converse, age
 | Customization job lỗi KMS | Key policy, grant | Key policy không cho service role của Bedrock dùng key hoặc thiếu kms:CreateGrant |
 | Q Business trả lời thiếu tài liệu người dùng có quyền | Trạng thái sync, mapping user/group | ACL chưa đồng bộ, email/username giữa IdP và nguồn không khớp |
 
-## 8. Checklist tự kiểm tra
+## 8. Kiểm soát dữ liệu huấn luyện và đường mạng thực tế
+
+**Nguồn:** MLA · Section 10 · Lectures 265–266; AIP · Section 09 · Lecture 210 và các bài IAM/KMS/PrivateLink. Các chức năng SageMaker legacy vẫn giữ nhãn theo [cập nhật dịch vụ](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md).
+
+### 8.1 Đừng gộp VPC isolation với network isolation
+
+| Kiểm soát | Bảo vệ gì | Cách kiểm chứng |
+|---|---|---|
+| VPC config/subnets/SG | Đường kết nối workload tới nguồn dữ liệu private | DNS, endpoint policy, route và SG; S3 gateway endpoint gắn đúng route table |
+| Network isolation cho container | Container không tự gọi network bên ngoài | Không thêm NAT chỉ để “sửa” việc container bị chặn; SageMaker tải dữ liệu/artifact bằng cơ chế dịch vụ riêng theo cấu hình và role |
+| KMS trên volume/output | Dữ liệu at rest của từng artifact | Key của volume không tự bao phủ output S3; kiểm tra cả bucket/key policy và execution role |
+| Inter-container encryption | Traffic giữa node distributed training | Khác TLS client gọi endpoint; xét overhead và loại job hỗ trợ |
+| PrivateLink cho Bedrock runtime | Lời gọi tới endpoint dịch vụ đi qua mạng private | Cần private DNS/SG và IAM; endpoint không tự lọc prompt hay phân quyền tenant |
+
+Khi AccessDenied, ghi nhận principal đang gọi: user tạo job, execution role của job hay service dùng key. Quyền `iam:PassRole` của người tạo không đồng nghĩa người đó được dùng mọi quyền execution role trực tiếp. Với Bedrock, IAM/KMS kiểm soát API/artifact theo loại tài nguyên; Guardrails đánh giá nội dung, không thay ACL của tài liệu RAG hoặc quyền gọi tool.
+
+### 8.2 Data masking, anonymization và Key Salting
+
+Transcript AIP Lecture 210 có tiêu đề “Data Masking and Key Salting”, nhưng phần lời giảng được lưu tập trung vào masking/anonymization. **DEA Lecture 210** trình bày salt trước hash: salt ngẫu nhiên riêng cho từng password làm hash của hai password giống nhau khác nhau; salt không cần là secret, và ví dụ SHA-256 một vòng không phải thiết kế password storage hoàn chỉnh. Cần phân biệt **salting partition/join key để xử lý data skew** của Spark, vốn phân phối hot key vào nhiều partition rồi kết hợp lại, **không phải kỹ thuật bảo mật PII**. Xem [hai ngữ cảnh salting](../Data_Engineering/Data_Engineering_Fundamentals.md).
+
+Masking chỉ che trường theo rule; tokenization/pseudonymization còn có thể nối lại danh tính qua bảng ánh xạ hoặc dữ liệu phụ. Hash email không tự biến dữ liệu thành anonymous vì tập đầu vào có thể đoán được. Trước training/indexing, loại trường không cần, kiểm tra khả năng tái định danh, quyền truy cập mapping và tác động tới chất lượng model. Redshift dynamic masking chỉ đổi kết quả nhìn thấy theo policy, không làm sạch bản dữ liệu đã xuất.
+
+**Tình huống:** tài liệu chứa số tài khoản được ingest vào RAG. Guardrail output mask không xóa số đó khỏi chunk, vector-store metadata, trace hoặc invocation log đã lưu trước đó. Kiểm soát ở ingestion, truy xuất theo tenant, log redaction và retention phải được đánh giá riêng; dùng bộ test chứa PII giả để xác nhận từng lớp.
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Xếp được năm scope của Generative AI Security Scoping Matrix và chỉ ra trách nhiệm tăng thêm ở mỗi scope.
 - [ ] Nêu tên mười rủi ro OWASP LLM bản 2025 và ít nhất một control AWS cho mỗi rủi ro.

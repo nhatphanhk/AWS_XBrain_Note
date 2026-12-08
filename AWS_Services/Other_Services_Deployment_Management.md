@@ -405,7 +405,22 @@ flowchart TD
 
 ---
 
-## 12. Bảng Tóm Tắt Nhận Dạng Dịch Vụ Nhanh — Keyword Mapping
+## 12. Service Catalog và ranh giới công cụ quản trị
+
+**Nguồn:** DOP · Section 04 · Lectures 067–068, 082; CloudOps · Section 07. Chi tiết IaC: [CloudFormation/SSM](CloudFormation_Systems_Manager.md).
+
+Service Catalog đưa sản phẩm hạ tầng đã chuẩn hóa tới người dùng qua **product/version**, gom trong **portfolio**. Launch constraint chỉ định role dùng khi provision, giúp người dùng không cần quyền trực tiếp trên mọi resource được tạo; role đó vẫn phải được giới hạn và người quản trị phải kiểm soát version/template được publish. Chia sẻ portfolio khác chia sẻ trực tiếp mọi tài nguyên đã tạo.
+
+| Yêu cầu | Chọn cơ chế | Điểm kiểm tra |
+|---|---|---|
+| Người dùng chọn template đã được phê duyệt | Service Catalog portfolio/product + launch constraint | Product version, quyền sử dụng role, parameter constraints |
+| Phát hành feature flag có canary và rollback | AppConfig validator/strategy/alarms | Client polling/cache và health signals |
+| Chặn template trái quy định trước deploy | CloudFormation Guard trong CI, Hooks ở provisioning khi phù hợp | Rule coverage và đường deploy có bỏ qua control không |
+| Kiểm tra resource lệch chuẩn sau deploy | Config rules/conformance packs; drift cho thuộc tính stack hỗ trợ | Recording coverage, Region, supported properties |
+
+AppConfig không thay Secrets Manager cho credential. Service Catalog không tự mở quyền IAM tùy ý cho người dùng và không thay Organizations guardrails. Các cơ chế build/deploy của Amplify/Beanstalk vẫn cần tách môi trường, theo dõi artifact và có đường rollback dữ liệu tương thích; xem [chiến lược deployment](Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md).
+
+## 13. Bảng Tóm Tắt Nhận Dạng Dịch Vụ Nhanh — Keyword Mapping
 
 | Từ Khóa / Tình Huống Đề Thi | Dịch Vụ | Điểm Quyết Định |
 | :--- | :--- | :--- |
@@ -426,7 +441,7 @@ flowchart TD
 
 ---
 
-## 13. Bẫy Thi Thường Gặp (Exam Traps) — Tổng Hợp
+## 14. Bẫy Thi Thường Gặp (Exam Traps) — Tổng Hợp
 
 ### ❌ Các Lỗi Sai Phổ Biến:
 

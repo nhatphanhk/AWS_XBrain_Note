@@ -271,7 +271,19 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Data contract, replay và truy cập dữ liệu từ DEA
+
+**Nguồn:** DEA · Section 04 · Lectures 091–106; Section 10 · Lectures 209, 211.
+
+Load vào staging theo batch/run ID, kiểm tra schema/row counts/duplicate keys rồi mới publish/merge vào bảng đích. Retry COPY/ETL không tự biết batch nào đã commit; dùng manifest/load tracking và transaction boundary phù hợp. Constraint primary/foreign key trong Redshift có vai trò optimizer nhưng không nên dựa vào nó như cơ chế cưỡng chế uniqueness giống OLTP. [Constraints](https://docs.aws.amazon.com/redshift/latest/dg/t_Defining_constraints.html)
+
+Khi query chậm, đọc query plan và system views để tách **queue time WLM** khỏi execution time, disk spill, data redistribution và skew. Distribution style theo join pattern/kích thước, sort key theo filter; `ANALYZE` cập nhật statistics, VACUUM theo tình trạng bảng và automatic maintenance hỗ trợ. Thêm node không sửa được query nhân bản số dòng vì join sai grain.
+
+RLS giới hạn dòng, column privileges/DDM giới hạn cột/giá trị nhìn thấy theo role; mã hóa at rest không chặn SQL user hợp lệ. DDM không làm mất PII ở storage/export; COPY/UNLOAD/Spectrum còn cần IAM/S3/KMS/Lake Formation theo từng đường. Data sharing cấp quyền lên datashare/namespace phù hợp, không đồng nghĩa mọi bảng producer đều công khai cho consumer.
+
+Backup/snapshot copy phải xét Region đích và KMS snapshot copy grant; quyền Allow thao tác tại Region được phép không cấm policy khác cấp quyền ngoài vùng đó. Sau restore kiểm tra role, endpoints, external schema, secrets và permissions, không chỉ table count. Chi tiết control residency: [Data governance](Data_Governance_DataZone_UnifiedStudio.md).
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Của Amazon Redshift
 1. **RA3 Nodes** là chuẩn cho cụm Provisioned mới (tách Compute & Managed Storage trên S3, hỗ trợ **Data Sharing**).

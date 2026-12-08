@@ -582,7 +582,24 @@ sequenceDiagram
 ---
 
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Versions, event source và filesystem: delta từ DVA/DOP
+
+**Nguồn:** DVA · Section 21 · “Lambda Destinations”, “Lambda File Systems Mounting”, chuỗi Versions/Aliases và Event Source Mapping; DOP · Sections 03, 05.
+
+Published **version** là snapshot bất biến của code/cấu hình được version hóa; **alias** là con trỏ tới version, có thể thêm weight cho version thứ hai. `$LATEST` thay đổi được, không phải đích cho weighted alias. Event source/permission phải gọi đúng alias nếu muốn traffic đi theo canary; gọi version ARN trực tiếp sẽ bỏ qua weight. Rollback alias không tự hoàn tác side effect hay schema.
+
+| Nguồn gọi | Ai retry? | Failure path cần cấu hình |
+|---|---|---|
+| Async invoke như S3/SNS | Lambda async queue theo age/retry settings | On-failure destination có invocation record; DLQ truyền event gốc cùng metadata hỗ trợ |
+| SQS ESM | Poller + visibility timeout/redelivery của queue | Partial batch response, queue redrive/DLQ; không dùng async Lambda DLQ để thay queue DLQ |
+| Kinesis/DynamoDB Streams ESM | ESM theo shard/record age/retry config | Partial batch/bisect và on-failure destination nếu được hỗ trợ; tránh poison record chặn shard |
+| API Gateway sync | Caller/integration theo hợp đồng | Handler error mapping và idempotent client retry; không hưởng async destination mặc định |
+
+Destination delivery cũng có thể fail do IAM, resource policy, KMS hay kích thước record; theo dõi metric lỗi gửi destination. Giữ **async payload 1 MB** trong [cập nhật dịch vụ](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md), không lấy mức 256 KB cũ làm giới hạn hiện tại.
+
+EFS mount cần access point, đường NFS 2049, mount target phù hợp AZ, file-system policy/IAM khi áp dụng và POSIX UID/GID/path permissions. **Cross-account file systems mounting** không chỉ là thêm Allow: còn cần routing giữa VPC, DNS và **AZ ID** khớp (tên AZ có thể khác giữa account). Đường console có thể chỉ liệt kê filesystem cùng VPC; kiểm chứng cấu hình/API cụ thể thay vì suy diễn từ việc EFS hỗ trợ cross-account NFS. Không dùng cross-Region EFS mount làm pattern Lambda mặc định. [Lambda/EFS](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html) · [EFS khác VPC/account](https://docs.aws.amazon.com/efs/latest/ug/mount-fs-different-vpc.html)
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Kiến Trúc Serverless AWS (Golden Rules)
 1. **Tuân thủ giới hạn 15 phút**: Lambda chỉ dành cho tác vụ ngắn dưới 900 giây; tác vụ dài hơn bắt buộc chuyển sang ECS Fargate.

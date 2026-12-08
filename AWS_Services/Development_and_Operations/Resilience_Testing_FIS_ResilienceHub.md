@@ -334,7 +334,21 @@ Không nêu đơn giá ở đây vì giá đổi theo Region và thời điểm.
 | Route 53 failover không chuyển | Primary không gắn health check, TTL dài, client cache | Gắn health check hoặc Evaluate Target Health, giảm TTL |
 | CRR không sao chép object | Versioning chưa bật ở đích, role thiếu quyền, object mã hóa KMS chưa cấu hình | Kiểm tra replication status và metric replication |
 
-## 8. Checklist tự kiểm tra
+## 8. Thử giả thuyết kiến trúc từ SAP/DOP
+
+**Nguồn:** DOP · Sections 05–07; SAP · Sections 11, 14.
+
+| Kiến trúc | Giả thuyết cần thử | Bằng chứng đạt |
+|---|---|---|
+| Multi-AZ | Mất một AZ vẫn đủ capacity và ứng dụng reconnect đúng | Error/latency trong SLO, DB failover đo được, ASG không phụ thuộc bootstrap ở AZ hỏng |
+| Blue/green | Chuyển hoặc rollback version không gây lỗi dữ liệu | Hai version cùng đọc/ghi schema tương thích, alarm theo version, rollback trong thời gian mục tiêu |
+| Multi-Region | Có thể chuyển traffic, quyền và dữ liệu trong RTO/RPO | Đo replication lag, promotion, DNS/client cache, secrets/KMS và capacity tại Region dự phòng |
+
+Blue/green phục vụ thay đổi phiên bản, không tự trở thành DR Region. Multi-AZ không bảo vệ trước lỗi logic/xóa dữ liệu lan truyền. FIS kiểm tra hành vi bằng tác động lỗi thực lên tập resource đã chọn, có experiment role, target selection và stop condition; kiểm tra alarm state và blast radius trước khi chạy. Stop experiment ngăn tiếp tục action theo semantics từng action, **không luôn hoàn tác mọi hậu quả** như dữ liệu đã ghi hoặc instance đã dừng.
+
+Resilience Hub đánh giá ứng dụng theo policy RTO/RPO và đưa đề xuất; assessment dựa cấu hình không thay game day/restore test. Một bài thực hành đủ bằng chứng gồm steady-state metric → giả thuyết → fault có phạm vi → thời gian phát hiện/khôi phục → kiểm tra dữ liệu và queue backlog → ghi nhận việc cần sửa. Đo RTO từ thời điểm gián đoạn người dùng, không chỉ từ lúc operator bấm failover.
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Viết được hypothesis có số đo steady state cho một ứng dụng web ba AZ.
 - [ ] Mô tả đủ các phần của FIS experiment template: actions, targets, selectionMode, stop conditions, role, log.

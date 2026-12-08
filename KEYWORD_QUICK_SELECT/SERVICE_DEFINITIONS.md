@@ -1,6 +1,6 @@
 # 📖 TỪ ĐIỂN ĐỊNH NGHĨA CÁC DỊCH VỤ AWS (AWS SERVICE DEFINITIONS HANDBOOK)
 
-> **Mục tiêu**: Định nghĩa chuẩn xác bản chất kỹ thuật, chức năng cốt lõi và câu thần chú ghi nhớ của **hơn 90+ dịch vụ AWS** thường xuyên xuất hiện nhất trong kỳ thi **AWS Certified Solutions Architect Associate (SAA-C03)** & **Professional (SAP-C02)**.  
+> **Mục tiêu**: Định nghĩa bản chất kỹ thuật, chức năng cốt lõi và móc nhớ của các dịch vụ AWS thường gặp ở **SAA-C03**, **SAP-C03**, mở rộng theo [lộ trình AWS_Services](../AWS_Services/README.md).
 > **Cấu trúc mỗi dịch vụ**:  
 > 1. **Bản chất kỹ thuật (What is it?)**: Định nghĩa chuẩn xác 1 câu.  
 > 2. **Sinh ra để làm gì (Core Job)?**: Giải quyết bài toán kiến trúc gì.  
@@ -24,6 +24,7 @@
 11. [Nhóm 11: Cost Management & Billing (Quản Lý Chi Phí & Thanh Toán)](#11-nhóm-11-cost-management--billing)
 12. [Nhóm 12: Developer Tools & CI/CD (Công Cụ Phát Triển & Tự Động Hóa)](#12-nhóm-12-developer-tools--cicd)
 13. [Nhóm 13: Media & Frontend Services (Truyền Thông & Ứng Dụng Đầu Cuối)](#13-nhóm-13-media--frontend-services)
+14. [Dịch vụ và cơ chế chuyên sâu từ AWS_Services](#14-dịch-vụ-và-cơ-chế-chuyên-sâu-từ-aws_services)
 
 ---
 
@@ -508,3 +509,43 @@
 - **AWS Device Farm**: Dịch vụ kiểm thử ứng dụng di động và website trên các thiết bị điện thoại, máy tính bảng vật lý thật (**Real physical devices**) trong trung tâm dữ liệu AWS mà không dùng máy ảo giả lập.
 - **Amazon Location Service**: Dịch vụ bản đồ và vị trí an toàn cho ứng dụng: cung cấp bản đồ số, tìm kiếm địa điểm, tính toán lộ trình và kích hoạt hàng rào địa lý ảo (**Geofencing**).
 - **Amazon Pinpoint**: Nền tảng truyền thông và tiếp thị đa kênh (Email, SMS, Push Notification, Voice), hỗ trợ phân khúc đối tượng người dùng (User Segmentation) và theo dõi tỷ lệ chuyển đổi chiến dịch. ⚠️ **Đã ngừng hỗ trợ 30/10/2026** — SMS/voice/push chuyển sang **AWS End User Messaging**, email sang **Amazon SES**, campaign/journey sang **Amazon Connect**.
+
+## 14. Dịch vụ và cơ chế chuyên sâu từ AWS_Services
+
+Phân biệt **dịch vụ AWS**, **framework** và **cơ chế/thuật ngữ**. Các dòng dưới đây rút từ [Knowledge Map](../AWS_Services/_KNOWLEDGE_MAP.md); đọc chuyên đề nguồn khi cần điều kiện triển khai và giới hạn.
+
+### 14.1. Dịch vụ, công cụ và framework
+
+| Tên | Bản chất / core job | Tín hiệu và giới hạn | Nguồn |
+|---|---|---|---|
+| **AWS Signer** | Dịch vụ ký số artifact để consumer xác minh provenance/integrity | Lambda ZIP code signing khác container-signing workflow; không thay CVE scan | [Data protection](../AWS_Services/Security/Data_Protection_Secrets_Certificates.md) |
+| **AWS Verified Access** | Kiểm soát truy cập ứng dụng theo trust context và policy | User/device trust, backend còn cần đường mạng | [Network security](../AWS_Services/Security/Network_Security_WAF_Shield_Firewall.md) |
+| **VPC Network Access Analyzer** | Phân tích cấu hình để tìm đường mạng không đáp ứng yêu cầu | Network Access Scope, potential paths; không phải probe ứng dụng | [Detection](../AWS_Services/Security/Security_Detection_Response_Services.md) |
+| **EC2 Serial Console** | Đường console chẩn đoán boot/network độc lập network instance | Account/IAM/instance/OS prerequisites | [Recovery](../AWS_Services/Security/Security_Detection_Response_Services.md) |
+| **EC2 Rescue / EC2Rescue** | Công cụ chẩn đoán/khôi phục Linux hoặc Windows | Thu log khác chế độ tự sửa; bảo toàn dữ liệu trước thao tác | [Recovery](../AWS_Services/Security/Security_Detection_Response_Services.md) |
+| **EC2 Instance Connect Endpoint** | Endpoint tunnel tới private instance theo quyền được cấp | Không tự thay authentication/permissions của OS | [CloudOps](../AWS_Services/Development_and_Operations/CloudOps_Operations_Automation.md) |
+| **VPC IPAM** | Quản trị/discover/allocate địa chỉ IP bằng scope/pool | Phát hiện overlap không tự sửa CIDR hay route | [Hybrid](../AWS_Services/Enterprise_Architecture/Hybrid_Advanced_Networking.md) |
+| **ECS Service Connect** | Service discovery/proxy kết nối ECS theo namespace | Cần reachability, port config và capacity proxy | [ECS](../AWS_Services/ECS_Fargate_Containers.md) |
+| **CloudWatch RUM** | Thu telemetry trải nghiệm người dùng browser thật | Khác Synthetics chủ động; xét sampling/consent | [Observability](../AWS_Services/Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md) |
+| **CloudFormation Guard** | Công cụ policy-as-code kiểm tra dữ liệu/template theo rule | Không thay cfn-lint, SCP hoặc drift detection | [CloudFormation](../AWS_Services/CloudFormation_Systems_Manager.md) |
+| **AWS Tag Editor** | Công cụ tìm/gắn tag hàng loạt theo resource/Region hỗ trợ | Xét tác động tới ABAC, không bao phủ mọi loại resource | [CloudOps](../AWS_Services/Development_and_Operations/CloudOps_Operations_Automation.md) |
+| **AWS Clean Rooms** | Dịch vụ cộng tác phân tích dữ liệu theo analysis rules/quyền | Aggregation/list/custom khác nhau; list có thể xuất overlap rows | [Multi-account](../AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) |
+| **AWS Data Transfer Terminal** | Địa điểm/kết nối AWS để mang thiết bị tới upload dữ liệu | Đặt lịch, thiết bị, quyền và verification; khác dịch vụ ship appliance | [Migration](../AWS_Services/Enterprise_Architecture/Migration_Modernization_Strategy.md) |
+| **Amazon Bedrock Data Automation** | Xử lý/trích xuất thông tin từ tài liệu và media | Khác RAG vector store hoặc orchestration agent | [Bedrock](../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md) |
+| **Amazon Bedrock AgentCore** | Nhóm năng lực triển khai/vận hành agent như Runtime, Gateway, Identity, Memory | Managed capabilities khác framework viết agent; kiểm soát tool/tenant riêng | [AgentCore](../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md) |
+| **Strands Agents / Agent Squad** | Framework/thư viện xây dựng hoặc phối hợp agent | Không phải tên một dịch vụ AWS thay IAM/runtime; giới hạn vòng lặp/cost | [Agents](../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md) |
+| **LightGBM** | Thuật toán/framework gradient-boosted trees cho dữ liệu bảng | Không phải dịch vụ AWS độc lập; chọn input/hyperparameters theo đường triển khai | [ML training](../AWS_Services/AI_ML/ML_Data_Prep_Feature_Engineering_Training.md) |
+
+### 14.2. Cơ chế cần phân biệt với tên dịch vụ
+
+| Cơ chế / thuật ngữ | Định nghĩa ngắn | Tín hiệu / bẫy | Nguồn |
+|---|---|---|---|
+| **KMS Grants / grant token** | Grant ủy quyền operation trên key; token hỗ trợ sử dụng grant mới trước consistency | Grant không tự có TTL; token không phải credential | [KMS](../AWS_Services/KMS_Security_Encryption.md) |
+| **cfn-init / cfn-signal / cfn-hup** | Cấu hình máy / báo kết quả / theo dõi metadata | Running khác ready; không luôn cần WaitCondition | [CloudFormation](../AWS_Services/CloudFormation_Systems_Manager.md) |
+| **STS token v1/v2** | Định dạng token có Region compatibility khác nhau | Không phải hai API STS; Regional endpoint và Region activation cần xét | [Identity](../AWS_Services/Security/Identity_Federation_Access_Control_Advanced.md) |
+| **DQDL** | Ngôn ngữ mô tả rule chất lượng dữ liệu của Glue | ROW/COLUMN là phạm vi đánh giá khác nhau | [Glue](../AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| **Glue Job Bookmarks** | Trạng thái tiến độ xử lý source theo job/context | Không xóa output khi reset, không tự exactly-once | [Glue](../AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| **LAC-A / LAC-W** | Aggregate/window calculations ở cấp được chỉ định trong BI | Khác visual grain; PRE_FILTER không bỏ RLS | [BI](../AWS_Services/Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md) |
+| **Key Salting** | Salt trước password hash; trong Spark có nghĩa khác là phân phối hot key | Password salt không phải join salting; hash PII chưa chắc anonymous | [Data fundamentals](../AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md) |
+| **AWS Acceptable Use Policy (AUP)** | Chính sách sử dụng dịch vụ, khác policy phân quyền | Không dùng AUP thay authorization hoặc pentest policy | [Governance](../AWS_Services/Security/Identity_Federation_Access_Control_Advanced.md) |
+| **CozyCo** | Tên case study về chiến lược/giá trị AI trong tài liệu nguồn | Không phải dịch vụ AWS; dùng cho ROI/TCO/attribution/scale-pause | [AI strategy](../AWS_Services/AI_Business_Strategy_Value.md) |

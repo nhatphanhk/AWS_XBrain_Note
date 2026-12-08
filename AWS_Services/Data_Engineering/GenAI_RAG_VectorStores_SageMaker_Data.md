@@ -138,7 +138,15 @@ flowchart TD
   * Thêm kiểu dữ liệu cột **`vector`**, hỗ trợ 3 thước đo khoảng cách (**Cosine, L2, Inner Product**) và chỉ mục **HNSW / IVF**.
   * **Điểm mạnh độc nhất**: Lưu chung **dữ liệu có cấu trúc quan hệ + vector embeddings trong cùng 1 bảng** và dùng **biểu thức SQL phức tạp** lọc dữ liệu trực tiếp trên kết quả vector. Phù hợp nhất cho **hệ thống RAG quy mô nhỏ đến vừa có nhiều dữ liệu có cấu trúc**.
 * **Amazon S3 Vectors *(GA 12/2025)***:
-  * Lưu trữ và truy vấn vector embeddings trực tiếp trên S3 thông qua Vector Buckets & Vector Indexes với chi phí thấp hơn nhiều so với duy trì cụm OpenSearch chạy 24/7; tích hợp trực tiếp với Bedrock Knowledge Bases và OpenSearch.
+  * Lưu trữ và truy vấn vector embeddings trực tiếp trên S3 thông qua **Vector Buckets & Vector Indexes** (`1–4096` dimensions; metric **Euclidean** hoặc **Cosine**; mã hóa SSE-S3 hoặc KMS) với chi phí thấp hơn tới **~90%** so với duy trì cụm OpenSearch chạy 24/7; **Strongly Consistent** ngay sau khi ghi.
+  * **APIs & CLI**: `PutVectors`, `QueryVectors` (không tự tạo embedding trừ khi đi qua Bedrock KB hoặc `s3vectors-embed-cli`: `s3vectors-embed put` / `query`).
+  * **Thông số giới hạn & Hiệu năng**: Độ trễ truy vấn **~100 ms – 1 giây**; tối đa **10,000 indexes/bucket**, **2 tỷ vectors/index** (2T/bucket), batch tối đa **500 requests/API call**, thông lượng tối đa **2,500 vectors/giây** (vượt vài trăm req/s trên 1 index dễ gặp **HTTP 429** $\rightarrow$ dùng exponential backoff + chia nhiều index theo tenant). Đánh dấu các metadata key không dùng để lọc là **non-filterable** ngay lúc tạo index để tối ưu hiệu năng. Tích hợp làm backend cho **OpenSearch Managed** (chưa hỗ trợ với OpenSearch Serverless; lưu ý export sang OpenSearch là copy, cần xóa bản ở S3 Vectors nếu không muốn trả phí 2 lần).
+* **Amazon DynamoDB Native Vector Store *(Cập nhật 07/2026)***:
+  * Hỗ trợ Vector Index tích hợp sẵn truy vấn qua **`SearchVectors` API** bằng thuật toán **ANN** (**Cosine, Euclidean, Dot Product**), cho phép lọc inline equality theo thuộc tính, phân vùng theo partition key, projection như GSI; vẫn giữ nguyên Streams, TTL, Global Tables, PITR.
+  * **Giới hạn bắt buộc nhớ**: Chỉ hỗ trợ **On-Demand capacity mode**; chỉ vector **32-bit float**; giới hạn **16 MB non-paginated response**; hàm khoảng cách & projection cố định lúc tạo; tính phí ghi/tìm kiếm index **theo KB** cộng thêm vào phí bảng. (Ngoài ra có **Zero-ETL DynamoDB $\rightarrow$ OpenSearch** cho Bedrock KB).
+* **Amazon MemoryDB & ElastiCache for Valkey / Amazon Neptune Analytics**:
+  * **ElastiCache for Valkey** & **Amazon MemoryDB** (index **HNSW** mặc định hoặc **FLAT** exact): Độ trễ **microsecond**, recall **> 99%**, phù hợp **Semantic Caching** và vector search siêu nhanh.
+  * **Amazon Neptune Analytics**: Đồ thị + vector cho **GraphRAG**, truy vấn bằng **`vectors.topKByEmbedding`** (vector + `k` + lọc thuộc tính đỉnh).
 
 ---
 
@@ -227,13 +235,12 @@ sequenceDiagram
 
 ## 5. Bảng So Sánh Vector Stores Trên AWS (Ecosystem Comparison)
 
-| Tiêu chí | OpenSearch Vector Engine (Managed/Serverless) | Aurora PostgreSQL (`pgvector`) | Amazon S3 Vectors *(GA 12/2025)* |
-| :--- | :--- | :--- | :--- |
-| **Quy mô tối ưu** | Trung bình → Rất lớn (hàng chục triệu – tỷ vectors) | Nhỏ → Trung bình | Lớn, truy vấn chi phí tối ưu cho RAG/Batch |
-| **Thuật toán & Chỉ mục** | **ANN (HNSW, IVF)**, Exact k-NN; Engines: FAISS, NMSLIB, Lucene | **HNSW, IVF**; Distances: Cosine, L2, Inner Product | Native vector indexes trên S3 |
-| **Hybrid Search (Vector + Keyword)** | ✅ **Mạnh nhất** (Vector + BM25 + Neural Plugin) | ⚠️ Cơ bản (PostgreSQL Full-Text Search) | Tích hợp xuất/đồng bộ sang OpenSearch khi cần hybrid |
-| **SQL Relational Filtering** | Hạn chế (metadata filtering JSON) | ✅ **Xuất sắc** (JOIN trực tiếp với bảng nghiệp vụ SQL) | Lọc metadata cơ bản |
-| **Mô hình chi phí** | Managed nodes hoặc Serverless (min 4 OCUs) | Theo instance / Aurora ACUs | **Rẻ nhất** cho lưu trữ vector quy mô lớn tần suất đọc vừa phải |
+| **Amazon OpenSearch Serverless** | Mặc định cho Bedrock KB; auto-scale cho **traffic đột biến/khó đoán**, Hybrid Search mạnh | Tối thiểu **4 OCUs** (2 indexing + 2 search — **không scale về 0**), ít quyền tinh chỉnh shard |
+| **Amazon OpenSearch Managed** | Cần **độ trễ ổn định có dự báo** và **tinh chỉnh sâu** (kích thước shard, HNSW/IVF, exact k-NN, S3 Vectors tiering) | Vận hành cụm (≥3 dedicated master nodes tránh split-brain, ISM 30–48 phút) |
+| **Aurora PostgreSQL (`pgvector`)** | RAG nhỏ/vừa có **JOIN SQL phức tạp** trên dữ liệu quan hệ; chi phí vừa phải | HNSW/IVF, Cosine/L2/Inner Product |
+| **Amazon S3 Vectors** | **Rẻ nhất (~90%)**, quy mô tới tỷ vector, strongly consistent, chấp nhận **100 ms–1s** | Tối đa 500 batch/call, 2,500 vec/s, tránh Hierarchical chunking |
+| **DynamoDB Vector Index / MemoryDB (Valkey)** | DynamoDB: On-Demand native `SearchVectors` (16 MB cap); MemoryDB/ElastiCache Valkey: **microsecond** cho Semantic Caching | DynamoDB chỉ On-Demand & float32; MemoryDB in-memory |
+| **Amazon Neptune Analytics** | **GraphRAG** — truy vấn `vectors.topKByEmbedding` kết hợp quan hệ đa bước | Phù hợp supply chain, fraud rings, mạng xã hội |
 
 ---
 
@@ -258,7 +265,19 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Lineage và quyền dữ liệu ML: delta DEA
+
+**Nguồn:** DEA · Sections 02, 10, 13 · Lectures 012, 209–211, 269. Giữ nguyên phần bổ sung MLA/AIP; tại đây chỉ nối nguyên tắc data engineering sang ML/RAG.
+
+Model artifact cần liên kết **training dataset/version, feature transformation, code, hyperparameters và evaluation**; lineage cho biết quan hệ, không tự kiểm tra chất lượng hay quyền dùng dữ liệu. Dataset train/test phải tách theo entity/time khi bài toán yêu cầu để tránh leakage; snapshot nguồn và transformation version giúp tái lập lần đánh giá.
+
+RAG ingestion phải lưu document ID/version, chunking/embedding model version, tenant/ACL metadata và trạng thái xóa. Khi source schema/ACL đổi, crawler phát hiện metadata mới không tự cập nhật mọi chunk/vector cache. Thiết kế re-index/delete và invalidation, rồi test bằng user bị revoke quyền. Embedding và semantic cache cũng là derived data cần residency/retention controls.
+
+SageMaker Feature Store online/offline có mục tiêu latency/history khác nhau; event time và ingestion time ảnh hưởng point-in-time correctness. Không nối feature hiện tại vào nhãn quá khứ rồi coi evaluation là đại diện production. Với dịch vụ legacy như Ground Truth/Clarify/Model Monitor, giữ nhãn trạng thái đã ghi trong repo; kiến thức lineage/data quality không phụ thuộc việc chọn chúng cho triển khai mới.
+
+Xem [Data contract và hai nghĩa salting](Data_Engineering_Fundamentals.md), [residency/governance](Data_Governance_DataZone_UnifiedStudio.md) và [bảo mật GenAI](../Security/GenAI_ML_Security_Governance.md).
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Của GenAI, RAG & SageMaker Data
 1. **SageMaker Feature Store** đồng bộ hóa Online (`PutRecord`/`GetRecord`) và Offline (S3 + tự tạo Glue Catalog) với khóa `RecordIdentifier` + `EventTime`.

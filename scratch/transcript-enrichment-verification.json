@@ -1,0 +1,341 @@
+{
+    "CheckedAt":  "2026-12-08T16:58:09.6468622+07:00",
+    "ServiceFiles":  53,
+    "WaveFiles":  [
+                      {
+                          "Wave":  "2",
+                          "File":  "Security/Security_Detection_Response_Services.md",
+                          "Lines":  459
+                      },
+                      {
+                          "Wave":  "2",
+                          "File":  "Security/Network_Security_WAF_Shield_Firewall.md",
+                          "Lines":  391
+                      },
+                      {
+                          "Wave":  "2",
+                          "File":  "Security/Data_Protection_Secrets_Certificates.md",
+                          "Lines":  385
+                      },
+                      {
+                          "Wave":  "2",
+                          "File":  "KMS_Security_Encryption.md",
+                          "Lines":  726
+                      },
+                      {
+                          "Wave":  "2",
+                          "File":  "Security/Identity_Federation_Access_Control_Advanced.md",
+                          "Lines":  476
+                      },
+                      {
+                          "Wave":  "2",
+                          "File":  "IAM_Identity_and_Access_Management.md",
+                          "Lines":  796
+                      },
+                      {
+                          "Wave":  "2",
+                          "File":  "Security/GenAI_ML_Security_Governance.md",
+                          "Lines":  421
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "Development_and_Operations/Developer_SDK_Serverless_Dev.md",
+                          "Lines":  409
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "Development_and_Operations/CloudOps_Operations_Automation.md",
+                          "Lines":  481
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md",
+                          "Lines":  425
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "CI_CD_Developer_Tools.md",
+                          "Lines":  280
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "CloudFormation_Systems_Manager.md",
+                          "Lines":  452
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "Other_Services_Deployment_Management.md",
+                          "Lines":  467
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md",
+                          "Lines":  385
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "Development_and_Operations/Resilience_Testing_FIS_ResilienceHub.md",
+                          "Lines":  369
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "Lambda_Serverless_Architecture.md",
+                          "Lines":  630
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "APIGateway_Cognito_StepFunctions.md",
+                          "Lines":  542
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "DynamoDB_NoSQL_Databases.md",
+                          "Lines":  512
+                      },
+                      {
+                          "Wave":  "3",
+                          "File":  "CloudWatch_CloudTrail_Observability.md",
+                          "Lines":  566
+                      },
+                      {
+                          "Wave":  "4",
+                          "File":  "Enterprise_Architecture/Hybrid_Advanced_Networking.md",
+                          "Lines":  395
+                      },
+                      {
+                          "Wave":  "4",
+                          "File":  "Enterprise_Architecture/Multi_Account_Governance_ControlTower.md",
+                          "Lines":  345
+                      },
+                      {
+                          "Wave":  "4",
+                          "File":  "Enterprise_Architecture/Migration_Modernization_Strategy.md",
+                          "Lines":  333
+                      },
+                      {
+                          "Wave":  "4",
+                          "File":  "Disaster_Recovery_Migration.md",
+                          "Lines":  762
+                      },
+                      {
+                          "Wave":  "4",
+                          "File":  "ECS_Fargate_Containers.md",
+                          "Lines":  530
+                      },
+                      {
+                          "Wave":  "4",
+                          "File":  "ELB_and_ASG_High_Availability.md",
+                          "Lines":  694
+                      },
+                      {
+                          "Wave":  "4",
+                          "File":  "Cost_Optimization_Database_Migration.md",
+                          "Lines":  586
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/Data_Engineering_Fundamentals.md",
+                          "Lines":  297
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md",
+                          "Lines":  346
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/EMR_Spark_MWAA_Orchestration.md",
+                          "Lines":  276
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/GenAI_RAG_VectorStores_SageMaker_Data.md",
+                          "Lines":  305
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md",
+                          "Lines":  324
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md",
+                          "Lines":  265
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md",
+                          "Lines":  297
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Data_Engineering/Redshift_Data_Warehouse_DeepDive.md",
+                          "Lines":  312
+                      },
+                      {
+                          "Wave":  "5",
+                          "File":  "Analytics_Big_Data_Services.md",
+                          "Lines":  672
+                      }
+                  ],
+    "InternalLinks":  851,
+    "CodeBlocks":  305,
+    "MermaidBlocks":  193,
+    "MermaidCheck":  "Lexical delimiters only; no render",
+    "JSONBlocksChecked":  2,
+    "NewProvenanceSectionsChecked":  35,
+    "KeywordCoverage":  [
+                            {
+                                "Term":  "Agent Squad",
+                                "Matches":  3
+                            },
+                            {
+                                "Term":  "CozyCo",
+                                "Matches":  3
+                            },
+                            {
+                                "Term":  "Acceptable Use Policy",
+                                "Matches":  2
+                            },
+                            {
+                                "Term":  "AWS Signer",
+                                "Matches":  3
+                            },
+                            {
+                                "Term":  "EC2 Rescue",
+                                "Matches":  5
+                            },
+                            {
+                                "Term":  "DDoS Simulation",
+                                "Matches":  3
+                            },
+                            {
+                                "Term":  "Regain Access",
+                                "Matches":  3
+                            },
+                            {
+                                "Term":  "Network Access Analyzer",
+                                "Matches":  10
+                            },
+                            {
+                                "Term":  "cfn-hup",
+                                "Matches":  4
+                            },
+                            {
+                                "Term":  "LightGBM",
+                                "Matches":  2
+                            },
+                            {
+                                "Term":  "Serial Console",
+                                "Matches":  9
+                            },
+                            {
+                                "Term":  "Service Connect",
+                                "Matches":  17
+                            },
+                            {
+                                "Term":  "Data Automation",
+                                "Matches":  7
+                            },
+                            {
+                                "Term":  "CloudWatch RUM",
+                                "Matches":  3
+                            },
+                            {
+                                "Term":  "Augmented AI",
+                                "Matches":  4
+                            },
+                            {
+                                "Term":  "DNSSEC",
+                                "Matches":  12
+                            },
+                            {
+                                "Term":  "Tag Editor",
+                                "Matches":  4
+                            }
+                        ],
+    "UpdateReferenceSHA256":  "BCAF54289AB0B14F7B58069E6FE2D07C9B2B353C680E0061C6AE0E0EB3C7E3CD",
+    "UpdateChecks":  [
+                         {
+                             "Topic":  "SQS",
+                             "Preserved":  true
+                         },
+                         {
+                             "Topic":  "LambdaAsync",
+                             "Preserved":  true
+                         },
+                         {
+                             "Topic":  "EventBridge",
+                             "Preserved":  true
+                         },
+                         {
+                             "Topic":  "S3",
+                             "Preserved":  true
+                         },
+                         {
+                             "Topic":  "GP3",
+                             "Preserved":  true
+                         },
+                         {
+                             "Topic":  "BedrockLegacy",
+                             "Preserved":  true
+                         },
+                         {
+                             "Topic":  "Quick",
+                             "Preserved":  true
+                         },
+                         {
+                             "Topic":  "Kiro",
+                             "Preserved":  true
+                         }
+                     ],
+    "SourceInventory":  [
+                            {
+                                "Course":  "aws-certified-ai-business-strategist-aib_transcripts",
+                                "Files":  70
+                            },
+                            {
+                                "Course":  "aws-certified-cloudops-associate_transcripts",
+                                "Files":  382
+                            },
+                            {
+                                "Course":  "aws-certified-developer-associate-dva-c01_transcripts",
+                                "Files":  439
+                            },
+                            {
+                                "Course":  "aws-certified-devops-engineer-professional-hands-on_transcripts",
+                                "Files":  240
+                            },
+                            {
+                                "Course":  "aws-certified-machine-learning-engineer-associate-mla-c01_transcripts",
+                                "Files":  305
+                            },
+                            {
+                                "Course":  "aws-data-engineer_transcripts",
+                                "Files":  298
+                            },
+                            {
+                                "Course":  "aws-solution-architecture_transcripts",
+                                "Files":  389
+                            },
+                            {
+                                "Course":  "aws-solutions-architect-professional_transcripts",
+                                "Files":  222
+                            },
+                            {
+                                "Course":  "ultimate-aws-certified-generative-ai-developer-professional_transcripts",
+                                "Files":  292
+                            },
+                            {
+                                "Course":  "ultimate-aws-certified-security-specialty_transcripts",
+                                "Files":  274
+                            }
+                        ],
+    "Errors":  [
+
+               ],
+    "Warnings":  [
+
+                 ],
+    "Passed":  true
+}

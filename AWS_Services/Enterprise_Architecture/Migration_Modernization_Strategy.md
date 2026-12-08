@@ -281,7 +281,39 @@ aws datasync list-task-executions --task-arn <task-arn>
 
 Theo dõi thêm metric CloudWatch của DMS như `CDCLatencySource` và `CDCLatencyTarget` để biết độ trễ nằm ở phía đọc nguồn hay ghi đích. [DMS monitoring](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html)
 
-## 8. Checklist tự kiểm tra
+## 8. Chọn migration wave theo bằng chứng từ SAP
+
+**Nguồn:** SAP · Section 14 · Lectures 160–164; Section 06 · Lectures 090–091; SAA · Section 28.
+
+### 8.1 7 Rs là quyết định theo workload và thời điểm
+
+| Chiến lược | Trigger điển hình | Bằng chứng cần trước khi chốt |
+|---|---|---|
+| Retire | Chức năng trùng/không còn sử dụng | Chủ nghiệp vụ xác nhận, kiểm tra dependency và retention |
+| Retain | Ràng buộc pháp lý, dependency hoặc chưa có business case | Điều kiện và ngày review lại; tránh retain vô thời hạn vì thiếu owner |
+| Relocate | Di chuyển nền tảng tương thích, ít thay đổi app | Compatibility, license, capacity và network ở đích; giữ lựa chọn EVS theo bản cập nhật |
+| Rehost | Cần thoát datacenter nhanh | Machine/app dependencies, replication bandwidth, cutover và rollback |
+| Replatform | Chuyển sang managed service với thay đổi giới hạn | Engine/extension/feature compatibility và kiểm thử hiệu năng |
+| Repurchase | SaaS thay sản phẩm cũ | Khả năng export/import dữ liệu, integration, identity và hợp đồng |
+| Refactor/re-architect | Mục tiêu scale/agility buộc đổi kiến trúc | Phân tách domain, data ownership, migration incremental và đo giá trị |
+
+Một ứng dụng có thể rehost trước rồi refactor sau; 7R không phải thứ tự bắt buộc. Gom wave theo dependency (DB chung, DNS, identity, batch windows), kiểm tra landing zone và capacity trước rehearsal. Đặt checkpoint dừng ghi, đo catch-up/validation rồi mới chuyển traffic; rollback sau khi đích đã ghi dữ liệu cần kế hoạch đồng bộ ngược, không chỉ đổi DNS.
+
+### 8.2 Chọn đường chuyển dữ liệu
+
+DataSync phục vụ file/object transfer, thường có agent ở nguồn cần hỗ trợ; AWS-to-AWS và mode/location có điều kiện riêng. Đường private từ on-premises có thể dùng DX private routing tới VPC endpoint theo kiến trúc được hỗ trợ; **DX không phải PrivateLink**, và private VIF khác public VIF tới public AWS endpoints. Task settings về metadata, overwrite/delete, verification và bandwidth phải phản ánh kế hoạch cutover.
+
+Storage Gateway duy trì giao thức ở on-premises và cache/buffer, khác DataSync chạy task migration. File Gateway cache refresh không tự đồng bộ filesystem locking giữa mọi writer truy cập S3 trực tiếp; tránh hai writer chỉnh cùng object mà không có ownership/version strategy. Volume cached/stored và Tape Gateway phục vụ use case khác nhau. **FSx File Gateway [Legacy / Maintenance]** phải giữ nhãn riêng, không suy ra mọi Storage Gateway đều ngừng.
+
+Data Transfer Terminal yêu cầu đặt lịch tại địa điểm được cung cấp, mang thiết bị và tự thực hiện upload qua kết nối tốc độ cao. Tính cả thời gian vận chuyển/đặt lịch/verify và khả năng upload của thiết bị; không hứa tốc độ line rate là tốc độ end-to-end. Không chọn Snowball Edge cho khách mới khi [bản cập nhật](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md) đã ghi trạng thái hạn chế. [Data Transfer Terminal](https://aws.amazon.com/data-transfer-terminal/)
+
+### 8.3 DMS monitoring và cutover
+
+Theo dõi task status, table statistics, validation errors, CloudWatch logs, CPU/free memory/storage của replication và `CDCLatencySource`/`CDCLatencyTarget`. Source latency cao gợi ý chậm capture/đọc log; target latency cao có thể do apply backlog, LOB, indexes hoặc target load, cần xét cùng source latency và throughput. Không kết luận một metric tự chứng minh nguyên nhân.
+
+Full load hoàn tất chưa đủ cutover nếu CDC còn lag. Kiểm tra log retention/CDC prerequisites ở source, schema/code objects, row count/checksum/validation theo engine, sequence/identity và timezone. DMS chuyển dữ liệu không tự chuyển toàn bộ stored procedure/application logic. Giữ source khả dụng và điểm rollback theo giai đoạn đã phê duyệt. [DMS monitoring](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html)
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Phân biệt đúng 7R và cho ví dụ của relocate khác rehost thế nào.
 - [ ] Nêu đầu ra của ba giai đoạn assess, mobilize, migrate & modernize.

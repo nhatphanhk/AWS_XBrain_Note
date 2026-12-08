@@ -481,7 +481,24 @@ sequenceDiagram
 ---
 
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Service networking, native deployment và logging từ SAP/DOP
+
+**Nguồn:** SAP · Lectures 060, 142; DOP · Lectures 125, 129. Trạng thái App Mesh và ECS Managed Instances giữ theo [bản cập nhật](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md).
+
+**ECS Service Connect** dùng Cloud Map namespace để đặt tên/discover service và proxy do ECS quản lý trong task để xử lý kết nối, metrics và cấu hình traffic theo khả năng hỗ trợ. Nó không tự tạo network reachability giữa hai VPC: vẫn cần routing/SG/DNS phù hợp. Khai báo port name/appProtocol/client alias đúng và tính CPU/memory proxy; service mới hoặc cấu hình mới có thể cần deploy lại client task để cập nhật context. Với compute hỗn hợp, đánh giá VPC Lattice thay vì coi Service Connect là mesh cho mọi Lambda/EC2/EKS. [Service Connect](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html)
+
+**ECS Native Blue/Green Deployments** dùng ECS deployment controller quản lý service revision và traffic shift, khác `CODE_DEPLOY` controller dùng task sets/AppSpec. API hiện hành còn có các strategy rolling/blue-green/linear/canary; khả năng phối hợp LB/Service Connect/Lattice và hook phải kiểm chứng theo strategy, không sao chép giới hạn controller CodeDeploy sang ECS native. Xem capacity cho cả hai revision, health gates, bake time/alarms và đường rollback. Xóa revision cũ quá sớm có thể mất đường quay lại. [Controllers và strategies](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_service-options.html)
+
+| Tầng log | ECS | EKS |
+|---|---|---|
+| Application stdout/stderr | Task definition `logConfiguration`, như `awslogs`/FireLens; Fargate execution role cần quyền đích | Log collector như Fluent Bit theo mô hình node/Fargate được hỗ trợ |
+| Host/agent | EC2 ECS agent/OS logs cần thu riêng; Fargate không cho quản trị host | Node/kubelet/OS logs theo loại node |
+| Control plane | Service events và CloudTrail API activity; không phải app log | Các loại EKS API/audit/authenticator/controller/scheduler log được bật riêng |
+| Performance | Container Insights/metrics và trace theo instrumentation | Container Insights/ADOT theo cấu hình |
+
+Đặt retention, buffer/backpressure và redaction; log driver blocking có thể ảnh hưởng app khi đích không nhận log, còn non-blocking có thể mất log khi buffer đầy. Task role cho business API khác execution role kéo image/gửi log. Không suy ra “không có CloudWatch log” nghĩa container chưa chạy: kiểm tra task stopped reason, log group/Region, network và IAM.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Quản Trị Container AWS (Golden Rules)
 1. **Fargate cho Microservices**: Ưu tiên chọn Fargate để triệt tiêu hoàn toàn công việc quản trị máy chủ và vá lỗi hệ điều hành.

@@ -1,0 +1,219 @@
+{
+    "CheckedAt":  "2026-12-08T17:14:48.6221768+07:00",
+    "Passed":  true,
+    "TargetFiles":  19,
+    "SourceFilesUnchanged":  53,
+    "InternalLinksChecked":  209,
+    "DistinctSourceDocumentsLinked":  40,
+    "CodeBlocks":  31,
+    "AddedTableLinesChecked":  384,
+    "NewVocabularyEntries":  83,
+    "KeywordCoverage":  [
+                            {
+                                "Term":  "Agent Squad",
+                                "Quick":  4,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "CozyCo",
+                                "Quick":  5,
+                                "Vocabulary":  2
+                            },
+                            {
+                                "Term":  "Acceptable Use Policy",
+                                "Quick":  2,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "AWS Signer",
+                                "Quick":  3,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "EC2 Rescue",
+                                "Quick":  3,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "DDoS Simulation",
+                                "Quick":  3,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "Regain Access",
+                                "Quick":  3,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "Network Access Analyzer",
+                                "Quick":  3,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "cfn-hup",
+                                "Quick":  3,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "LightGBM",
+                                "Quick":  4,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "Serial Console",
+                                "Quick":  4,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "Service Connect",
+                                "Quick":  6,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "Data Automation",
+                                "Quick":  5,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "CloudWatch RUM",
+                                "Quick":  4,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "Augmented AI",
+                                "Quick":  6,
+                                "Vocabulary":  1
+                            },
+                            {
+                                "Term":  "DNSSEC",
+                                "Quick":  3,
+                                "Vocabulary":  3
+                            },
+                            {
+                                "Term":  "Tag Editor",
+                                "Quick":  4,
+                                "Vocabulary":  1
+                            }
+                        ],
+    "FileChanges":  [
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/00_MASTER_REFLEX.md",
+                            "PreviousLines":  279,
+                            "CurrentLines":  350,
+                            "AddedLines":  71
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/01_COMPUTE.md",
+                            "PreviousLines":  200,
+                            "CurrentLines":  217,
+                            "AddedLines":  16
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/02_STORAGE.md",
+                            "PreviousLines":  219,
+                            "CurrentLines":  234,
+                            "AddedLines":  14
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/03_DATABASE.md",
+                            "PreviousLines":  212,
+                            "CurrentLines":  228,
+                            "AddedLines":  15
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/04_NETWORK.md",
+                            "PreviousLines":  278,
+                            "CurrentLines":  298,
+                            "AddedLines":  20
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/05_SECURITY.md",
+                            "PreviousLines":  199,
+                            "CurrentLines":  223,
+                            "AddedLines":  23
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/06_MESSAGING.md",
+                            "PreviousLines":  152,
+                            "CurrentLines":  167,
+                            "AddedLines":  14
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/07_ANALYTICS.md",
+                            "PreviousLines":  179,
+                            "CurrentLines":  215,
+                            "AddedLines":  35
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/08_MIGRATION_DR.md",
+                            "PreviousLines":  127,
+                            "CurrentLines":  143,
+                            "AddedLines":  15
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/09_COST.md",
+                            "PreviousLines":  126,
+                            "CurrentLines":  141,
+                            "AddedLines":  14
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/10_TRAPS.md",
+                            "PreviousLines":  532,
+                            "CurrentLines":  557,
+                            "AddedLines":  25
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/11_MANAGEMENT_GOVERNANCE.md",
+                            "PreviousLines":  190,
+                            "CurrentLines":  211,
+                            "AddedLines":  20
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/12_DEVELOPER_TOOLS.md",
+                            "PreviousLines":  130,
+                            "CurrentLines":  151,
+                            "AddedLines":  20
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/13_MEDIA_FRONTEND.md",
+                            "PreviousLines":  120,
+                            "CurrentLines":  133,
+                            "AddedLines":  12
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/14_SERVERLESS_PATTERNS.md",
+                            "PreviousLines":  161,
+                            "CurrentLines":  177,
+                            "AddedLines":  15
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md",
+                            "PreviousLines":  146,
+                            "CurrentLines":  165,
+                            "AddedLines":  19
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/README.md",
+                            "PreviousLines":  58,
+                            "CurrentLines":  75,
+                            "AddedLines":  19
+                        },
+                        {
+                            "File":  "KEYWORD_QUICK_SELECT/SERVICE_DEFINITIONS.md",
+                            "PreviousLines":  510,
+                            "CurrentLines":  552,
+                            "AddedLines":  42
+                        },
+                        {
+                            "File":  "EXAM_VOCABULARY.md",
+                            "PreviousLines":  804,
+                            "CurrentLines":  940,
+                            "AddedLines":  143
+                        }
+                    ],
+    "Checks":  "UTF8, existing link targets, fences, added table columns/currency, scoped diff whitespace, source hashes, terms",
+    "Limits":  "No live AWS calls; no full KaTeX/Mermaid rendering; local fragment anchors not comprehensively validated",
+    "Errors":  [
+
+               ]
+}

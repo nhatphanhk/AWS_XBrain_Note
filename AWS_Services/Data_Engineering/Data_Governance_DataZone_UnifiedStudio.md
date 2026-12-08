@@ -305,7 +305,25 @@ Nếu bước nào báo quyền còn tồn tại, liệt kê bằng `aws lakefor
 | AppFlow flow thất bại sau một thời gian | Token OAuth của connector hết hạn, thay đổi quyền ở SaaS | Làm mới connection, kiểm tra quyền API phía SaaS |
 | Dung lượng S3 của bảng Iceberg tăng mãi | Không expire snapshot, không xóa orphan file | Lên lịch maintenance hoặc bật tối ưu tự động của Glue cho bảng Iceberg |
 
-## 8. Checklist tự kiểm tra
+## 8. Data residency và vòng đời quyền từ DEA
+
+**Nguồn:** DEA · Sections 10, 12–13 · Lectures 209–211, 269; Section 08 · Lake Formation. Đối chiếu metadata/catalog với quyền dữ liệu, không chỉ với trang tìm kiếm.
+
+### 8.1 Preventing Backups or Replication to Disallowed AWS Regions
+
+Lecture 211 minh họa Allow một số snapshot actions trong Region được phép. **Allow có điều kiện không phải hàng rào cấm** nếu policy khác vẫn Allow. Với yêu cầu bắt buộc, thiết kế explicit Deny/SCP có phạm vi và ngoại lệ đúng, kiểm tra action/condition key hỗ trợ theo từng dịch vụ. `aws:RequestedRegion` kiểm tra endpoint, không đảm bảo mọi replica/destination đều ở đó; kiểm tra thêm destination resource/config, backup policy/vault và quyền copy/replicate theo dịch vụ.
+
+Không sao chép statement `Allow NotAction` rộng trong ví dụ lecture vào baseline production. Lập inventory S3 replication, RDS/Aurora/Redshift snapshot copy, Backup copy actions, logs/exports và KMS keys ở đích; kiểm tra CloudTrail/Config cho thay đổi cấu hình và thử **negative case** tới Region cấm trong môi trường kiểm thử được duyệt. Chặn sau khi đã copy không thu hồi dữ liệu đã xuất. [RequestedRegion caveat](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html#condition-keys-requestedregion)
+
+### 8.2 DataZone/Unified Studio, lineage và entitlement
+
+Publish data product gồm owner, glossary, schema/version, chất lượng và điều kiện sử dụng. Subscription approval là quyết định quản trị, việc thực thi quyền nằm ở integration như Lake Formation/IAM; phải kiểm tra fulfillment/revocation ở nguồn. Data catalog có metadata không đồng nghĩa mọi subscriber đọc raw data. Nếu người dùng tải SPICE/export/local copy trước khi revoke, quyền ở nguồn thay đổi không tự xóa bản copy đó.
+
+SageMaker ML Lineage Tracking (DEA 269) nối artifact, processing/training và model deployment để tìm nguồn model. Data lineage của catalog, ML lineage và CloudTrail audit bổ sung nhau: một cái mô tả chuyển hóa, một cái mô tả lifecycle ML, một cái ghi API principal/activity. Chứng minh độ phủ lineage bằng pipeline run thực, kể cả bước custom ngoài managed integration.
+
+Masking/tokenization/hash phải giữ utility theo mục tiêu và đánh giá khả năng tái định danh; salt trước hash không tự biến email/số điện thoại thành dữ liệu anonymous. Tách quyền xem mapping/key, retention raw/curated/backup và quy trình xóa khỏi mô hình/rag index. Xem [bảo mật GenAI/ML](../Security/GenAI_ML_Security_Governance.md) cho log/embedding và [Data fundamentals](Data_Engineering_Fundamentals.md) cho hai nghĩa key salting.
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Giải thích domain, domain unit, project, publish, subscribe và lineage trong DataZone/SageMaker Unified Studio.
 - [ ] Phân biệt Glue Data Catalog với business data catalog của DataZone.

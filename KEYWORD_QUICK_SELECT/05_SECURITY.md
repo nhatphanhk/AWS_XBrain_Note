@@ -161,6 +161,29 @@ flowchart TD
 
 ---
 
+## Security Specialty: điều kiện chọn và ngoại lệ dễ bỏ sót
+
+Nguồn: [IAM](../AWS_Services/IAM_Identity_and_Access_Management.md), [Identity nâng cao](../AWS_Services/Security/Identity_Federation_Access_Control_Advanced.md), [KMS](../AWS_Services/KMS_Security_Encryption.md), [Detection/Response](../AWS_Services/Security/Security_Detection_Response_Services.md), [Data protection](../AWS_Services/Security/Data_Protection_Secrets_Certificates.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao | Bẫy cần tránh |
+|---|---|---|---|
+| **"ForAllValues", "missing context key"** | Thêm **Null: false** trên cùng key khi bắt buộc hiện diện | ForAllValues có thể đúng khi tập giá trị thiếu/rỗng | Allowlist TagKeys không tự bắt buộc từng tag phải có |
+| **"resource policy grants user/role/session ARN"** | Xác định đúng loại principal và account | Quy tắc implicit deny của boundary/session khác nhau theo grant | Công thức identity ∩ boundary không giải thích mọi resource-policy grant |
+| **"confused deputy", "third-party customer ID"** | **sts:ExternalId** với principal giới hạn | Tách khách hàng của bên thứ ba | ExternalId không phải password; service-to-service thường xét SourceArn/SourceAccount |
+| **"revoke existing role sessions"** | Explicit Deny theo **aws:TokenIssueTime**, chặn phát hành session mới | Trust policy ảnh hưởng lần assume tiếp theo | Sửa trust policy không tự hủy session đã cấp |
+| **"STS Version 1 / Version 2", "opt-in Region"** | Token compatibility và Regional STS endpoint | Đây là định dạng token, không phải hai API STS | V2 vẫn cần account bật Region cần dùng |
+| **"temporary key access without editing key policy"** | **KMS Grants** | Grant cấp operation trên một key, không có Deny | Grant không tự hết hạn theo TTL |
+| **"new grant not usable immediately"** | **Grant token**, eventual consistency | Hỗ trợ dùng grant vừa tạo theo cơ chế KMS | Grant token không thay AWS credentials |
+| **"key only through S3/RDS", "tenant context"** | **kms:ViaService / kms:CallerAccount / encryption context** | Ràng buộc đường gọi, account và AAD phù hợp | Context không phải secret; dịch vụ không tự tạo context tùy ý của app |
+| **"KMS throttling", "data key caching"** | Backoff/jitter, quota; cache có age/messages/bytes bounds | Cache giảm calls nhưng giữ plaintext key trong bộ nhớ | Disable key không xóa ngay mọi data key đã cache |
+| **"pending deletion", "cancel KMS deletion"** | Waiting window **7–30 ngày**, cancel rồi enable riêng | Pending deletion không dùng key cho crypto | Xóa key không xóa ciphertext/backup và có thể phá khả năng restore |
+| **"signed Lambda ZIP", "trusted publisher"** | **AWS Signer + code signing configuration** | Kiểm tra provenance/integrity khi deploy | Chữ ký không chứng minh code không có CVE; container signing có workflow khác |
+| **"Penetration Testing", "DDoS Simulation"** | Tách chính sách pentest khỏi DDoS Test Partner/Shield Advanced | Phạm vi được phép phải theo policy hiện hành | Danh sách “8 dịch vụ” là mô tả khóa cũ; sở hữu tài nguyên không cho phép mọi loại flooding |
+| **"AWS Abuse Report", "Acceptable Use Policy (AUP)"** | Xác minh case, thu bằng chứng và xử lý workload/credential | AUP là quy tắc sử dụng dịch vụ | AUP không phải IAM policy hay giấy phép pentest |
+| **"compromised EC2", "forensic evidence"** | Bảo toàn metadata, volatile evidence và snapshot; quarantine có kiểm chứng | Snapshot EBS không giữ RAM | SG mới không bảo đảm cắt ngay flow đang được connection tracking theo dõi |
+| **"security posture vs attack path"** | **Security Hub CSPM** khác **Security Hub** mới | CSPM controls/ASFF; Hub mới exposure/OCSF | Không dùng API/format hai thế hệ thay nhau |
+| **"S3 Regain Access to Locked S3 Bucket"** | Root ngoại lệ cho Get/Put/DeleteBucketPolicy của bucket sở hữu | Organizations/endpoint policy vẫn có thể chặn | Không suy rộng thành root bỏ qua mọi Deny |
+
 ## 🚀 BẢNG CHỌN NHANH SECURITY
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

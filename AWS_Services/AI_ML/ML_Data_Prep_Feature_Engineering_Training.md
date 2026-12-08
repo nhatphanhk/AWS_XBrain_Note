@@ -72,14 +72,14 @@ Ghi chú khả dụng 2026 về Ground Truth và Clarify cho khách hàng mới:
 
 | Vấn đề | Kỹ thuật | Chú ý |
 |---|---|---|
-| **Thiếu giá trị** | Xóa dòng/cột (khi ít và ngẫu nhiên), imputation mean/median (median bền với outlier), mode cho categorical, imputation bằng model (kNN, hồi quy), thêm cột cờ "is_missing" | XGBoost xử lý missing tự nhiên; fit imputer **chỉ trên train** |
-| **Outlier** | Phát hiện bằng IQR, z-score, Random Cut Forest; xử lý bằng clip/winsorize, log transform, hoặc giữ lại nếu là tín hiệu (gian lận) | Đừng xóa outlier khi chính outlier là thứ cần dự đoán |
-| **Scaling** | Standardization (z-score), min-max normalization, robust scaling, log cho phân phối lệch | Cần cho linear, k-means, kNN, PCA, neural network; model cây không nhạy với scale |
-| **Encoding** | **One-hot** cho nominal ít giá trị; **label/ordinal** cho thứ bậc (S < M < L); **target encoding** cho cardinality cao; hashing; embedding | Label encoding cho nominal khiến model tuyến tính hiểu sai thứ tự; target encoding phải tính trong từng fold để tránh leakage |
-| **Feature tạo mới** | Binning, tách ngày giờ (giờ, thứ, ngày lễ), tỷ lệ, tổng theo cửa sổ thời gian, TF-IDF/embedding cho text | Feature tổng hợp theo thời gian phải chỉ dùng dữ liệu trước thời điểm dự đoán |
-| **Giảm chiều** | PCA, chọn feature theo importance/tương quan | PCA làm mất khả năng diễn giải từng feature |
-| **Mất cân bằng lớp** | Random oversampling, undersampling, **SMOTE** (tạo mẫu tổng hợp lớp thiểu số), **class weights**/`scale_pos_weight` của XGBoost, chỉnh threshold | **Chỉ resample tập train**, không resample validation/test. Data Wrangler có transform cân bằng dữ liệu gồm SMOTE |
-| **Trùng lặp và nhất quán** | Dedupe, chuẩn hóa đơn vị, kiểu dữ liệu, múi giờ | Bản ghi trùng giữa train và test làm metric ảo |
+| **Thiếu giá trị** | Xóa dòng/cột (chỉ an toàn khi rất ít dòng và thiếu ngẫu nhiên), imputation mean/median (**median** bền với outlier), mode cho categorical, thay bằng cột tương đương, hoặc imputation bằng ML (**KNN**, **Deep Learning** cho biến phân loại, **Multiple Regression / MICE** – Multiple Imputation by Chained Equations), thêm cờ `is_missing` | XGBoost xử lý missing tự nhiên; fit imputer **chỉ trên train** |
+| **Outlier** | Phát hiện bằng **$\pm 1\sigma / \pm 2\sigma$**, **1.5 × IQR**, **Random Cut Forest**; xử lý bằng clip/winsorize, log transform, hoặc giữ lại nếu là giá trị thật của đối tượng | Không xóa outlier nếu nó là tín hiệu thật (vd gian lận, tính thu nhập trung bình thực tế); xóa bot/power-user làm méo collaborative filtering |
+| **Scaling** | Standardization (z-score), min-max normalization, robust scaling, log cho phân phối lệch | Cần cho linear, k-means, kNN, PCA, neural network; **cây quyết định bất biến với scale**; nhớ **reverse-scale** đầu ra hồi quy |
+| **Encoding** | **One-hot** cho nominal ít giá trị (bắt buộc cho nhãn/input neural network); **label/ordinal** cho thứ bậc (S < M < L); **target encoding** cho cardinality cao; hashing; embedding | Label encoding cho nominal khiến model tuyến tính hiểu sai thứ tự; target encoding phải tính trong từng fold để tránh leakage |
+| **Feature tạo mới & Text** | **Quantile binning** (số mẫu đều mỗi bin), biến đổi phi tuyến (`log(x)`, `x^2`, `sqrt(x)`), tách ngày giờ, tỷ lệ, **TF-IDF** (PySpark `Tokenizer -> HashingTF -> IDF`, bổ sung bigrams/n-grams để bù hạn chế Bag-of-Words không hiểu thứ tự/từ đồng nghĩa), embedding | Feature tổng hợp theo thời gian phải chỉ dùng dữ liệu trước thời điểm dự đoán; **xáo trộn (shuffling)** dữ liệu trước khi train để xóa thứ tự thu thập |
+| **Giảm chiều (Curse of Dimensionality)** | Quá nhiều feature làm không gian vector thưa thớt, khó hội tụ và phình neural network $\rightarrow$ chọn lọc theo miền nghiệp vụ, **PCA**, **K-Means** | PCA làm mất khả năng diễn giải từng feature |
+| **Mất cân bằng lớp** | Random oversampling, undersampling (chỉ dùng khi chạm giới hạn compute vì bỏ mất thông tin), **SMOTE** (tạo mẫu tổng hợp từ k-láng giềng của lớp thiểu số), **class weights**/`scale_pos_weight`, chỉnh threshold (tăng ngưỡng → giảm FP, tăng FN) | **Chỉ resample tập train**, không resample validation/test. Data Wrangler có transform cân bằng dữ liệu gồm SMOTE |
+| **Bảo vệ PII & Toàn vẹn dữ liệu** | **Masking** (giữ 4 số cuối qua DataBrew / Redshift `CREATE MASKING POLICY`), thay thế ngẫu nhiên, **shuffling** hoán đổi giá trị giữa các dòng, **Deterministic vs Probabilistic encryption**, **One-way hashing**, hoặc **xóa bỏ PII ngay lúc ETL** | Dữ liệu train fine-tune (JSONL `prompt`/`completion`) phải vừa **đúng cấu trúc** vừa **không chứa mâu thuẫn ngữ nghĩa** (chính sách đá nhau gây hallucination) |
 
 ### 2.6. Data leakage và chia tập
 
@@ -91,7 +91,7 @@ Ghi chú khả dụng 2026 về Ground Truth và Clarify cho khách hàng mới:
 
 ### 2.7. Bias trước training với SageMaker Clarify
 
-Clarify processing job tính **pre-training bias metrics** theo facet (ví dụ giới tính, độ tuổi): **Class Imbalance (CI)** – một nhóm có quá ít mẫu; **Difference in Proportions of Labels (DPL)** – tỷ lệ nhãn dương khác nhau giữa các nhóm; ngoài ra có KL, JS, Lp-norm, TVD, KS, CDD. Sau training có post-training metrics (DPPL, Disparate Impact...) và giải thích SHAP. Cách xử lý: thu thêm dữ liệu cho nhóm thiếu, resample/reweight, xem lại quy trình gán nhãn. [Clarify bias metrics](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-measure-data-bias.html) · Khái niệm Responsible AI ở [AI_ML_Fundamentals_Responsible_AI.md](../AI_ML_Fundamentals_Responsible_AI.md).
+Clarify processing job tính **pre-training bias metrics** theo facet (ví dụ giới tính, độ tuổi): **Class Imbalance (CI)** – một nhóm có quá ít mẫu; **Difference in Proportions of Labels (DPL)** – tỷ lệ nhãn dương khác nhau giữa các nhóm; **Conditional Demographic Disparity (CDD)** – chênh lệch tỷ lệ từ chối/chấp nhận có điều kiện; ngoài ra có KL, JS, Lp-norm, TVD, KS. Sau training có post-training metrics (DPPL, Disparate Impact...) và giải thích **SHAP / PDPs** (với dữ liệu chuỗi thời gian dùng **Asymmetric Shapley Values** đo tác động qua từng bước thời gian). Cách xử lý: thu thêm dữ liệu cho nhóm thiếu, resample/reweight, **Counterfactual Data Augmentation**, xem lại quy trình gán nhãn. [Clarify bias metrics](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-measure-data-bias.html) · Khái niệm Responsible AI ở [AI_ML_Fundamentals_Responsible_AI.md](../AI_ML_Fundamentals_Responsible_AI.md).
 
 ## 3. Kiến trúc và lab thực hành
 
@@ -201,19 +201,23 @@ Training job đã hoàn tất không phát sinh phí compute và không xóa đ�
 
 | Yêu cầu đề bài | Chọn | Vì sao không chọn phương án kia |
 |---|---|---|
-| Dữ liệu bảng, phân loại/hồi quy, cần độ chính xác cao, có missing value | **XGBoost** (hoặc LightGBM, CatBoost, AutoGluon-Tabular) | Linear Learner yếu hơn khi quan hệ phi tuyến; neural net cần nhiều dữ liệu và tuning hơn |
-| Phân loại nhị phân/đa lớp hoặc hồi quy tuyến tính, cần baseline nhanh, diễn giải được | **Linear Learner** (có tự tối ưu threshold theo precision/recall/F1, `positive_example_weight_mult` cho mất cân bằng) | XGBoost mạnh hơn nhưng khó diễn giải trọng số hơn |
-| Phân cụm khách hàng không có nhãn | **K-Means** (cần scaling; chọn k bằng elbow) | PCA chỉ giảm chiều, không tạo cụm |
-| Quá nhiều feature tương quan, cần giảm chiều | **PCA** (mode regular hoặc randomized cho dữ liệu lớn) | K-Means không giảm chiều |
-| Phát hiện bất thường không có nhãn (giao dịch, IoT, traffic) | **Random Cut Forest** (anomaly score); **IP Insights** cho cặp người dùng–IP bất thường | XGBoost cần nhãn gian lận |
-| Dự báo chuỗi thời gian cho nhiều sản phẩm liên quan, cần dự báo xác suất (quantile), sản phẩm mới ít lịch sử | **DeepAR** | ARIMA từng chuỗi riêng lẻ không học chéo giữa chuỗi; Linear Learner không mô hình hóa chuỗi |
-| Word embedding hoặc phân loại văn bản nhanh | **BlazingText** (Word2Vec: skip-gram, CBOW; chế độ text classification) | Seq2Seq dành cho dịch/tóm tắt, nặng hơn |
-| Embedding cho cặp đối tượng (người dùng–sản phẩm, câu–câu) | **Object2Vec** | BlazingText chỉ embedding từ |
-| Gợi ý/click prediction trên dữ liệu thưa chiều cao | **Factorization Machines** (chỉ binary classification và regression, RecordIO-protobuf float32) | Không dùng FM cho multi-class; CSV không được hỗ trợ |
-| Gán nhãn cả ảnh | **Image Classification** (hỗ trợ transfer learning từ model pretrained) | Object Detection trả bounding box, thừa yêu cầu |
-| Xác định vị trí và loại nhiều đối tượng trong ảnh | **Object Detection** | Semantic Segmentation gán nhãn từng pixel, chi phí gán nhãn cao hơn |
-| Chủ đề của tập tài liệu không nhãn | **LDA** hoặc **NTM** | BlazingText classification cần nhãn |
-| Dịch máy, tóm tắt kiểu sequence | **Seq2Seq**, hoặc foundation model qua JumpStart/Bedrock | – |
+| Dữ liệu bảng, phân loại/hồi quy, cần độ chính xác cao, có missing value | **XGBoost** (`tree_method="gpu_hist"`, `use_dask_gpu_training`, CSV/Parquet/RecordIO/LibSVM, CPU memory-bound chọn `M5`) hoặc **LightGBM** (`Text CSV` only, **CPU-only memory-bound M5**, `num_leaves`, `feature_fraction`, `min_data_in_leaf`) | Linear Learner yếu hơn khi quan hệ phi tuyến; neural net cần nhiều dữ liệu và tuning hơn |
+| Phân loại nhị phân/đa lớp hoặc hồi quy tuyến tính, cần baseline nhanh, diễn giải được | **Linear Learner** (RecordIO Float32/CSV, bắt buộc normalize & shuffle; `l1`/`wd`, `binary_classifier_model_selection_criteria`, hỗ trợ multi-machine CPU/GPU) | XGBoost mạnh hơn nhưng khó diễn giải trọng số hơn |
+| Phân cụm khách hàng không có nhãn | **K-Means** (RecordIO/CSV; train `ShardedByS3Key`, test `FullyReplicated`; `init_method=kmeans++`, chọn `k` bằng elbow; tối đa 1 GPU/instance) | PCA chỉ giảm chiều, không tạo cụm |
+| Quá nhiều feature tương quan, cần giảm chiều; hoặc phân loại/hồi quy theo láng giềng | **PCA** (`regular` vs `randomized` cho dữ liệu lớn, `subtract_mean`); **KNN** (`sign` hoặc `fjlt` giảm chiều trước khi dựng index) | K-Means không giảm chiều |
+| Phát hiện bất thường không có nhãn (giao dịch, IoT, login) | **Random Cut Forest** (**CPU-only**, đặt `1/num_samples_per_tree ≈ tỷ lệ bất thường`); **IP Insights** (CSV `entity, IP_address`, `num_entity_vectors = 2× số entity`, **GPU khuyến nghị**) | XGBoost cần nhãn gian lận |
+| Dự báo chuỗi thời gian cho nhiều sản phẩm liên quan, cần dự báo xác suất (quantile), sản phẩm mới ít lịch sử | **DeepAR** (JSON Lines/Parquet; **luôn nạp cả chuỗi đầy đủ**; `context_length` tự lag tới 1 năm; **inference chỉ chạy CPU**) | ARIMA từng chuỗi riêng lẻ không học chéo giữa chuỗi; Linear Learner không mô hình hóa chuỗi |
+| Word embedding hoặc phân loại văn bản nhanh | **BlazingText** (phân loại câu `__label__` / Augmented Manifest trên C5/P3; Word2Vec `cbow`/`skipgram` single-machine vs `batch_skipgram` **multi-CPU**) | Seq2Seq dành cho dịch/tóm tắt, nặng hơn |
+| Embedding cho cặp đối tượng (người dùng–sản phẩm, câu–câu) | **Object2Vec** (`enc0_network`/`enc1_network` CNN/Bi-LSTM/AvgPool, **single-machine only**, `INFERENCE_PREFERRED_MODE`) | BlazingText chỉ embedding từ |
+| Gợi ý/click prediction trên dữ liệu thưa chiều cao | **Factorization Machines** (**bắt buộc RecordIO-protobuf Float32**, **CPU khuyến nghị**) | Không dùng FM cho multi-class; CSV không được hỗ trợ |
+| Gán nhãn cả ảnh | **Image Classification** (MXNet 3-channel RGB 224×224 hoặc TF Hub; GPU multi-machine training) | Object Detection trả bounding box, thừa yêu cầu |
+| Xác định vị trí/loại đối tượng, hoặc phân đoạn từng pixel ảnh | **Object Detection** (SSD VGG16/ResNet-50 hoặc TF; GPU multi-machine) · **Semantic Segmentation** (FCN/PSP/DeepLab v3 + ResNet-50/101, **GPU single-machine only**) | Gán nhãn pixel tốn công hơn bounding box |
+| Chủ đề của tập tài liệu không nhãn | **LDA** (**CPU-only, single-instance only**, `alpha0`) hoặc **NTM** (Neural Variational Inference, **GPU khuyến nghị**) | BlazingText classification cần nhãn |
+| Dịch máy, tóm tắt kiểu sequence | **Seq2Seq** (**RecordIO integer tokens + vocab file**, **GPU bắt buộc, single-machine only**, tối ưu BLEU/perplexity), hoặc FM qua JumpStart/Bedrock | – |
+
+> 💡 **SageMaker Autopilot (AutoML) & Deep Learning Essentials**:
+> * **Autopilot (CSV/Parquet tabular)**: Chế độ **HPO** (Linear Learner, XGBoost, MLP; tới 100 trials), **Ensembling** (AutoGluon stacked ensemble; 10 trials), và **Auto** (`< 100 MB` chọn Ensembling; `> 100 MB` chọn HPO — **tự fallback về HPO** nếu S3 nằm trong VPC, dùng manifest file hoặc > 1,000 object).
+> * **Deep Learning & Ensembles**: **Bagging** (Random Forest — lấy mẫu có hoàn lại, train **song song**) giảm overfitting; **Boosting** (XGBoost — train **tuần tự**) tối đa hóa accuracy. Trong Neural Networks: dùng **Tanh** (zero-centered) cho hidden/RNN hoặc **ReLU** (mặc định tránh vanishing gradient; biến thể Leaky/PReLU/ELU/Swish); tầng output dùng **Softmax** cho *multi-class* (loại trừ nhau) và **Sigmoid** cho *multi-label* (nhiều nhãn độc lập). **Batch size nhỏ** dễ thoát local minima hơn batch lớn; nếu loss ra **`Inf`/`NaN`** (exploding gradient) $\rightarrow$ kiểm tra thiếu **normalization** đầu vào!
 
 [Danh sách built-in algorithms](https://docs.aws.amazon.com/sagemaker/latest/dg/algos.html)
 

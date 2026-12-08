@@ -91,7 +91,7 @@ flowchart LR
 * **Kinesis Client Library (KCL)**:
   * Hỗ trợ Java, Python, Go, Node.js, .NET, Ruby; tự động giải nén KPL (*de-aggregation*), tự động chia shard cho các worker trong cùng **Consumer Group**, và tự động chờ đọc cạn **Parent Shard** trước khi đọc **Child Shard** sau khi Resharding (giữ đúng thứ tự record!).
   * **Checkpointing & Lease Coordination**: KCL dùng **1 bảng Amazon DynamoDB (1 dòng / shard)** để lưu tiến độ đọc.  
-    ⚠️ **Bẫy thi**: Nếu KCL gặp lỗi **`ExpiredIteratorException`** → thường do bảng DynamoDB checkpointing bị thiếu **Write Capacity Units (WCU)** (khắc phục: tăng WCU hoặc chuyển bảng DynamoDB sang **On-Demand Mode**).
+    ⚠️ **Bẫy thi**: **`ExpiredIteratorException`** nghĩa iterator đã hết hạn; điều tra tốc độ xử lý, thời gian giữa các lần đọc, retry và trạng thái lease/checkpoint. DynamoDB WCU throttling là một khả năng cần bằng chứng, không phải kết luận mặc định.
   * *(Lưu ý phân biệt: "Kinesis Connector Library" cũ viết trên KCL để đẩy vào S3/Redshift/DynamoDB/OpenSearch nay đã lỗi thời, được thay thế bởi Data Firehose & Lambda).*
 * **AWS Lambda Event Source Mapping (ESM)**:
   * Hỗ trợ cấu hình Batch Size, Batching Window, Parallelization Factor (tối đa 10 concurrent batches/shard), `BisectBatchOnFunctionError`, Maximum Retry Attempts, và On-Failure Destination (SQS/SNS).
@@ -154,7 +154,7 @@ flowchart LR
 ### 🪤 II. Các Bẫy Thi Tinh Vi & Phân Tích Phương Án Sai (Exam Traps & Distractors)
 
 * **🪤 Bẫy 1 — Lỗi `ExpiredIteratorException` khi dùng KCL đọc Kinesis**:
-  * Nhiều thí sinh tưởng do Kinesis shard thiếu dung lượng đọc, nhưng thực chất KCL dùng **DynamoDB** để lưu checkpoint — khi DynamoDB bị throttle ghi (`WCU` quá thấp) sẽ gây `ExpiredIteratorException`. Giải pháp: tăng DynamoDB WCU hoặc dùng On-Demand.
+  * KCL dùng **DynamoDB** cho lease/checkpoint; khi có bằng chứng bảng này bị throttle, tăng capacity hoặc dùng On-Demand có thể phù hợp. `ExpiredIteratorException` còn có nguyên nhân khác làm iterator hết hạn, nên kiểm tra logs và cả Kinesis/DynamoDB metrics.
 * **🪤 Bẫy 2 — Dữ liệu bị đảo thứ tự ngay sau khi Resharding Kinesis**:
   * Do consumer nhảy sang đọc Child Shards trước khi đọc hết bản ghi còn tồn trong Parent Shard. Phải đọc cạn Parent Shard rồi mới mở Child Shards (hoặc dùng **KCL** đã xử lý sẵn).
 * **🪤 Bẫy 3 — Đột biến tải gấp đôi từ 1,000 lên 2,000 shards trong 5 phút bằng Provisioned Mode**:
@@ -250,19 +250,31 @@ sequenceDiagram
 | **`WriteProvisionedThroughputExceeded`** | Hot Shard (Partition Key lệch) hoặc vượt 1 MB/s / 1,000 rec/s/shard | Kiểm tra Shard-level Enhanced Monitoring & `PutRecords.ThrottledRecords` | Dùng Partition Key phân bố đều (hoặc random/hash), bật KPL batching + Exponential Backoff with Jitter, tăng shards / chuyển On-Demand |
 | **`ReadProvisionedThroughputExceeded`** | Nhiều consumer polling cùng lúc vượt 2 MB/s hoặc 5 calls/s/shard | Kiểm tra `ReadProvisionedThroughputExceeded` trên CloudWatch | Chuyển các consumer sang **Enhanced Fan-Out (EFO)**, giảm tần suất polling hoặc tăng số shards |
 | **`IteratorAgeMilliseconds` tăng vọt liên tục** | Consumer (Lambda/KCL) xử lý quá chậm hoặc Lambda chạm concurrency limit | Xem `GetRecords.IteratorAgeMilliseconds`, `MillisBehindLatest` và Lambda Errors | Tăng Retention Period ngay để tránh mất dữ liệu; tăng Lambda memory / Parallelization Factor (tới 10), tối ưu code hoặc chuyển sang ECS Fargate/KCL |
-| **KCL gặp `ExpiredIteratorException` hoặc dừng đọc** | Bảng DynamoDB checkpointing bị throttle WCU | Kiểm tra DynamoDB `WriteThrottleEvents` | Tăng WCU cho bảng DynamoDB hoặc chuyển sang **DynamoDB On-Demand** |
+| **KCL gặp `ExpiredIteratorException` hoặc dừng đọc** | Iterator hết hạn; xử lý chậm, retry hoặc lease/checkpoint gặp vấn đề | Kiểm tra logs, iterator age và DynamoDB `WriteThrottleEvents` | Sửa bottleneck đã xác định; chỉ tăng WCU/On-Demand khi có throttling tương ứng |
 | **KCL xử lý cùng 1 shard trên 2 workers / báo shutdown `"Zombie"`** | Failover worker xảy ra quá nhanh khi GC pause hoặc mạng chập chờn | Xem KCL debug logs (`ShutdownReason.ZOMBIE`) | Tăng failover lease time, tối ưu `processRecords()`, đảm bảo xử lý idempotent và xử lý đúng shutdown `ZOMBIE` |
 | **Apache Flink lỗi timeout / không kết nối tới Kinesis** | Thiếu tài nguyên KPU, lỗi VPC Subnet/Peering hoặc `RequestTimeout` thấp | Kiểm tra VPC subnets, Security Groups và Flink CloudWatch Logs | Tăng `RequestTimeout` và queue limit trên Flink Kinesis producer, kiểm tra VPC Endpoints / routing |
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Duplicates, checkpoint và backpressure: delta DEA
+
+**Nguồn:** DEA · Section 08 · Lectures 167–183; Section 09 · Lecture 195.
+
+Producer timeout có thể xảy ra **sau khi record đã được chấp nhận**: retry tạo duplicate có sequence number mới. Consumer restart từ checkpoint cũng đọc lại record đã xử lý. Sequence number/offset là vị trí trong stream, không thay business event ID. Đặt event ID ổn định và dedupe/idempotent sink; một checkpoint thành công không tạo transaction chung với external database.
+
+Trong Flink, checkpoint bảo toàn operator state/source position theo cấu hình; exactly-once end-to-end còn phụ thuộc connector/sink transaction hoặc idempotency. Watermark thể hiện tiến độ event time, không là cam kết mọi event cũ đã tới; định nghĩa allowed lateness, late-event path và state TTL. Đo backpressure, checkpoint duration/failure và consumer lag, không chỉ throughput.
+
+Kinesis troubleshooting phân biệt shard hot key, stream/account API quota, consumer xử lý chậm và DynamoDB lease/checkpoint throttling của KCL. `ExpiredIteratorException` có thể do iterator hết hạn vì nhiều nguyên nhân, **không luôn do thiếu DynamoDB WCU**. Đối chiếu logs, iterator age và metrics DynamoDB/Kinesis trước khi tăng capacity. Resharding không tự chia đều key có cùng partition key.
+
+Kafka/MSK ordering là theo partition, consumer group phân chia partition cho consumer; nhiều consumer hơn số partition không tự tăng parallelism. Theo dõi lag và rebalance, retention để đủ cửa sổ replay; MSK Connect cấu hình connector/task và quyền/network riêng. Giữ giới hạn **Kinesis mặc định 1 MiB, cấu hình tới 10 MiB** theo [bản cập nhật](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md), không coi record lớn tự tăng throughput shard. Kinesis Data Analytics for SQL **[Legacy / Maintenance – đã ngừng]** không phải Managed Service for Apache Flink.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Của Streaming Trên AWS
 1. **KDS (< 1s, Replay 1–365 ngày, Multi-consumer)** vs **Data Firehose (Near real-time ≥ 60s, Serverless thẳng vào S3/S3 Tables/Redshift/OpenSearch/Splunk, không Replay)** vs **SQS (Queue 1 consumer, xóa sau khi đọc)**.
 2. **KPL** tự động Batching + Aggregation + Retry; **SDK `PutRecords`** khi không chấp nhận độ trễ đệm (`RecordMaxBufferedTime` 100ms) hoặc IoT cần bỏ dữ liệu cũ.
 3. **Enhanced Fan-Out (EFO)** cấp riêng **2 MB/s/shard** (~70ms HTTP/2 Push) cho mỗi consumer độc lập.
-4. **KCL** cần bảng **DynamoDB** cho checkpointing (`ExpiredIteratorException` → tăng DynamoDB WCU) và tự động giữ đúng thứ tự Parent→Child sau Resharding.
+4. **KCL** dùng bảng **DynamoDB** cho lease/checkpoint; phân biệt throttling bảng này với iterator hết hạn do consumer chậm, và giữ đúng thứ tự Parent→Child sau Resharding theo cơ chế KCL.
 5. **Kinesis `UpdateShardCount` không chạy song song** (1,000 → 2,000 shards mất ~8.3 giờ) → lập kế hoạch trước hoặc dùng **On-Demand**.
 6. **Managed Service for Apache Flink (MSF)** thay thế Kinesis Data Analytics for SQL, hỗ trợ DataStream/Table API, cửa sổ thời gian và **`RANDOM_CUT_FOREST`**.
 7. **Amazon MSK** cho bài toán Kafka API, message lớn > 10 MB, retention dài trên EBS (1 GB – 16 TB), **MSK Connect** và **MSK Serverless** (nhớ: Kafka chỉ thêm được Partition, không giảm được).

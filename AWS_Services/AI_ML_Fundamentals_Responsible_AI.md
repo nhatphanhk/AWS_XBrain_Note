@@ -193,7 +193,7 @@ Chi tiết cấu hình 4 tùy chọn SageMaker inference: xem [AI_Machine_Learni
 | **Embedding** | Biểu diễn dữ liệu (text/ảnh) thành **vector số** nắm bắt ngữ nghĩa | Model: **Amazon Titan Text Embeddings V2**, **Nova Multimodal Embeddings**, Cohere Embed |
 | **Vector** | Mảng số nhiều chiều; vector gần nhau = ý nghĩa gần nhau | Đo bằng **cosine similarity**, Euclidean, dot product |
 | **Vector database** | Lưu & tìm kiếm **k-NN / ANN** (thuật toán HNSW, IVF) | **OpenSearch Service/Serverless**, **Aurora PostgreSQL & RDS for PostgreSQL (pgvector)**, **Neptune Analytics**, **Amazon S3 Vectors**, DocumentDB, MemoryDB |
-| **Transformer** | Kiến trúc DL dùng cơ chế **self-attention** xử lý song song toàn chuỗi, nắm quan hệ xa | Nền tảng của mọi LLM hiện đại (GPT = Generative Pre-trained Transformer) |
+| **Transformer** | Kiến trúc DL bỏ qua tuần tự kiểu RNN (vốn bị nghẽn thông tin ở hidden state cuối) để dùng **Scaled Dot-Product Self-Attention** (`Query Q`, `Key K`, `Value V` $\rightarrow$ Softmax $\rightarrow$ tổng trọng số `V`), **Multi-Headed Attention** (xử lý song song nhiều góc nhìn) và **Positional Encoding** (sóng `sine`/`cosine` mã hóa vị trí). Biến thể: **GPT** (*Decoder-only* + **Masked Self-Attention** che token tương lai), **BERT** (*Encoder-only*, Masked LM hai chiều), **T5** (*Encoder-Decoder*) | Nền tảng của mọi LLM hiện đại (GPT = Generative Pre-trained Transformer) |
 | **Foundation Model (FM)** | Model rất lớn pre-trained trên dữ liệu rộng, **thích nghi được nhiều tác vụ** | Bedrock cung cấp FMs từ nhiều provider qua 1 API |
 | **Multi-modal model** | Nhận/sinh nhiều loại dữ liệu (text + ảnh + video + audio) | Amazon Nova Lite/Pro, Claude (vision) |
 | **Diffusion model** | Sinh ảnh bằng cách **khử nhiễu dần** từ nhiễu ngẫu nhiên (forward thêm nhiễu, reverse khử nhiễu) | Stable Diffusion, **Amazon Nova Canvas**, Titan Image Generator |
@@ -271,8 +271,9 @@ flowchart LR
 | **Reinforcement fine-tuning / RLHF** | ✅ Có | Phản hồi/preference/reward | Cao | Căn chỉnh theo sở thích con người, tiêu chí chất lượng |
 | **Pre-training từ đầu** | ✅ (tạo mới) | Hàng TB dữ liệu | **Rất cao** (hàng triệu USD, GPU cluster) | Hiếm khi — chỉ khi cần model sở hữu hoàn toàn (Scope 5) |
 
-**Thuật ngữ fine-tuning (Task 3.3)**: **instruction tuning** (dạy làm theo chỉ dẫn), **domain adaptation**, **transfer learning**, **continuous pre-training**, **PEFT/LoRA** (chỉ train một phần nhỏ tham số — rẻ hơn full fine-tuning), **catastrophic forgetting** (quên kiến thức cũ khi fine-tune quá mạnh).  
-**Chuẩn bị dữ liệu fine-tune**: **data curation** (lọc sạch, khử trùng lặp), **governance** (quyền dùng, PII, bản quyền), **size** (đủ lớn — chất lượng quan trọng hơn số lượng), **labeling** chính xác, **representativeness** (đại diện đủ nhóm/kịch bản), RLHF cho alignment.
+**Thuật ngữ fine-tuning (Task 3.3)**: **instruction tuning** (dạy làm theo chỉ dẫn), **domain adaptation**, **transfer learning**, **PEFT/LoRA** (đóng băng trọng số gốc và gắn ma trận hạng thấp song song bên cạnh lớp self-attention — khác với Adapter layers xếp chồng lên trên; tiết kiệm lưu trữ, chi phí train và suy luận), **catastrophic forgetting** (model quên năng lực tổng quát cũ như code/suy luận khi fine-tune quá hẹp $\rightarrow$ khắc phục bằng **Data Mixing** trộn dữ liệu chung, learning rate & epoch vừa phải, và đánh giá cả tác vụ đích lẫn năng lực tổng quát).  
+**Chuẩn bị dữ liệu fine-tune**: **data curation** (lọc sạch, khử trùng lặp, tránh mẫu mâu thuẫn), **governance** (quyền dùng, PII, bản quyền), **size** (đủ lớn — chất lượng quan trọng hơn số lượng), **labeling** chính xác, **representativeness** (đại diện đủ nhóm/kịch bản), RLHF cho alignment.  
+**Giảm thiểu bias & Data Contamination**: tránh kiểm thử trên benchmark đã bị rò rỉ vào dữ liệu pre-training (**data contamination**); giảm bias sinh ảnh/văn bản bằng **Counterfactual Data Augmentation** và đối chiếu benchmark **TID** (Text-to-Image Disambiguation) / **TAB** (Text-to-Image Ambiguity Benchmark).
 
 ```mermaid
 flowchart TD
@@ -804,7 +805,7 @@ flowchart TD
 - 📖 [IAM – Identity and Access Management](./IAM_Identity_and_Access_Management.md) · [KMS & Mã Hóa](./KMS_Security_Encryption.md) · [Data Protection, Secrets & Certificates](./Security/Data_Protection_Secrets_Certificates.md)
 - 📖 [Dịch Vụ Phát Hiện & Phản Ứng Bảo Mật](./Security/Security_Detection_Response_Services.md) · [CloudWatch & CloudTrail](./CloudWatch_CloudTrail_Observability.md)
 - 📖 [AWS Well-Architected Framework](./AWS_Well_Architected_Framework.md) · [Cloud Foundations, Billing & Support](./Cloud_Foundations_Billing_Support.md)
-- 🎯 Lộ trình chứng chỉ: [AIF-C01](../Certifications/02_AIF-C01_AI_Practitioner/) · [AIB-C01](../Certifications/03_AIB-C01_AI_Business_Strategist/) · [MLA-C02](../Certifications/08_MLA-C02_Machine_Learning_Engineer_Associate/) · [AIP-C01](../Certifications/11_AIP-C01_GenAI_Developer_Professional/)
+- 🎯 Lộ trình chứng chỉ: [AIF-C01](../Certifications/02_AIF-C01_AI_Practitioner/) · [AIB-C01](../Certifications/03_AIB-C01_AI_Business_Strategist/) · [MLA-C02](../Certifications/README.md) · [AIP-C01](../Certifications/README.md)
 - ⚡ [Phản Xạ Từ Khóa Master](../KEYWORD_QUICK_SELECT/00_MASTER_REFLEX.md) · [Cập Nhật Dịch Vụ 2024–2026](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md)
 - 🗺️ [Bản Đồ Tri Thức Master](./_KNOWLEDGE_MAP.md)
 - 🌐 Nguồn chính thức: AWS Certification Exam Guides (AIF-C01 v1.2, AIB-C01), Amazon Bedrock User Guide (Guardrails, Evaluations, Service tiers, Prompt caching), Amazon SageMaker AI Developer Guide (Clarify/Model Monitor/A2I availability change, Model Cards), Amazon Bedrock AgentCore Developer Guide, AWS Responsible AI, Generative AI Security Scoping Matrix.

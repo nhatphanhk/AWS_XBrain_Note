@@ -177,6 +177,22 @@
 
 ---
 
+## Tình huống vận hành và container chuyên sâu
+
+Nguồn: [CloudOps](../AWS_Services/Development_and_Operations/CloudOps_Operations_Automation.md), [khôi phục EC2](../AWS_Services/Security/Security_Detection_Response_Services.md), [ECS/Fargate](../AWS_Services/ECS_Fargate_Containers.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao | Bẫy cần tránh |
+|---|---|---|---|
+| **"boot failure", "network configuration broken", "serial port"** | **EC2 Serial Console** | Đường console độc lập network của instance; cần account access, IAM và instance/OS hỗ trợ | Mở SG port 22 không sửa lỗi boot |
+| **"EC2 Rescue", "offline root volume repair", "Windows RDP/registry"** | **EC2Rescue / runbook phù hợp OS** | Thu log/chẩn đoán hoặc sửa offline; bảo toàn snapshot trước thao tác | Áp file cấu hình EC2Launch cũ cho mọi Windows AMI |
+| **"deleted key pair but SSH still works"** | Sửa **authorized_keys**, rà AMI/automation | Public key vẫn nằm trên OS sau khi xóa key pair khỏi EC2 console | Xóa console key pair không thu hồi SSH access |
+| **"private instance", "SSH tunnel without public IP"** | **EC2 Instance Connect Endpoint** | Cung cấp đường tunnel private, vẫn cần quyền và SG/SSH đúng | Nhầm tunnel với việc tự cấp mọi quyền OS |
+| **"automatic managed nodes without instance profile"** | **SSM DHMC** theo account/Region | Cần agent, IMDSv2 và connectivity phù hợp | Chỉ bật DHMC rồi bỏ qua agent/endpoint |
+| **"AMI no reboot", "consistent application backup"** | Quiesce/backup ứng dụng, đánh giá **No Reboot** | Không reboot giảm gián đoạn nhưng không bảo đảm application consistency | Coi snapshot máy đang ghi là backup DB nhất quán |
+| **"long bootstrap", "pre-initialized instances"** | **ASG Warm Pools + lifecycle hooks** | Giảm thời gian khởi tạo; kiểm tra image/config/health khi lấy khỏi pool | Stopped pool vẫn tốn storage; hook không chờ vô hạn |
+| **"ECS services use short names", "managed proxy metrics"** | **ECS Service Connect** | Cloud Map namespace và proxy trong task; vẫn cần routing/SG | Service Connect không tự nối mọi VPC hay mọi compute |
+| **"ECS native blue/green", "service revisions"** | **ECS deployment controller/strategy** | Tách khỏi controller CODE_DEPLOY dùng task sets/AppSpec | Không sao chép giới hạn CodeDeploy sang native ECS |
+
 ## 🚀 BẢNG CHỌN NHANH COMPUTE & CONTAINERS
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

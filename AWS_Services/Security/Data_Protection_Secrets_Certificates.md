@@ -334,7 +334,36 @@ rm -f sp.json bp.json e.txt
 | KMS XKS lỗi giải mã hàng loạt | XKS proxy hoặc HSM ngoài không phản hồi | Theo dõi metric độ trễ XKS, phương án dự phòng proxy |
 | Copy backup cross-account bị từ chối | Vault đích thiếu access policy hoặc key ở đích không cho | Sửa vault access policy và key policy |
 
-## 8. Checklist tự đánh giá
+## 8. Chữ ký artifact, mã hóa và vòng đời dữ liệu
+
+**Nguồn:** SCS · Section 07 · Lectures 169–186, 190, 196, 209, 213–216, 220; Section 09 · Lectures 259, 266.
+
+### 8.1 AWS Signer và ranh giới tin cậy khi phát hành
+
+AWS Signer tạo chữ ký để consumer kiểm tra **nguồn phát hành và tính toàn vẹn**. Quyền publish artifact, quyền dùng signing profile và quyền thay trust policy nên được tách. Chữ ký hợp lệ không khẳng định code không có lỗ hổng.
+
+- Lambda code signing configuration kiểm tra deployment ZIP/layer theo signing profile version và policy Warn/Enforce; validation xảy ra khi deploy. Code unsigned đang chạy không tự bị dừng khi thêm configuration. Cơ chế Lambda này không áp cho function đóng gói container image. [Lambda code signing](https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html)
+- Container dùng signing workflow của ECR/Signer, với Notation là đường ký/verify thủ công trong lecture; consumer/admission phải thực thi trust policy. Gắn release với **image digest**, không chỉ mutable tag. ECR hiện còn hỗ trợ managed signing; không giả định mọi consumer tự chặn image unsigned chỉ vì đã lưu signature. [ECR signing](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-signing.html)
+
+### 8.2 CloudHSM, Nitro Enclaves và dữ liệu EBS
+
+CloudHSM trực tiếp cung cấp PKCS#11/JCE/CNG cho ứng dụng và yêu cầu quản lý HSM users, HA và backup. KMS custom key store dùng CloudHSM phía sau cho loại KMS key được hỗ trợ; ứng dụng vẫn gọi KMS, chịu key policy/grant và quota KMS. CloudTrail ghi KMS API không thay toàn bộ HSM audit log của những lời gọi trực tiếp. Không mặc định mọi engine RDS/TDE đều tích hợp trực tiếp CloudHSM theo cùng một cách.
+
+Nitro Enclaves tách vùng xử lý khỏi parent instance, không có persistent storage hay network ngoài trực tiếp. Parent làm proxy; KMS attestation condition ràng buộc đo lường image/enclave được phép nhận plaintext. Enclave không tự sửa quyền rộng của parent hoặc lỗi logic ứng dụng. [Nitro Enclaves/KMS](https://docs.aws.amazon.com/enclaves/latest/user/kms.html)
+
+**EBS Data Volume Wiping:** AWS bảo đảm storage được làm sạch trước khi cấp phát lại. Không cần tự zero-fill volume chỉ để chống tenant sau đọc dữ liệu. Tuy nhiên **xóa volume không xóa snapshot, AMI hay bản copy/backup**; thực thi retention trên từng artifact. Không dùng lệnh wipe để thay quản lý vòng đời bản sao và KMS key.
+
+### 8.3 SSE-KMS multipart, secrets và TLS
+
+Upload multipart SSE-KMS cần quyền S3 thích hợp cùng `kms:GenerateDataKey` và `kms:Decrypt`, được cho phép qua key policy/IAM tương ứng. Khi PUT nhỏ thành công nhưng multipart thất bại, tìm KMS AccessDenied ở bước upload/complete. Không sao chép mô tả “mỗi part luôn có một data key riêng rồi re-encrypt toàn bộ” thành cam kết triển khai nội bộ của S3. Giữ **50 TB/object** theo [bản cập nhật](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md); multipart không phải cách vượt giới hạn object. [Quyền multipart](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)
+
+Secrets Manager rotation theo staging labels (`AWSPENDING`, `AWSCURRENT`, `AWSPREVIOUS`) phải cập nhật cả secret lẫn hệ thống đích và kiểm thử đăng nhập trước khi promote. Rotation Lambda cần đường tới secret và database; resource policy cho secret cross-account vẫn cần customer managed KMS key và quyền decrypt ở hai phía. Replication không tự tạo cơ chế failover database.
+
+ACM certificate phải ở Region của dịch vụ sử dụng, riêng viewer certificate CloudFront ở `us-east-1`. Renewal của ACM không tự triển khai mọi bản certificate đã export/import lên host ngoài tích hợp. Không giữ khẳng định cũ “ACM public certificate không thể export”: loại exportable public certificate đã có, khác certificate non-exportable. NLB **TLS listener** terminate TLS; target group TLS mã hóa chặng sau nhưng NLB không xác minh certificate target theo cách trình duyệt làm. Nếu cần TLS end-to-end do target terminate, xem TCP pass-through và điều kiện mTLS của ứng dụng. [NLB TLS](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html)
+
+Chi tiết key policy, grant và caching được đặt tại [KMS chuyên sâu](../KMS_Security_Encryption.md).
+
+## 9. Checklist tự đánh giá
 
 - [ ] Mô tả bốn bước của rotation qua Lambda và hai nguyên nhân client giữ credential cũ.
 - [ ] Đọc kết quả verify và phân biệt hostname mismatch, expiry và trust-chain failure.

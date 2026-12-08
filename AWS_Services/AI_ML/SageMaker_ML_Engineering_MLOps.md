@@ -51,9 +51,9 @@ Một training job gồm: container image (built-in, framework hoặc BYOC), inp
 
 | Vấn đề | Kỹ thuật | Ghi chú |
 |---|---|---|
-| Dataset lớn, model vừa bộ nhớ một GPU | **Data parallel**: mỗi GPU giữ bản sao model, xử lý một phần mini-batch, all-reduce gradient | SageMaker distributed data parallel library (SMDDP) tối ưu collective trên hạ tầng AWS; có thể dùng PyTorch DDP/torchrun |
-| Model quá lớn cho bộ nhớ một GPU | **Model parallel**: chia tham số/lớp/tensor giữa nhiều thiết bị; sharded data parallel giảm bộ nhớ trạng thái optimizer | SageMaker model parallelism library (SMP v2) dựa trên PyTorch FSDP |
-| Cluster dài ngày cho foundation model, cần tự phục hồi node lỗi | **SageMaker HyperPod** | Cluster bền vững, phát hiện và thay node lỗi, tiếp tục từ checkpoint |
+| **Data parallel** | **SMDDP** dùng **AllReduce** (đồng bộ gradient) và **AllGather** (đẩy giao tiếp sang CPU); hỗ trợ PyTorch DDP/`torchrun`, `mpirun`, DeepSpeed, Horovod | Luôn tận dụng tối đa **1 instance nhiều GPU** (vd `ml.p4d.24xlarge`) trước khi scale multi-node để giảm overhead mạng |
+| **Model parallel** | **SMP v2** (PyTorch FSDP): **Optimizer State Sharding**, **Activation Checkpointing** (xóa & tính lại ở backward pass — đổi compute lấy VRAM), **Activation Offloading** (GPU↔CPU) | Dùng cho model > 1B tham số không vừa 1 GPU |
+| **EFA & MiCS (1+ nghìn tỷ tham số)** | **Elastic Fabric Adapter (EFA)** (`FI_PROVIDER=efa`, `aws-ofi-nccl`) + **MiCS** (sharded data parallelism + EFA 400 Gbps trên UltraClusters + FSx for Lustre) | **Cluster Health Checks** tự kiểm tra GPU/NCCL trên `ml.p*` và tự thay node lỗi; **Training Compiler** đã ngừng phát triển (xung đột SM distributed libs) |
 
 Tăng số instance chỉ có lợi khi thời gian giao tiếp gradient không lấn át thời gian tính toán; đo throughput mẫu/giây khi scale. [Distributed training](https://docs.aws.amazon.com/sagemaker/latest/dg/distributed-training.html)
 
@@ -75,7 +75,13 @@ Tăng số instance chỉ có lợi khi thời gian giao tiếp gradient không 
 
 ### 2.3. Experiments và MLflow trên SageMaker
 
-SageMaker Experiments (bản trong Studio Classic) ghi run, parameter, metric. Hướng hiện tại là **Amazon SageMaker AI with MLflow**: tạo MLflow tracking server (hoặc serverless MLflow app theo tài liệu hiện hành), log bằng API MLflow chuẩn, đăng ký model trong MLflow Model Registry và đồng bộ sang SageMaker Model Registry. Tracking server được quản lý và tính phí theo thời gian chạy, nên dừng khi không dùng. Ghi tối thiểu: data version/manifest, code commit, image digest, hyperparameters, seed, metric validation và artifact URI. [MLflow trên SageMaker AI](https://docs.aws.amazon.com/sagemaker/latest/dg/mlflow.html)
+SageMaker Experiments (bản trong Studio Classic) ghi run, parameter, metric; **SageMaker Debugger** hiện ở **chế độ maintenance**. Hướng hiện tại là **Amazon SageMaker AI with MLflow** (tracking server/app quản lý lưu run, metrics, lineage, đồng bộ Model Registry) kết hợp **TensorBoard** (đồ thị loss, histogram trọng số, embedding projections) và **CloudWatch** (GPU/CPU/disk metrics). Nhớ tắt MLflow server khi không dùng. Ghi tối thiểu: data version/manifest, code commit, image digest, hyperparameters, seed, metric validation và artifact URI.
+
+**Chẩn đoán hội tụ khi train (Convergence Diagnostics)**:
+* **Plateau quá sớm**: learning rate quá thấp, vanishing gradient, hoặc underfitting.
+* **Dao động / phân kỳ**: learning rate quá cao hoặc batch size quá nhỏ.
+* **`NaN` / `Inf` (Exploding gradient)**: dữ liệu đầu vào **chưa chuẩn hóa (normalization)**.
+* **GPU/CPU utilization thấp**: nghẽn I/O đĩa/mạng — tăng batch size hoặc chuyển sang FastFile / FSx for Lustre.
 
 ## 3. Pipeline và lab chọn ngưỡng triển khai
 
@@ -203,12 +209,14 @@ aws sagemaker delete-model-package-group --model-package-group-name "$group"
 | **Model Monitor → CloudWatch** | Kết quả vi phạm phát metric/alarm | Alarm kích hoạt retrain pipeline hoặc thông báo on-call |
 | **ECR** | Lưu image BYOC/inference | Bật image scanning, pin image bằng digest |
 | **CloudFormation/CDK** | Hạ tầng endpoint, autoscaling, alarm dạng code | Endpoint config là bất biến, đổi model bằng cách tạo config mới rồi `UpdateEndpoint` |
+| **CI/CD cho GenAI & RAG** | Quản lý version **Prompt Management**, **AgentCore versions/aliases**, **KB configs**; tự động hóa cập nhật RAG (`StartIngestionJob`) và **GenAI Regression Testing** | Chỉ coi RAG refresh thành công sau khi **ingest xong VÀ vượt qua kiểm thử chất lượng retrieval**; chạy **held-out golden dataset** chấm bằng **LLM-as-a-judge (model họ khác)** để chặn deploy nếu tụt ngưỡng; **tách biệt mã test khỏi tầm truy cập của AI** |
 
 ### 4.2. Bảo mật tài nguyên ML (Domain 4)
 
 - **IAM execution role** của job/endpoint chỉ được đọc đúng prefix S3 và key KMS cần thiết; người dùng Studio dùng role riêng theo user profile/space. Dùng condition key như `sagemaker:VpcSubnets`, `sagemaker:VolumeKmsKey` để bắt buộc cấu hình an toàn khi tạo job.
-- **VPC mode**: job/endpoint gắn ENI vào subnet riêng; truy cập S3 qua **gateway endpoint**, gọi API SageMaker/ECR/CloudWatch qua **interface endpoint** khi không có internet.
-- **Network isolation** (`EnableNetworkIsolation`): container không gọi ra mạng, kể cả tới AWS API; SageMaker vẫn tải dữ liệu và model hộ container.
+- **VPC mode & Internet mặc định**: Notebook instance và container **mặc định bật truy cập Internet**! Để bảo mật chặt, tắt direct internet access, bật **Network Isolation** (`EnableNetworkIsolation`) và gắn **S3 Gateway Endpoint + PrivateLink Interface Endpoints** (SageMaker/ECR/CloudWatch) để container vẫn tải được dữ liệu/image mà không ra Internet.
+- **Cấu trúc Container BYO (`/opt/ml/`)**: SageMaker gắn `input/` (config, hyperparams, data channels), `code/` (script chạy qua biến môi trường **`SAGEMAKER_PROGRAM`**), `output/` (lỗi), `model/` (artifact). Container inference BYO chuẩn gồm `nginx.conf` $\rightarrow$ `wsgi.py` + Gunicorn $\rightarrow$ Flask `predictor.py` mở cổng `/ping` và `/invocations`.
+- **Resiliency đa AZ**: SageMaker chỉ phân bổ endpoint qua nhiều AZ nếu `instance_count >= 2` **và** cấu hình VPC có **$\ge 2$ subnets ở các AZ khác nhau**.
 - **Inter-container traffic encryption** cho distributed training, đổi lại có thể chậm hơn.
 - **KMS** cho volume, output S3, data capture; endpoint invocation từ client đi qua HTTPS. CloudTrail ghi lời gọi API control plane như `CreateEndpoint`, `UpdateModelPackage`.
 - **SageMaker Role Manager** và **Model Cards** hỗ trợ tạo role theo persona và ghi tài liệu model. [Security trong SageMaker AI](https://docs.aws.amazon.com/sagemaker/latest/dg/security.html)
@@ -242,7 +250,8 @@ Shadow test cho phép quan sát latency/lỗi của candidate trên traffic mẫ
 | Hàng nghìn model cùng framework (mỗi khách hàng một model), mỗi model ít được gọi | **Multi-model endpoint (MME)**: model nằm ở S3, nạp động khi request chỉ định `TargetModel` | Mỗi model một endpoint sẽ trả tiền cho rất nhiều instance nhàn rỗi; MME đánh đổi bằng cold start lần đầu nạp model |
 | Vài model khác framework, gọi riêng từng model hoặc nối thành chuỗi tiền xử lý → model | **Multi-container endpoint**: gọi trực tiếp bằng `TargetContainerHostname` hoặc serial inference pipeline | MME yêu cầu cùng container phục vụ; MCE không nạp động hàng nghìn model |
 | Nhiều model, mỗi model cần phân bổ CPU/GPU/memory và scale riêng trên cùng endpoint | **Inference components** | Production variant chỉ scale theo instance của cả variant; inference component có thể scale số bản sao từng model, có hỗ trợ scale về 0 bản sao |
-| Mô hình lớn, cần stream token | Real-time endpoint với container LMI/TGI hoặc inference component, `InvokeEndpointWithResponseStream` | Batch hoặc async không trả từng phần kết quả cho người dùng |
+| Chuỗi tiền xử lý $\rightarrow$ model $\rightarrow$ hậu xử lý tuần tự (2–15 containers) | **Inference Pipelines** (hỗ trợ SparkML serialized sang **MLeap** và scikit-learn; dùng được cho cả Real-time và Batch Transform) | Không cần gọi qua lại nhiều endpoint riêng lẻ |
+| Mô hình lớn, cần stream token & model servers | Real-time endpoint với **DJL Serving** (AWS Deep Java Library), **TorchServe**, **Triton Inference Server** hoặc inference component (`InvokeEndpointWithResponseStream`) | Batch hoặc async không trả từng phần kết quả cho người dùng |
 
 [Multi-model endpoints](https://docs.aws.amazon.com/sagemaker/latest/dg/multi-model-endpoints.html) · [Multi-container endpoints](https://docs.aws.amazon.com/sagemaker/latest/dg/multi-container-endpoints.html) · [Inference components](https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-deploy-models.html)
 
@@ -279,8 +288,8 @@ aws application-autoscaling put-scaling-policy --policy-name lab-invocations \
 | **Auto-rollback** | CloudWatch alarm (latency, lỗi 5xx, metric tùy chỉnh) vào ALARM trong baking period thì quay lại fleet cũ | Đi kèm mọi kiểu guardrail |
 | **Shadow test** | Bản sao request tới shadow variant, người dùng chỉ nhận kết quả production | Kiểm chứng latency/lỗi/hành vi trước khi phục vụ thật |
 | **Production variants A/B** | Chia traffic theo trọng số, cả hai đều trả kết quả thật | Đo tác động nghiệp vụ giữa hai model |
-| **Inference Recommender** | Default job gợi ý instance; advanced job load test theo traffic pattern và SLO latency | Chọn instance type và cấu hình autoscaling trước khi go-live |
-| **SageMaker Neo** | Biên dịch model cho phần cứng đích (cloud instance hoặc thiết bị edge) để giảm latency/bộ nhớ | Thiết bị edge hạn chế tài nguyên, hoặc cần tối ưu cho Inferentia/Graviton |
+| **Inference Recommender** | **Instance Recommendations** (~45 phút benchmark tự động qua nhiều instance type) & **Endpoint Recommendations** (~2 giờ load test theo SLO latency/throughput riêng; yêu cầu model đã ở **Model Registry**) | Chọn instance type và cấu hình autoscaling trước khi go-live |
+| **SageMaker Neo & Compression** | Biên dịch model (TensorFlow, PyTorch, ONNX, XGBoost) cho ARM/Intel/NVIDIA/Inferentia; kết hợp nén model (**Quantization** 32→16/8-bit, **Pruning**, **Distillation**) | Thiết bị edge (kèm **AWS IoT Greengrass**) hoặc tối ưu latency/bộ nhớ trên cloud |
 
 Cấu hình guardrail nằm trong `DeploymentConfig` của `UpdateEndpoint`: `BlueGreenUpdatePolicy.TrafficRoutingConfiguration.Type` = `ALL_AT_ONCE | CANARY | LINEAR`, `TerminationWaitInSeconds` (baking) và `AutoRollbackConfiguration.Alarms`. [Deployment guardrails](https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails.html) · [Shadow tests](https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html) · [Inference Recommender](https://docs.aws.amazon.com/sagemaker/latest/dg/inference-recommender.html) · [Neo](https://docs.aws.amazon.com/sagemaker/latest/dg/neo.html)
 

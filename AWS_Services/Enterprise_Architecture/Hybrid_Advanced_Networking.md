@@ -349,7 +349,29 @@ Hai analyzer làm việc trên mô hình cấu hình trong phạm vi được h�
 | DNS hybrid trả SERVFAIL | Rule forward vòng, outbound endpoint không có route tới DNS on-prem | Kiểm tra Resolver query logs, route và SG port 53 TCP/UDP |
 | IPAM báo CIDR overlapping | VPC tạo ngoài pool | Gán VPC mới qua pool, đánh giá re-IP hoặc NAT |
 
-## 8. Checklist tự kiểm tra
+## 8. IPAM và các ranh giới kết nối từ SAP
+
+**Nguồn:** SAP · Section 15 · Lectures 172, 174–175, 178–179; Section 07 · Lecture 099.
+
+### 8.1 Quy hoạch CIDR nhiều account/Region với VPC IPAM
+
+IPAM **scope** tách không gian địa chỉ, **pool** giữ CIDR và phân bổ cho child pools/resource; pool regional cần locale phù hợp. Ví dụ trong private scope, dành `10.0.0.0/8` cho tổ chức, chia pool theo Region rồi môi trường, cuối cùng allocate VPC CIDR từ pool được chia sẻ qua RAM. Đặt allocation rules (netmask/tag) và theo dõi utilization/compliance; kiểm soát quyền tạo VPC ngoài pool để quy hoạch có hiệu lực.
+
+IPAM giúp phát hiện overlap/không tuân thủ, không tự renumber VPC đã có. Scope riêng có thể chứa không gian trùng cho mạng không nối nhau; khi merger/hybrid muốn kết nối, vẫn phải xử lý overlap bằng renumber hoặc mô hình dịch vụ/NAT thích hợp. Discovery/import allocation không tương đương triển khai route.
+
+### 8.2 Transit Gateway: association khác propagation
+
+Attachment **associate** với route table dùng tra cứu traffic **đi vào TGW từ attachment đó**; **propagate** quảng bá route của attachment vào các bảng được chọn. Muốn prod và nonprod cùng đi inspection mà không đi trực tiếp nhau, vẽ bảng route cho từng ingress và cả đường về; propagation tất cả vào một bảng dễ phá segmentation. Blackhole route dùng loại đường đã xác định, không thay firewall kiểm tra payload.
+
+TGW peering có route tĩnh cho đường qua peer, không tự truyền mọi route transitively giữa TGW. Multicast dùng multicast domain và điều kiện instance/attachment/Region riêng; không đồng nhất với unicast routing và không suy rộng qua DX/VPN/peering. Centralized inspection cần đối xứng, appliance mode khi phù hợp và capacity/cost của mỗi hop. [TGW route tables](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html) · [Multicast](https://docs.aws.amazon.com/vpc/latest/tgw/how-multicast-works.html)
+
+### 8.3 PrivateLink, Lattice và xử lý extreme rates
+
+PrivateLink cung cấp truy cập **dịch vụ cụ thể** qua endpoint, không mở routing mọi mạng của producer; hữu ích khi CIDR trùng. VPC Lattice cung cấp service network, discovery/routing, auth policy và observability cho nhiều compute/account; không phải VPN hay full network connectivity. PrivateLink cross-Region đã có theo [bản cập nhật](../../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md), nên không giữ mệnh đề cũ “chỉ cùng Region” như giới hạn tuyệt đối.
+
+Handling Extreme Rates: cache phía client/CloudFront cho nội dung hợp lệ để cache; ElastiCache/DAX giảm read pressure theo workload; SQS buffer burst khi chấp nhận xử lý async. Rate limit/backpressure bảo vệ downstream. Buffer không tăng tốc độ xử lý vô hạn: đo age/backlog và scale consumer theo bottleneck; cache key phải chứa tenant/auth context khi cần để tránh lộ dữ liệu. Quota API Gateway/ALB/DB phải được kiểm chứng theo account/Region, không dùng số trong lecture làm cam kết capacity.
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Dự đoán bảng nào sẽ thay đổi nếu bật propagation A vào From-A thay vì From-B.
 - [ ] Phác thảo failover khi cả điểm DX chính mất điện và chỉ ra một giả định cần đo trong thử nghiệm.

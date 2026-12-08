@@ -182,6 +182,21 @@ Khả năng chịu lỗi:
 
 ---
 
+## Tình huống ghi đồng thời, phân trang và dữ liệu phân tích
+
+Nguồn: [DynamoDB](../AWS_Services/DynamoDB_NoSQL_Databases.md), [CloudOps/Redis](../AWS_Services/Development_and_Operations/CloudOps_Operations_Automation.md), [Redshift](../AWS_Services/Data_Engineering/Redshift_Data_Warehouse_DeepDive.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Vì sao | Bẫy cần tránh |
+|---|---|---|---|
+| **"create only if absent", "duplicate business request"** | **Conditional write**, idempotency key | Điều kiện được đánh giá cùng write | Read-then-write riêng có race condition |
+| **"item changed since read", "version conflict"** | **Optimistic locking** bằng version condition | Chỉ update nếu version kỳ vọng vẫn đúng | Retry mù bằng giá trị cũ tiếp tục conflict hoặc ghi sai |
+| **"atomic counter", "timeout then retry"** | Atomic increment + dedupe/transaction theo nghiệp vụ | Atomicity tránh lost update; idempotency tránh cộng lại | Atomic không có nghĩa exactly-once |
+| **"filter/projection to reduce RCU"** | Thiết kế key/index thay vì chỉ filter/projection | Filter sau đọc; projection giảm response, không giảm capacity của item đã đọc | Ít dòng/cột trả về không chứng minh ít RCU |
+| **"empty Query page", "LastEvaluatedKey present"** | Tiếp tục **ExclusiveStartKey** | Trang có thể hết dữ liệu trả về sau filter nhưng chưa hết dữ liệu nguồn | Dừng ngay khi Items rỗng |
+| **"DynamoDB metadata with S3 blobs"** | Pointer + pending/ready state, retry/cleanup | Không có transaction chung giữa item và object | Item tồn tại không bảo đảm object đã upload thành công |
+| **"Redis writes bottleneck", "add read replicas"** | Xét cluster mode/sharding và hot key | Replica chủ yếu giúp read/HA; nhiều shard không chia một key tùy ý | Thêm replica để giải quyết mọi write bottleneck |
+| **"Redshift primary key", "duplicates after replay"** | Staging/load tracking và kiểm định uniqueness | Constraint có vai trò optimizer, không nên dùng như cưỡng chế OLTP | Tưởng khai báo PK sẽ tự chặn mọi duplicate load |
+
 ## 🚀 BẢNG CHỌN NHANH DATABASE
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

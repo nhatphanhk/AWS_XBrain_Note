@@ -105,6 +105,20 @@ Quy tắc 12: Dùng Public IP thay vì Private IP giữa 2 EC2 cùng AZ ──> 
 
 ---
 
+## Chi phí AI và quyết định đầu tư theo giá trị
+
+Nguồn: [AI Business Strategy](../AWS_Services/AI_Business_Strategy_Value.md), [GenAI](../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md), [Cost/architecture](../AWS_Services/Cost_Optimization_Database_Migration.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Móc nhớ | Bẫy cần tránh |
+|---|---|---|---|
+| **"Rules Before AI", "deterministic policy"** | Rule-based workflow khi quy tắc ổn định/chính xác | Khối lượng lớn không tự tạo nhu cầu AI | Chọn GenAI chỉ vì có nhiều hệ thống tích hợp |
+| **"CozyCo pilot", "scale or pause"** | Baseline, metric, owner, ngưỡng quyết định và bằng chứng | Case study nối lợi ích, chi phí và rủi ro | Demo đẹp không đủ bằng chứng scale |
+| **"attribution", "incremental value"** | Tách phần cải thiện do AI khỏi thay đổi khác | So với đối chứng/baseline phù hợp | Gán toàn bộ tăng trưởng doanh thu cho model |
+| **"TCO", "cost per successful outcome"** | Token/infra + integration, human review, vận hành, rework | Mẫu số là outcome đạt chất lượng | Chỉ so giá một lượt gọi hoặc bỏ chi phí người kiểm duyệt |
+| **"AI portfolio", "capability gaps"** | Ưu tiên theo giá trị, feasibility, rủi ro và khả năng tổ chức | Dữ liệu/skills/process là dependency đầu tư | Nhiều pilot không đồng nghĩa portfolio tạo giá trị |
+| **"semantic cache", "cheaper model routing"** | Cache/routing khi quality và tenant context cho phép | Đo hit rate, latency và chất lượng sau thay đổi | Cache sai ACL hoặc model rẻ hơn nhưng tăng retry/rework |
+| **"CUR / Cost Categories", "shared platform cost"** | Allocation rules, tags/mapping và kỳ billing thống nhất | Chọn cùng amortization/currency để so | CUR không tự biết business owner nếu thiếu dữ liệu mapping |
+
 ## 🚀 BẢNG CHỌN NHANH COST MANAGEMENT
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

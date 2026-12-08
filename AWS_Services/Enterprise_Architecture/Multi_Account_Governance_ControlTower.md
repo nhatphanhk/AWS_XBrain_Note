@@ -297,7 +297,34 @@ aws controltower list-enabled-controls --target-identifier arn:aws:organizations
 
 Thay ID ví dụ bằng ID thật. Kết hợp CloudTrail event `errorCode=AccessDenied`: thông báo lỗi của nhiều dịch vụ ghi rõ loại policy chặn (ví dụ “explicit deny in a service control policy” hoặc “resource control policy”), giúp khoanh vùng nhanh. [Access denied messages](https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html)
 
-## 8. Checklist tự kiểm tra
+## 8. Identity protocols, policy families và cộng tác dữ liệu từ SAP
+
+**Nguồn:** SAP · Sections 03, 12–13, 17 · Lecture 008 và 208; chuỗi Organizations/Control Tower/Cost.
+
+### 8.1 Giao thức nào nằm ở bước nào?
+
+| Chuẩn | Dữ liệu/luồng | Giải quyết | Không tự cung cấp |
+|---|---|---|---|
+| SAML 2.0 | Signed XML assertion từ IdP sang service provider | Workforce federation/SSO, như đăng nhập qua Identity Center | Tự động tạo/xóa user/group directory |
+| SCIM | API provisioning user/group | Đồng bộ lifecycle danh tính từ IdP | Authentication token để gọi AWS API |
+| OAuth 2.0 | Access token theo grant và scopes | Delegated authorization cho API | Giao thức xác thực người dùng chuẩn chỉ bằng access token |
+| OIDC | Identity layer trên OAuth, ID token có claims | Sign-in/federation cho web/mobile/workload theo cấu hình | Quyền IAM hoặc quyền dữ liệu nếu chưa có mapping/policy |
+
+Ví dụ external IdP cho workforce: SCIM đồng bộ user/group, SAML xác thực đăng nhập, permission sets ánh xạ quyền account; AWS API dùng STS credentials. Không lấy ID token gọi SigV4 API trực tiếp. Disable user ở IdP cần xét cả session/token đang tồn tại và thời gian revoke/expiry.
+
+### 8.2 Chọn policy theo đối tượng quản trị
+
+SCP đặt trần principal trong member account, RCP đặt trần resource của dịch vụ hỗ trợ; cả hai không tự cấp quyền. Tag policy chuẩn hóa key/value và compliance theo hỗ trợ, không mặc định ép mọi resource luôn có tag. Backup policy quy định kế hoạch backup nhiều account, cần IAM/service prerequisites và kiểm chứng recovery points. AI services opt-out policy quản lý việc sử dụng nội dung cho cải tiến dịch vụ theo phạm vi hỗ trợ, không thay retention, data residency hoặc quyền dùng data.
+
+Control Tower kết hợp preventive/detective/proactive controls theo từng cơ chế, với phạm vi OU/Region/resource cụ thể. Đăng ký OU không có nghĩa mọi loại resource đã được control hỗ trợ; account vending còn cần baseline logging, identity, budgets và ownership. Không gỡ/sửa resource do landing zone quản lý như tài nguyên standalone khi troubleshooting.
+
+CUR/Data Exports đưa dữ liệu chi phí chi tiết vào phân tích; Cost Categories nhóm theo business rules, còn tags phải được chuẩn hóa/kích hoạt phù hợp. CUR không tự biết “business owner” nếu thiếu mapping; chi phí shared services, network và discounts cần quy tắc phân bổ. Đối chiếu cùng kỳ billing, currency và amortization trước khi so sánh account.
+
+### 8.3 AWS Clean Rooms
+
+Collaboration chỉ định thành viên và quyền query/nhận kết quả; configured tables tham chiếu nguồn dữ liệu và **analysis rules** quyết định cột, phép phân tích và output được phép. Không cần sao chép toàn bộ raw data cho đối tác để họ tự SQL. Tuy nhiên không khẳng định “Clean Rooms không bao giờ trả row-level”: **list analysis rule** có thể xuất danh sách overlap theo quyền đã cấu hình; aggregation/custom có kiểm soát khác. Đánh giá minimum aggregation, query templates và nguy cơ suy luận từ nhiều query. [Analysis rules](https://docs.aws.amazon.com/clean-rooms/latest/userguide/analysis-rules.html) · [List rules](https://docs.aws.amazon.com/clean-rooms/latest/userguide/analysis-rules-list.html)
+
+## 9. Checklist tự kiểm tra
 
 - [ ] Vẽ lại luồng một account từ yêu cầu Git tới lúc có bằng chứng log đầu tiên.
 - [ ] Với yêu cầu cấm truy cập bucket từ bên ngoài tổ chức, xác định chủ sở hữu, dịch vụ được hỗ trợ và các principal hợp lệ cần xét.

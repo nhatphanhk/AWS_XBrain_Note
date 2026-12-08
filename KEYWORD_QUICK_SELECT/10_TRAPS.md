@@ -485,6 +485,30 @@
 
 ---
 
+## Bẫy từ các chuyên đề Security, DevOps, Data và AI
+
+Nguồn đối chiếu: [Knowledge Map](../AWS_Services/_KNOWLEDGE_MAP.md). Mỗi cặp dưới đây giữ điều kiện áp dụng thay vì dùng quy tắc tuyệt đối.
+
+| Phương án dễ chọn nhầm | Vì sao chưa đủ / sai điều kiện | Cách phân biệt đúng |
+|---|---|---|
+| **Sửa trust policy để hủy mọi STS session cũ** | Trust ảnh hưởng assume mới | Deny theo TokenIssueTime cho phiên cũ, đồng thời chặn phát hành mới |
+| **Root bỏ qua mọi S3 Deny** | Ngoại lệ bucket policy có phạm vi API cụ thể | Xem bucket owner, loại bucket, Organizations/endpoint policy |
+| **ForAllValues tự bắt buộc tag key phải hiện diện** | Tập thiếu/rỗng có thể làm điều kiện đúng | Null: false trên cùng key; RequestTag để bắt buộc từng tag |
+| **Grant KMS luôn tự hết hạn vì là quyền tạm** | Grant không có TTL tự động | Quản lý revoke/retire và lifecycle riêng |
+| **Xóa EC2 key pair console là thu hồi SSH** | authorized_keys trên OS còn nguyên | Sửa key ở OS và cả AMI/automation |
+| **Mọi CloudFormation signal cần WaitCondition** | CreationPolicy/UpdatePolicy có cơ chế signal riêng | Xem resource thực sự đang chờ và endpoint cần tới |
+| **Custom resource Lambda chỉ cần return success** | Phải gửi response theo ResponseURL protocol | Stable PhysicalResourceId, idempotent events và response hợp lệ |
+| **CodeDeploy rollback tự đảo DB migration** | Artifact rollback không tự undo dữ liệu | Backward-compatible schema/compensation và thử hai version |
+| **DynamoDB filter/projection luôn giảm RCU** | Capacity theo dữ liệu đọc, filter chạy sau read | Key/index đúng và đo ConsumedCapacity |
+| **Glue bookmark đồng nghĩa target exactly-once** | Source progress khác target commit | Idempotent sink, staging/upsert và backfill strategy |
+| **DQDL ROW/COLUMN chỉ khác short-circuit** | Khác phạm vi kết hợp rule | ROW cho từng dòng khi rule hỗ trợ; COLUMN kết hợp outcome |
+| **KCL ExpiredIteratorException luôn thiếu WCU** | Có nhiều đường làm iterator hết hạn | Logs, consumer speed, iterator age và lease/checkpoint metrics |
+| **PRE_FILTER đọc vượt quyền RLS** | Analysis order khác security scope của dataset | Tính trong dữ liệu được phép thấy |
+| **Salt/hash luôn biến PII thành anonymous** | Dữ liệu phụ/đầu vào đoán được còn khả năng tái định danh | Đánh giá utility, mapping, quyền và retention |
+| **Guardrails thay tenant ACL cho RAG/tool** | Kiểm soát nội dung khác authorization | Enforce ACL/retrieval filter và quyền tool ngoài model |
+| **Clean Rooms không bao giờ trả row-level output** | List rule có thể cho overlap rows | Xem analysis rule, quyền query và quyền nhận kết quả |
+| **Pilot có ROI dương nên scale ngay** | Có thể thiếu attribution, quality/risk hoặc capacity vận hành | Xem baseline, TCO, owner và exit criteria; đối chiếu CozyCo |
+
 ## 📌 MASTER CHECKLIST — Trước Khi Nhấn Submit (40 Quy Tắc Vàng)
 
 ```
@@ -525,7 +549,7 @@
 □ Scale EC2 theo SQS backlog    → ApproximateNumberOfMessagesVisible / Instances
 □ Chạy batch job dài > 15 phút  → AWS Batch hoặc ECS Fargate (Lambda bị giới hạn 15m)
 □ API Gateway timeout           → 29 giây mặc định (vượt quá → async SQS/Step Functions; REST Regional/Private xin tăng được)
-□ SQS / Lambda async payload    → 1 MiB (đề cũ ghi 256 KB) — lớn hơn → S3 + pointer
+□ SQS 1 MiB / Lambda async 1 MB → lớn hơn giới hạn tương ứng: S3 + pointer
 □ DynamoDB item lớn > 400 KB    → Lưu S3, DynamoDB chỉ lưu pointer/metadata
 □ Phục hồi máy chủ EC2 lỗi HW   → CloudWatch Alarm + EC2 Recover (giữ nguyên IP, EBS)
 □ Shell EC2 không mở port 22    → SSM Session Manager (không cần Bastion)

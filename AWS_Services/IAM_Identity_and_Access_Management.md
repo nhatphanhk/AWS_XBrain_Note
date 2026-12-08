@@ -711,7 +711,43 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Condition operators và lỗi thu hồi quyền từ SCS
+
+**Nguồn:** Security Specialty · Section 06 · Lectures 124–149, 164–166. Phần liên kết danh tính và khôi phục S3: [Identity nâng cao](Security/Identity_Federation_Access_Control_Advanced.md).
+
+### 8.1 Đọc condition theo kiểu dữ liệu của context key
+
+| Operator/key | Cách hiểu | Sai lầm thường gặp |
+|---|---|---|
+| `StringLike` | Wildcard `*`/`?` trên chuỗi | Dùng để kiểm tra CIDR thay cho `IpAddress` |
+| `ForAnyValue:StringEquals` | Có ít nhất một giá trị request khớp tập policy | Dùng set operator cho key chỉ có một giá trị |
+| `ForAllValues:StringEquals` | Tất cả giá trị request nằm trong tập cho phép | Request không có key cũng có thể khớp; thêm `Null: false` trên **cùng key** nếu bắt buộc hiện diện |
+| `Null` | `true`: key thiếu/null; `false`: hiện diện | Nhầm với kiểm tra literal chuỗi `"null"` |
+| `aws:PrincipalOrgID` | Tổ chức của principal | Không tự kiểm tra vị trí tài nguyên; service principal có thể cần ngoại lệ |
+| `aws:SourceIp` | IP request trực tiếp tới dịch vụ | Request qua VPC endpoint/service-to-service có context khác; xét `SourceVpce`, `VpcSourceIp`, `ViaAWSService` theo luồng |
+| `aws:RequestedRegion` | Region endpoint được gọi | Không bảo đảm mọi tác động/replica đều ở Region đó; cần ngoại lệ cho dịch vụ global |
+| `aws:ResourceTag/<key>` | Thuộc tính resource khi action hỗ trợ key này | Không ép tagging lúc tạo; cần `RequestTag`, `TagKeys` và quyền sửa tag phù hợp |
+
+Ví dụ fragment Condition chỉ chấp nhận request có tag keys trong allowlist và có key đó:
+
+```json
+{
+  "ForAllValues:StringEquals": {"aws:TagKeys": ["Project", "Owner"]},
+  "Null": {"aws:TagKeys": "false"}
+}
+```
+
+Fragment trên **không bắt buộc cả Project và Owner đều có mặt**; muốn ép từng tag phải kiểm tra từng `aws:RequestTag/...`. Tag key trong `aws:TagKeys` phân biệt hoa/thường; Deny bảo vệ tag khỏi sửa cần xét biến thể casing, ví dụ `ForAnyValue:StringEqualsIgnoreCase`. [Set operators](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-single-vs-multi-valued-context-keys.html)
+
+### 8.2 Principal nào được resource policy cấp quyền?
+
+Trong cùng account, grant trực tiếp cho IAM user ARN có ngoại lệ với implicit deny của identity policy/boundary; grant cho IAM role ARN vẫn chịu boundary/session policy. Grant trực tiếp cho **role session ARN** có quy tắc khác grant cho role. Không rút gọn thành “boundary chặn mọi resource policy”. Explicit Deny áp dụng vẫn chặn; cross-account phải xét cả phía caller lẫn resource, SCP/RCP khi áp dụng. [Chi tiết policy evaluation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html)
+
+`sts:ExternalId` chống confused deputy khi bên thứ ba assume role cho nhiều khách; bên thứ ba cấp external ID riêng cho từng khách, đồng thời trust policy vẫn giới hạn principal của họ. External ID không phải mật khẩu hay giải pháp MFA. Với AWS service principal, dùng `aws:SourceArn`/`aws:SourceAccount` khi dịch vụ hỗ trợ thay vì sao chép external ID vào mọi trust policy.
+
+Thu hồi role session dùng explicit Deny cho `aws:TokenIssueTime` trước mốc UTC, đồng thời khóa đường phát hành session mới. **Sửa/xóa trust policy không tự vô hiệu STS session đã cấp**. IMDSv2 dùng token lấy bằng PUT để đọc metadata; bắt buộc token giảm một số kiểu SSRF, nhưng mã đã chạy trên instance vẫn có thể dùng role nếu được phép. Chặn quyền quá rộng ở execution role và kiểm soát container hop limit theo kiến trúc, không dựa riêng IMDSv2.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Quản Trị Định Danh AWS (Golden Rules)
 1. **Khóa chặt tài khoản Root**: Luôn bảo vệ bằng Hardware MFA (FIDO2) với tối đa 8 thiết bị dự phòng và không tạo Access Key cho Root (`CM-PT4 Q28`).

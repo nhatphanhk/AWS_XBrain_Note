@@ -1,6 +1,7 @@
-# 📘 Bộ Từ Điển Thuật Ngữ & Cẩm Nang Giải Mã Đề Thi AWS SAA-C03 (Exam Vocabulary & Keyword Playbook)
+# 📘 Bộ Từ Điển Thuật Ngữ & Cẩm Nang Giải Mã Đề Thi AWS (Exam Vocabulary & Keyword Playbook)
 
-> **Mục tiêu**: Cung cấp từ điển thuật ngữ chuyên biệt và bộ quy tắc giải mã từ khóa (Keyword Clues) trong các đề thi AWS Certified Solutions Architect - Associate (**SAA-C03**).  
+> **Mục tiêu**: Dùng SAA-C03 làm nền, mở rộng từ vựng theo [lộ trình chuyên đề AWS](./AWS_Services/README.md) cho Developer, CloudOps, DevOps, Data, AI/ML, Solutions Architect Professional và Security. Đọc cụm từ cùng điều kiện của tình huống, không coi một keyword là đáp án đúng trong mọi trường hợp.
+> **Nguồn bổ sung**: [AWS_Services](./AWS_Services/README.md), gồm cơ chế, ngoại lệ và tình huống chuyên sâu; phần 8 dẫn tới các chuyên đề tương ứng. Số liệu/trạng thái cũ được đối chiếu với [bản cập nhật dịch vụ](./KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md).
 > **Nguồn trích xuất thực chứng**: Tổng hợp và chuẩn hóa trực tiếp từ **1,129+ câu hỏi thực chiến** qua 18 bộ đề thi thực hành chuyên sâu:
 > - **Cloud Mentor (PT1 đến PT6)**: 390 câu hỏi tình huống chuyên sâu.
 > - **Udemy Stephane Maarek (PT1, PT2, PT3, PT4, PT6)**: 325 câu hỏi chuẩn hóa cấu trúc đề thi AWS.
@@ -18,6 +19,7 @@
 5. [Phần 5: Từ Điển Thuật Ngữ Anh - Việt Chuyên Biệt Cho Đề Thi (A-Z Exam Vocabulary with Exam Scenarios)](#phần-5-từ-điển-thuật-ngữ-anh---việt-chuyên-biệt-cho-đề-thi)
 6. [Phần 6: Chiến Lược Đọc Đề & Kỹ Thuật Loại Trừ 4 Bước (4-Step Question Breakdown & Elimination Strategy)](#phần-6-chiến-lược-đọc-đề--kỹ-thuật-loại-trừ-4-bước)
 7. [Phần 7. Từ vựng theo tình huống thực hành](#phần-7-từ-vựng-theo-tình-huống-thực-hành)
+8. [Phần 8: Từ vựng chuyên sâu theo AWS_Services](#phần-8-từ-vựng-chuyên-sâu-theo-aws_services)
 
 ---
 
@@ -49,7 +51,7 @@ flowchart TD
 | Cụm từ khóa trong đề (Keyword Phrase) | Ý nghĩa bản chất | Xu hướng đáp án ĐÚNG (Target Solution) | Xu hướng đáp án SAI (Distractor / Anti-pattern) |
 | :--- | :--- | :--- | :--- |
 | **MOST cost-effective**<br>**LOWEST cost**<br>**Minimize overall costs** | Chi phí tổng thể hàng tháng thấp nhất (tính cả phí lưu trữ, phí truy xuất, phí tính toán và phí mạng). | • **Workload gián đoạn / dev test**: Aurora Serverless v2, Spot Instances, On-Demand DynamoDB.<br>• **Workload ổn định 24/7**: Compute Savings Plans, Reserved Instances.<br>• **Lưu trữ cấu hình / biến môi trường**: AWS Systems Manager Parameter Store (Standard tier miễn phí $0.00).<br>• **Traffic IPv6 ra Internet**: Egress-Only Internet Gateway (miễn phí) thay vì NAT Gateway ($0.045/giờ + data). | • Duy trì máy ảo On-Demand chạy 24/7 cho môi trường dev/test chỉ dùng vài giờ/ngày.<br>• Sử dụng AWS Secrets Manager khi chỉ cần lưu biến cấu hình không xoay vòng ($0.40/secret/tháng).<br>• Chọn S3 Standard-IA cho dữ liệu tạm xóa sau < 30 ngày (bị phạt 30 ngày tối thiểu).<br>• Cấu hình Provisioned IOPS (io2) khi gp3 hoặc Instance Store đã đủ đáp ứng yêu cầu. |
-| **Intermittent usage**<br>**Spiky workloads**<br>**Unpredictable traffic** | Lưu lượng truy cập không đều đặn, có đợt tăng vọt đột ngột rồi giảm về 0, không dự đoán được trước. | • **Amazon Aurora Serverless v2** (scale theo ACU tức thì từ 0.5 đến 128 ACUs).<br>• **Amazon DynamoDB On-Demand capacity mode**.<br>• **AWS Lambda** (tính tiền theo ms chạy thực tế). | • Provisioned RDS instance chạy liên tục gây lãng phí dung lượng nhàn rỗi.<br>• DynamoDB Provisioned capacity mode (bị bóp nghẹt hoặc cấp thừa gây tốn kém). |
+| **Intermittent usage**<br>**Spiky workloads**<br>**Unpredictable traffic** | Lưu lượng truy cập không đều đặn, có đợt tăng vọt đột ngột rồi giảm về 0, không dự đoán được trước. | • **Amazon Aurora Serverless v2** (scale ACU theo tải; khả năng 0 ACU và trần 256/384 ACU tùy engine/version).<br>• **Amazon DynamoDB On-Demand capacity mode**.<br>• **AWS Lambda** (tính tiền theo ms chạy thực tế). | • Provisioned RDS instance chạy liên tục gây lãng phí dung lượng nhàn rỗi.<br>• DynamoDB Provisioned capacity mode (bị bóp nghẹt hoặc cấp thừa gây tốn kém). |
 | **Predictable workload**<br>**Off-peak batch window** | Lưu lượng tải tăng giảm theo khung giờ cố định và lặp lại chính xác mỗi ngày. | • **EC2 Auto Scaling Scheduled Scaling** (chủ động bật máy trước giờ cao điểm).<br>• **On-Demand Capacity Reservations (ODCR)** (đảm bảo chắc chắn có dung lượng compute trong AZ cụ thể).<br>• **Savings Plans / Reserved Instances** cho mức tải nền tối thiểu (baseline). | • Dynamic Target Tracking Scaling (phải chờ metric CPU tăng mới bắt đầu scale, gây trễ vài phút ban đầu).<br>• Sử dụng On-Demand thuần túy không cam kết gây lãng phí chi phí. |
 
 ### 1.3. Nhóm Tiêu Chí Khả Dụng & Kiên Cường (Availability & Resilience)
@@ -93,19 +95,19 @@ flowchart LR
     B -->|Custom script / Cron on EC2| Trap1[❌ LOẠI: Tốn công vận hành khi có DLM / Backup / Lake Formation]
     B -->|VPC Peering cho overlapping CIDRs| Trap2[❌ LOẠI: Bất khả thi kỹ thuật, phải dùng PrivateLink]
     B -->|Disable versioning + Object Lock| Trap3[❌ LOẠI: Sai tiên quyết, Object Lock bắt buộc bật Versioning]
-    B -->|NAT Gateway cho IPv6| Trap4[❌ LOẠI: NAT GW chỉ IPv4, IPv6 phải dùng Egress-Only IGW]
+    B -->|IPv6 native ra Internet| Trap4["IPv6 tới IPv6: Egress-Only IGW; tới IPv4: xét DNS64 và NAT64"]
     B -->|EBS Multi-Attach đa AZ| Trap5[❌ LOẠI: EBS là Single-AZ, Multi-Attach chỉ trong cùng 1 AZ]
     B -->|RDS Read Replica cho failover tức thì| Trap6[❌ LOẠI: Read Replica là bất đồng bộ, Multi-AZ mới đồng bộ]
     B -->|S3 Glacier Select| Trap7[❌ LOẠI: Tính năng đã deprecated / retired]
 ```
 
-### Bảng 2.1: Tổng Hợp 20 Bẫy Thi Kinh Điển (The 20 Deadly Exam Traps)
+### Bảng 2.1: Tổng Hợp Bẫy Thi Kinh Điển (Exam Traps)
 
 | # | Phương án bẫy (Distractor Trap) | Tại sao SAI về bản chất kiến trúc? | Giải pháp ĐÚNG tương ứng | Đề thi thực chứng |
 | :---: | :--- | :--- | :--- | :---: |
 | **1** | *"Thiết lập VPC Peering giữa 2 VPC có dải IP trùng nhau (Overlapping CIDRs)"* | VPC Peering và Transit Gateway hoàn toàn KHÔNG hỗ trợ định tuyến gói tin giữa 2 dải CIDR trùng lặp IP. | Sử dụng **AWS PrivateLink** (giao tiếp qua Interface Endpoint ENI độc lập CIDR). | CM-PT1 Q02 |
 | **2** | *"Tắt Versioning rồi cấu hình S3 Object Lock"* | S3 Object Lock bắt buộc bucket phải bật S3 Versioning trước mới có thể kích hoạt được. | Bật Versioning trước $\rightarrow$ Kích hoạt S3 Object Lock. | CM-PT1 Q01 |
-| **3** | *"Dùng NAT Gateway để cho phép EC2 IPv6 ra Internet an toàn"* | NAT Gateway chỉ hoạt động cho giao thức IPv4. Không hỗ trợ địa chỉ IPv6. | Sử dụng **Egress-Only Internet Gateway** (miễn phí, outbound-only IPv6). | CM-PT1 Q33, TD-Set1 Q57 |
+| **3** | *"Dùng NAT Gateway thay Egress-Only IGW cho outbound IPv6 → IPv6"* | Luồng IPv6 native không cần NAT; không suy rộng thành NAT Gateway tuyệt đối không hỗ trợ IPv6. | **Egress-Only Internet Gateway** cho IPv6 native outbound-only; **DNS64 + NAT64** khi IPv6-only gọi đích IPv4. | CM-PT1 Q33, TD-Set1 Q57; [VPC](./AWS_Services/VPC_Networking.md) |
 | **4** | *"Gắn chung 1 ổ đĩa EBS gp3 vào nhiều EC2 instance ở các AZ khác nhau"* | Ổ đĩa EBS về mặt vật lý bị giới hạn trong duy nhất **1 Availability Zone**. Không thể mount xuyên AZ. | Sử dụng **Amazon EFS** (hỗ trợ mount đồng thời trên hàng trăm EC2 xuyên Multi-AZ). | CM-PT2 Q01, TD-Set1 Q07 |
 | **5** | *"Viết script Lambda tùy chỉnh kích hoạt bởi EventBridge cron để chụp snapshot"* | Tốn công viết code, test và bảo trì trong khi AWS đã cung cấp dịch vụ quản lý vòng đời bản chụp chuyên dụng. | Sử dụng **Amazon Data Lifecycle Manager (DLM)** hoặc **AWS Backup**. | CM-PT1 Q65, CM-PT3 Q41 |
 | **6** | *"Tạo Bastion Host trong Public Subnet mở cổng SSH 22 ra Internet"* | Mở cổng SSH 22 ra Internet công cộng là rủi ro bảo mật lớn (bị quét brute-force) và tốn chi phí quản lý máy chủ. | Sử dụng **AWS Systems Manager Session Manager** (không cần mở cổng inbound, không cần public IP). | CM-PT1 Q19, TD-Set6 Q54 |
@@ -660,7 +662,7 @@ Dưới đây là bảng giải nghĩa chi tiết hơn 90 thuật ngữ cốt l�
   - **1. Backup and Restore (Sao lưu & Khôi phục)**: RPO tính bằng giờ, RTO tính bằng ngày/24h+. Dữ liệu được sao lưu định kỳ lên S3/Glacier; khi thảm họa xảy ra mới bắt đầu tạo hạ tầng mới từ bản sao lưu. Chi phí rẻ nhất ($).
   - **2. Pilot Light (Ngọn lửa mồi)**: RPO tính bằng phút, RTO tính bằng hàng chục phút. Dữ liệu cốt lõi (Database) luôn chạy và được nhân bản liên tục sang Region dự phòng; toàn bộ máy chủ tính toán (EC2) **hoàn toàn TẮT (0 instance)**, chỉ lưu AMIs và CloudFormation templates sẵn sàng khởi động khi thảm họa. Chi phí thấp ($$).
   - **3. Warm Standby (Dự phòng ấm)**: RPO tính bằng giây, RTO tính bằng phút. Một phiên bản thu nhỏ (**scaled-down fleet**) nhưng hoạt động đầy đủ 24/7 của toàn bộ hệ thống được duy trì tại Region dự phòng. Khi thảm họa xảy ra, hệ thống tự động scale up số lượng máy chủ để gánh toàn bộ lưu lượng sản xuất. Chi phí trung bình ($$$).
-  - **4. Multi-Region Multi-Active (Đa vùng đồng thời)**: RPO gần bằng 0, RTO tính bằng giây. Hệ thống chạy 100% công suất tại từ 2 Region trở lên, phục vụ lưu lượng người dùng đồng thời ở tất cả các vùng (Active-Active qua DynamoDB Global Tables, Aurora Global Database kết hợp Route 53/Global Accelerator). Tính sẵn sàng cao nhất, chi phí đắt đỏ nhất ($$$$).
+  - **4. Multi-Region Multi-Active (Đa vùng đồng thời)**: RPO gần bằng 0, RTO tính bằng giây. Hệ thống chạy 100% công suất tại từ 2 Region trở lên, phục vụ lưu lượng người dùng đồng thời ở tất cả các vùng (active-active write theo chế độ hỗ trợ như DynamoDB Global Tables; Aurora Global Database chỉ một writer Region). Tính sẵn sàng cao nhất, chi phí đắt đỏ nhất ($$$$).
 
 ---
 
@@ -671,7 +673,7 @@ Dưới đây là bảng giải nghĩa chi tiết hơn 90 thuật ngữ cốt l�
 ```mermaid
 flowchart TD
     Step1["Bước 1: Đọc Câu Hỏi Cuối Cùng Trước\nXác định rõ ràng mục tiêu cốt lõi: MOST cost-effective, LEAST overhead, hay High Availability?"] --> Step2["Bước 2: Quét Các Từ Khóa Kỹ Thuật Cốt Lõi Trong Đề Bài\nTìm các keyword ràng buộc: Overlapping CIDRs, Sub-second RPO, No code changes, Indefinitely, PII..."]
-    Step2 --> Step3["Bước 3: Loại Trừ 2 Phương Án Sai Hiển Nhiên\nLoại các phương án vi phạm bẫy kiến trúc: VPC peering trùng CIDR, script thủ công, mở port 22, NAT GW cho IPv6, CloudFront cho UDP..."]
+    Step2 --> Step3["Bước 3: Loại Trừ 2 Phương Án Sai Hiển Nhiên\nLoại các phương án vi phạm bẫy kiến trúc: VPC peering trùng CIDR, script thủ công, mở port 22, NAT cho IPv6 native tới IPv6, CloudFront cho UDP..."]
     Step3 --> Step4["Bước 4: So Sánh 2 Phương Án Còn Lại Dựa Trên Từ Khóa Tiêu Chí\nNếu cùng đáp ứng kỹ thuật, phương án nào ít công vận hành hơn (Serverless) hoặc chi phí thấp hơn sẽ là ĐÁP ÁN ĐÚNG!"]
 ```
 
@@ -792,6 +794,139 @@ Các ví dụ tiếng Anh dưới đây được viết cho bài tập tự họ
 | **Subject Alternative Name (SAN)** | Trường ghi các tên miền hoặc định danh mà chứng chỉ TLS bao phủ | The certificate is valid for pay.example.com, but the client opens reports.example.com. | Đối chiếu hostname client gọi với SAN của chứng chỉ thực sự được listener trả về, kể cả khi chứng chỉ vẫn còn hạn. |
 
 [Phát hiện và ứng phó](./AWS_Services/Security/Security_Detection_Response_Services.md) · [Secrets và chứng thư](./AWS_Services/Security/Data_Protection_Secrets_Certificates.md)
+
+---
+
+## Phần 8: Từ vựng chuyên sâu theo AWS_Services
+
+Các từ dưới đây bổ sung cho phần 7. Mục tiêu là hiểu **cụm từ trong câu hỏi → cơ chế được kiểm tra → điều kiện còn thiếu**, với ví dụ tự biên soạn từ tình huống kỹ thuật trong tài liệu nguồn.
+
+### 8.1. Identity, mật mã và điều tra sự cố
+
+Nguồn: [IAM](./AWS_Services/IAM_Identity_and_Access_Management.md), [Identity nâng cao](./AWS_Services/Security/Identity_Federation_Access_Control_Advanced.md), [KMS](./AWS_Services/KMS_Security_Encryption.md), [Detection/Response](./AWS_Services/Security/Security_Detection_Response_Services.md), [Data protection](./AWS_Services/Security/Data_Protection_Secrets_Certificates.md).
+
+| Thuật ngữ / cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Đọc tình huống / tránh nhầm |
+|---|---|---|---|
+| **Implicit deny** | Từ chối do chưa có quyền cho phép phù hợp | No policy grants this operation. | Khác explicit Deny; resource-policy grant có ngoại lệ theo principal/account. |
+| **Explicit deny** | Statement từ chối áp dụng rõ ràng | An organization policy explicitly denies the request. | Một Allow khác không ghi đè Deny áp dụng. |
+| **Vacuous truth** | Mệnh đề đúng khi tập cần kiểm tra rỗng | ForAllValues matches even when the context key is absent. | Thêm Null: false trên cùng key nếu bắt buộc phải có giá trị. |
+| **Token compatibility** | Khả năng token dùng được ở các Region | The session token is rejected in an opt-in Region. | STS v1/v2 là token format; xét Regional endpoint và Region activation. |
+| **Token issue time** | Thời điểm cấp credentials tạm thời | Deny sessions issued before the incident cutoff. | aws:TokenIssueTime giúp chặn phiên cũ; trust policy chặn assume mới. |
+| **Grant token** | Token hỗ trợ sử dụng KMS grant mới | Use the new grant before it becomes eventually consistent. | Không phải access key hay plaintext decryption key; grant không có TTL tự động. |
+| **Encryption context** | Dữ liệu ngữ cảnh xác thực kèm thao tác mã hóa | Decryption must use the expected tenant context. | AAD không phải secret; context phải do app/dịch vụ hỗ trợ và khớp khi decrypt. |
+| **Key usage** | Mục đích mật mã của key | The asymmetric key is intended for signing. | Signing khác encryption; không chọn API theo tên key tùy ý. |
+| **Pending deletion** | Trạng thái key đang chờ bị xóa | Cancel deletion before the waiting period ends. | KMS key không dùng cho crypto trong trạng thái này; cancel không tự enable. |
+| **Volatile evidence** | Chứng cứ mất khi trạng thái máy thay đổi | Capture memory before stopping the instance. | EBS snapshot không lưu RAM; thứ tự containment/collection cần được cân nhắc. |
+| **Authorized keys** | Danh sách public SSH keys được OS chấp nhận | Remove the exposed key from every affected user's authorized_keys file. | Xóa key pair trên console không xóa danh sách này. |
+| **Attack path** | Chuỗi khả năng truy cập/tấn công nối nhiều tài nguyên | An exposed workload can reach a sensitive database. | Tách exposure correlation khỏi bằng chứng hành vi thực sự đã xảy ra. |
+| **Code signing** | Ký và xác minh nguồn/toàn vẹn code artifact | Reject deployment packages from untrusted signing profiles. | AWS Signer không chứng minh code không có lỗi hoặc CVE. |
+| **Trust anchor** | Gốc tin cậy cho việc xác minh chứng thư | Roles Anywhere trusts certificates from an approved authority. | Trust certificate khác cấp mọi quyền của role; cần profile/session permissions. |
+| **Audience claim** | Claim chỉ đối tượng mà token/assertion hướng tới | Reject an assertion with an unexpected audience. | SAML/OIDC assertion hợp chữ ký vẫn có thể sai audience hoặc hết hạn. |
+| **Acceptable Use Policy (AUP)** | Chính sách sử dụng dịch vụ được chấp nhận | Investigate an AWS Abuse Report under the AUP. | Khác IAM policy và chính sách cho phép pentest/DDoS Simulation. |
+| **EC2 Rescue / Serial Console** | Công cụ cứu OS / đường console chẩn đoán | Repair the root volume or inspect the boot console. | Chọn theo lỗi, OS và prerequisites; không đồng nhất với SSH. |
+| **S3 Regain Access** | Khôi phục khả năng quản trị bucket policy bị khóa | Recover management access to a locked S3 bucket. | Ngoại lệ root chỉ áp các bucket-policy APIs được nêu trong nguồn, còn giới hạn Organizations/endpoint. |
+
+### 8.2. Developer, deployment và workflow
+
+Nguồn: [Developer](./AWS_Services/Development_and_Operations/Developer_SDK_Serverless_Dev.md), [CI/CD](./AWS_Services/CI_CD_Developer_Tools.md), [CloudFormation](./AWS_Services/CloudFormation_Systems_Manager.md), [Step Functions](./AWS_Services/APIGateway_Cognito_StepFunctions.md), [Lambda](./AWS_Services/Lambda_Serverless_Architecture.md).
+
+| Thuật ngữ / cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Đọc tình huống / tránh nhầm |
+|---|---|---|---|
+| **Canonical request** | Biểu diễn chuẩn của request dùng khi ký | A proxy changed a signed header after signing. | SigV4 có thể sai dù IAM cho phép; xem method/path/headers/body và scope. |
+| **Credential scope** | Phạm vi date/Region/service của chữ ký | The request was signed for the wrong Region. | Không đồng nghĩa permission scope trong IAM. |
+| **Retry budget** | Ngân sách số lần/thời gian retry | SDK retries and workflow retries exceed the latency budget. | Tính cả các lớp retry; timeout không chứng minh write trước thất bại. |
+| **Idempotency key** | Khóa nhận diện cùng một thao tác nghiệp vụ | Reuse the payment request ID after a timeout. | Cùng key cần kiểm tra cả payload; atomic counter không tự idempotent. |
+| **Poison record** | Record khiến xử lý lặp lại thất bại | One invalid record keeps blocking the shard. | Xét batch isolation, retry/age và failure destination theo source. |
+| **Invocation record** | Bản ghi ngữ cảnh/kết quả lần invoke | Send failed asynchronous invocation records to a destination. | Khác event gốc trong DLQ; áp đúng loại invoke/source. |
+| **PhysicalResourceId** | ID vật lý của CloudFormation custom resource | Keep the identifier stable across an in-place update. | Thay ID có thể mang semantics replacement; Lambda phải gửi response protocol. |
+| **cfn-hup** | Daemon theo dõi metadata của stack | Rerun configuration when Init metadata changes. | Không có nghĩa UserData luôn chạy lại sau mọi update. |
+| **Resource signal** | Tín hiệu kết quả bootstrap tới CloudFormation | Wait for the required success signals. | CreationPolicy khác WaitCondition/Handle; đúng logical ID/count/timeout. |
+| **Input transformer** | Cơ chế biến đổi payload gửi target | Build a compact target payload from selected event fields. | Khác event pattern lọc event; không tự dedupe. |
+| **Task token** | Token liên kết callback với task đang chờ | Return the token after the approval completes. | Token nhạy cảm và có lifecycle; callback trễ/lặp cần xử lý. |
+| **Activity worker** | Worker chủ động kéo việc từ workflow | The on-premises worker polls GetActivityTask. | Activity polling khác integration gửi message kèm task token. |
+| **Immutable artifact** | Artifact giữ nguyên nội dung qua các môi trường | Promote the same image digest from staging to production. | Mutable tag hoặc build lại source sau approval làm yếu bằng chứng test. |
+| **Upstream repository** | Kho được tra tiếp khi resolve package | Resolve dependencies through an approved internal repository. | CodeArtifact upstream khác external public connection và khác quyền publish. |
+| **Warm pool** | Tập instance đã được khởi tạo trước | Resume a prepared instance during scale-out. | Storage vẫn tính phí; kiểm tra config/image và health khi tái sử dụng. |
+| **CloudWatch RUM** | Telemetry từ browser sessions thực | Compare real user errors with synthetic canary results. | RUM có sampling/consent; Synthetics là probe chủ động. |
+| **Tag Editor** | Công cụ tra cứu/gắn tag hàng loạt | Review the resource set before applying a shared tag. | Phụ thuộc resource/Region hỗ trợ; sửa tag có thể đổi quyền ABAC. |
+
+### 8.3. Data Engineering và tính đúng kết quả
+
+Nguồn: [Data fundamentals](./AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md), [Glue](./AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md), [BI](./AWS_Services/Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md), [Streaming](./AWS_Services/Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md).
+
+| Thuật ngữ / cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Đọc tình huống / tránh nhầm |
+|---|---|---|---|
+| **Grain** | Đơn vị mà một dòng dữ liệu biểu diễn | Each row represents an order line, not an order. | Join/aggregation phải cùng semantics; tổng sales có thể bị nhân dòng. |
+| **Schema owner** | Tiến trình/nhóm quyết định schema chuẩn | The crawler and ETL job overwrite the same table definition. | Chọn nguồn quyết định schema để tránh metadata dao động. |
+| **transformation_ctx** | Định danh operator/source cho Glue bookmark state | Keep the context consistent with its source. | Đổi context hoặc source không kiểm soát có thể đọc lại/bỏ sót dữ liệu. |
+| **Target commit** | Mốc dữ liệu được xác nhận ở đích | Output was written before the job failed to commit its bookmark. | Source progress và target transaction không tự là một giao dịch chung. |
+| **Row-level evaluation** | Kết hợp điều kiện trên từng dòng | Evaluate the DQDL composite rule with ROW semantics. | Khác COLUMN kết hợp kết quả rule toàn dataset; cần rule hỗ trợ. |
+| **Informational constraint** | Ràng buộc dùng làm thông tin cho planner | Redshift primary key metadata is not a deduplication pipeline. | Không dựa vào PK declaration như cơ chế OLTP cưỡng chế uniqueness. |
+| **Point-in-time correctness** | Chỉ dùng thông tin có sẵn tại thời điểm cần dự đoán | Build training features as they existed when the decision was made. | Ghép feature hiện tại với label quá khứ có thể gây leakage. |
+| **LAC-A / LAC-W** | Tổng hợp theo cấp / tính cửa sổ theo cấp chỉ định | Calculate order totals before visual aggregation. | Window result lặp trên nhiều dòng; PRE_FILTER không bỏ RLS. |
+| **Cryptographic salt** | Giá trị ngẫu nhiên riêng dùng cùng password hash | Equal passwords produce different salted hashes. | Salt không cần là secret; một vòng SHA-256 không phải thiết kế password storage đầy đủ. |
+| **Join key salting** | Chia hot key để phân phối công việc join | Split a skewed join key and combine the results correctly. | Đây là hiệu năng Spark, khác salt mật mã và khác PII masking. |
+| **Pseudonymization** | Thay định danh nhưng còn khả năng nối lại | Keep the token-to-customer mapping separately protected. | Khác anonymization; quyền mapping/derived copies vẫn cần kiểm soát. |
+| **Consumer lag** | Mức consumer chậm so với tiến độ stream | Processing falls behind incoming events. | Đo cả bottleneck/checkpoint/backpressure; không chỉ tăng số consumer tùy ý. |
+
+### 8.4. Enterprise network, migration và governance
+
+Nguồn: [Hybrid network](./AWS_Services/Enterprise_Architecture/Hybrid_Advanced_Networking.md), [Multi-account](./AWS_Services/Enterprise_Architecture/Multi_Account_Governance_ControlTower.md), [Migration](./AWS_Services/Enterprise_Architecture/Migration_Modernization_Strategy.md).
+
+| Thuật ngữ / cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Đọc tình huống / tránh nhầm |
+|---|---|---|---|
+| **IPAM scope / allocation pool** | Không gian địa chỉ / tập CIDR để phân bổ | Allocate VPC CIDRs from the approved regional pool. | Quản trị IP không tự sửa overlap hoặc cấu hình route. |
+| **AZ ID** | Định danh vị trí AZ nhất quán giữa account | Match the Availability Zone ID for a cross-account mount. | Tên AZ như us-east-1a không nhất thiết cùng vị trí ở hai account. |
+| **Route leakage** | Route lan sang miền mạng ngoài ý định | A propagated route bypasses the intended segmentation. | Xét TGW association/propagation và cả đường về. |
+| **Analysis rule** | Quy tắc giới hạn cách phân tích bảng trong Clean Rooms | Allow only approved columns and aggregation results. | List rule có thể cho overlap rows; không mặc định chỉ trả aggregate. |
+| **Provisioning vs authentication** | Cấp/đồng bộ danh tính so với xác thực | SCIM provisions users while SAML authenticates sign-in. | Có user trong directory chưa có nghĩa được gán quyền account/data. |
+| **CDC latency** | Độ trễ capture/apply thay đổi DB | Full load is complete but target apply is still behind. | CDCLatencySource/Target cần đọc cùng logs/throughput trước cutover. |
+| **Cutover checkpoint** | Mốc điều kiện quyết định chuyển hệ thống | Stop writes, validate the delta, then switch clients. | DNS TTL không kiểm soát mọi client cache/connection. |
+| **Data Transfer Terminal** | Điểm upload AWS cho thiết bị mang tới | Bring the storage device to a reserved transfer session. | Khác ship Snowball; xét lịch, throughput thiết bị và verification. |
+| **Network Access Scope** | Mô tả đường cần phân tích và ngoại lệ | Find paths that violate the network access requirement. | Network Access Analyzer phân tích potential paths, không chứng minh app đang phục vụ. |
+| **Service Connect** | Kết nối/discovery/proxy cho ECS services | Call another ECS service through its configured short name. | Namespace/proxy không tự tạo network reachability giữa VPC. |
+| **DNSSEC** | Chữ ký và xác minh toàn vẹn/nguồn DNS | Validate the chain after updating the parent DS record. | Signing public zone khác Resolver validation; không mã hóa query. |
+
+### 8.5. ML, GenAI và agent
+
+Nguồn: [ML training](./AWS_Services/AI_ML/ML_Data_Prep_Feature_Engineering_Training.md), [MLOps](./AWS_Services/AI_ML/SageMaker_ML_Engineering_MLOps.md), [Bedrock/Agents](./AWS_Services/GenAI_Bedrock_Agents_AgentCore.md), [ML security](./AWS_Services/Security/GenAI_ML_Security_Governance.md).
+
+| Thuật ngữ / cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Đọc tình huống / tránh nhầm |
+|---|---|---|---|
+| **LightGBM** | Gradient-boosted trees thường dùng cho dữ liệu bảng | Compare tree-based models on the tabular classification task. | Là thuật toán/framework, không phải một dịch vụ AWS độc lập. |
+| **Low-rank adaptation (LoRA)** | Tinh chỉnh thông qua phần tham số hạng thấp | Adapt the model with a smaller set of trainable parameters. | PEFT giảm tài nguyên nhưng vẫn cần evaluation/data quality. |
+| **Catastrophic forgetting** | Quên năng lực cũ sau khi tinh chỉnh | Domain tuning reduces the model's general reasoning quality. | Đánh giá tác vụ cũ lẫn mới; xét data mixing và mức tuning. |
+| **Model distillation** | Chuyển năng lực từ teacher sang student nhỏ hơn | Train a smaller model to approximate the teacher's outputs. | Đo lại chất lượng/cost/latency; không coi student tự tương đương teacher. |
+| **Reranking** | Sắp lại ứng viên truy xuất bằng bộ chấm điểm bổ sung | Reorder retrieved chunks before building the prompt. | Không thể sửa mọi lỗi khi tài liệu đúng chưa được retrieve. |
+| **Semantic cache** | Cache dựa trên ý nghĩa tương đồng của request | Reuse a permitted response for a semantically similar question. | Tenant/auth/data version phải nằm trong chiến lược cache phù hợp. |
+| **Token budget** | Ngân sách token cho context và output | Reduce redundant chunks to fit the request budget. | Pricing tier không tự mở rộng context; giới hạn cả vòng lặp agent. |
+| **Bedrock Data Automation** | Xử lý/trích xuất từ tài liệu và media | Extract structured information from multimodal source content. | Khác multi-agent orchestration và vector retrieval. |
+| **Agent Squad / Strands Agents** | Framework xây dựng/phối hợp agent | Route tasks among specialized agents with bounded iterations. | Framework khác managed Runtime/Identity; nhiều agent có thể tăng lỗi/cost. |
+| **Workload identity** | Danh tính của workload/agent khi xác thực và gọi tool | Give the agent its own authenticated execution identity. | Danh tính workload khác quyền dữ liệu của end user. |
+| **Tool authorization** | Kiểm soát quyền thực thi thao tác qua tool | Require permission before the agent issues a refund. | Model chọn tool không tự có quyền; enforce ngoài model. |
+| **Shadow test** | Chạy quan sát trên bản mới mà không dùng output phục vụ chính | Mirror requests to evaluate the candidate model. | Khác chia production traffic bằng variants; cần xử lý dữ liệu và cost phù hợp. |
+| **Reference-based evaluation** | Đánh giá so với output tham chiếu | Compare generated outputs using BLEU, ROUGE, or BERTScore. | Similarity và LLM-as-a-judge không tự chứng minh mọi khẳng định đúng nguồn. |
+| **AgentCore Runtime / Gateway / Identity / Memory** | Nhóm chức năng vận hành agent | Host the agent and authorize its access to tools. | Managed capabilities khác framework viết agent; chọn đúng chức năng. |
+| **Amazon Augmented AI (A2I)** | Human review tích hợp vào workflow AI | Route selected predictions for human review. | Giữ trạng thái legacy theo nguồn; human review vẫn có chi phí và quy trình riêng. |
+
+### 8.6. Giá trị kinh doanh và quản trị AI
+
+Nguồn: [AI Business Strategy & Value](./AWS_Services/AI_Business_Strategy_Value.md). **CozyCo là case study**, không phải tên dịch vụ AWS.
+
+| Thuật ngữ / cụm từ | Nghĩa tiếng Việt | Ví dụ tiếng Anh | Đọc tình huống / tránh nhầm |
+|---|---|---|---|
+| **Rules Before AI** | Xét quy tắc xác định trước khi dùng AI | Automate a stable threshold rule without a language model. | Khối lượng lớn hoặc nhiều integration không tự là lý do chọn AI. |
+| **Attribution** | Quy phần tác động cho nguyên nhân phù hợp | Separate the AI effect from a simultaneous pricing change. | Tổng cải thiện không phải toàn bộ giá trị do AI tạo ra. |
+| **Incremental value** | Giá trị tăng thêm so với phương án đối chiếu | Measure the additional value beyond the existing workflow. | Cần baseline/đối chiếu và cùng tiêu chí chất lượng. |
+| **Value statement** | Phát biểu giá trị gắn với kết quả và bằng chứng | State the expected outcome, owner, metric, and cost. | “Adopt AI” không phải business outcome có thể đo. |
+| **Rework cost** | Chi phí sửa/làm lại kết quả chưa đạt | Include the time reviewers spend correcting generated answers. | Token rẻ có thể làm TCO cao nếu rework tăng. |
+| **Capability gap** | Khoảng thiếu năng lực để thực hiện | The team lacks data ownership and model evaluation skills. | Mua model mạnh hơn không tự sửa thiếu process/skills/data. |
+| **AI portfolio** | Tập khoản đầu tư/use case AI được quản trị chung | Prioritize initiatives by value, feasibility, and risk. | Nhiều pilot không đồng nghĩa nhiều giá trị đã hiện thực hóa. |
+| **Exit criteria** | Điều kiện kết thúc, dừng hoặc chuyển giai đoạn | Scale the CozyCo pilot only if quality and cost gates pass. | Demo thành công hoặc ROI riêng lẻ chưa đủ để scale. |
+| **Sponsor / champion** | Người bảo trợ / người thúc đẩy áp dụng | The sponsor owns the outcome while champions support adoption. | Tách trách nhiệm quyết định, xây dựng, vận hành và thay đổi hành vi. |
+| **Governance by design** | Thiết kế kiểm soát ngay từ đầu | Build review, data access, and monitoring into the workflow. | Không đợi deploy xong mới bổ sung owner/approval/evidence. |
+
+Tra quyết định nhanh tại [Master Reflex](./KEYWORD_QUICK_SELECT/00_MASTER_REFLEX.md); tra định nghĩa dịch vụ tại [Service Definitions](./KEYWORD_QUICK_SELECT/SERVICE_DEFINITIONS.md).
 
 ---
 

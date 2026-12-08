@@ -191,6 +191,20 @@ flowchart TD
 
 ---
 
+## Tình huống toàn vẹn dữ liệu và quyền truy cập
+
+Nguồn: [Data protection](../AWS_Services/Security/Data_Protection_Secrets_Certificates.md), [CloudOps](../AWS_Services/Development_and_Operations/CloudOps_Operations_Automation.md), [Lambda/EFS](../AWS_Services/Lambda_Serverless_Architecture.md), [migration](../AWS_Services/Enterprise_Architecture/Migration_Modernization_Strategy.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Móc nhớ | Bẫy cần tránh |
+|---|---|---|---|
+| **"small SSE-KMS PUT succeeds, multipart fails"** | S3 permissions + **kms:GenerateDataKey / kms:Decrypt** | Upload multipart cần cả quyền KMS thích hợp qua key policy/IAM | Chỉ cấp GenerateDataKey vì thao tác mang tên upload |
+| **"verify object integrity", "ETag differs from MD5"** | Checksum algorithm/type tương ứng | ETag không luôn là MD5, nhất là multipart/SSE-KMS | So composite checksum với full-object checksum |
+| **"deleted EBS volume", "prevent next tenant reading blocks"** | AWS làm sạch storage trước tái cấp phát | Xóa volume khác xóa snapshot/AMI/backup | Tự zero-fill không xử lý mọi bản copy còn lại |
+| **"EFS mount permission denied", "access point"** | NFS route/SG + file-system policy/IAM + **POSIX UID/GID/path** | Network reachable vẫn có thể bị filesystem permissions chặn | Chỉ sửa IAM rồi bỏ qua owner/mode của thư mục |
+| **"cross-account EFS", "AZ names differ"** | Kiểm tra routing/DNS, access point và **AZ ID** | Cùng tên AZ giữa account chưa chắc cùng vị trí vật lý | Thêm Allow không tự tạo đường NFS |
+| **"S3 Regain Access", "bucket policy denies everyone"** | Quy trình root/break-glass giới hạn bucket-policy APIs | Ngoại lệ không bỏ qua Organizations hay endpoint policy | Root không tự được đọc mọi object; xem [Identity](../AWS_Services/Security/Identity_Federation_Access_Control_Advanced.md) |
+| **"DataSync final delta", "preserve metadata"** | Task settings, verification, overwrite/delete và dừng writer | Sync thành công chưa bảo đảm cutover nhất quán | Hai writer cùng sửa object qua File Gateway/S3 không có locking chung mặc định |
+
 ## 🚀 BẢNG CHỌN NHANH STORAGE
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

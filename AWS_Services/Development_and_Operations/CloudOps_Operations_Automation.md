@@ -33,7 +33,7 @@ Nguyên tắc chung khi đọc đề SOA-C03: đáp án đúng thường là **d
 **AWS Config remediation.** Rule đánh giá trạng thái, remediation gọi SSM Automation với resource ID và execution role phù hợp. Một snapshot đánh giá cũ có thể kích hoạt sau khi resource đã được sửa. Runbook cần đọc lại giá trị hiện tại, thoát thành công khi đã đạt chuẩn, ghi kết quả sau khi sửa. [Cấu hình auto remediation](https://docs.aws.amazon.com/config/latest/developerguide/setup-autoremediation.html)
 ### 2.1 Systems Manager theo từng capability
 
-**Điều kiện để thành managed node.** SSM Agent chạy, có danh tính IAM và đường mạng tới endpoint `ssm`, `ssmmessages`, `ec2messages` (qua Internet/NAT hoặc VPC interface endpoint). Với EC2, có hai cách cấp danh tính: instance profile có `AmazonSSMManagedInstanceCore`, hoặc bật **Default Host Management Configuration (DHMC)** ở cấp account/Region để Systems Manager tự cấp quyền cho instance dùng IMDSv2 mà không cần gắn profile. Máy on-premises hoặc VM ở cloud khác dùng **hybrid activation** (activation code/ID, service role). [Thiết lập managed node](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-ec2.html) · [DHMC](https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-default-host-management-configuration.html)
+**Điều kiện để thành managed node.** SSM Agent chạy, có danh tính IAM và đường mạng tới endpoint `ssm`, `ssmmessages` (legacy `ec2messages` theo agent/Region) (qua Internet/NAT hoặc VPC interface endpoint). Với EC2, có hai cách cấp danh tính: instance profile có `AmazonSSMManagedInstanceCore`, hoặc bật **Default Host Management Configuration (DHMC)** ở cấp account/Region để Systems Manager tự cấp quyền cho instance dùng IMDSv2 mà không cần gắn profile. Máy on-premises hoặc VM ở cloud khác dùng **hybrid activation** (activation code/ID, service role). [Thiết lập managed node](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-ec2.html) · [DHMC](https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-default-host-management-configuration.html)
 
 **Run Command và rate control.** Hai tham số quyết định vùng ảnh hưởng:
 
@@ -347,7 +347,7 @@ Tài liệu liên quan: [CloudFormation và Systems Manager](../CloudFormation_S
 3. **"Ghi lại mọi lệnh admin gõ trên EC2"** → **Session Manager session logging** tới S3/CloudWatch Logs. Distractor: CloudTrail – chỉ ghi API StartSession, không ghi nội dung phiên.
 4. **"Parameter cần hơn 4 KB / parameter policy hết hạn"** → **Advanced tier**. Distractor: "Standard + tăng quota" – giới hạn kích thước không phải quota điều chỉnh được; "hạ Advanced về Standard để tiết kiệm" – không hạ ngược được.
 5. **"Patch không được chạy giờ hành chính và phải dừng trước 06:00"** → **Maintenance window** với duration/cutoff chạy `AWS-RunPatchBaseline`. Distractor: State Manager association theo cron – không có cutoff và không gom nhiều task có priority.
-6. **"Instance không xuất hiện trong Fleet Manager"** → kiểm tra **SSM Agent, IAM (instance profile hoặc DHMC), đường tới endpoint ssm/ssmmessages/ec2messages** (NAT hoặc VPC interface endpoint). Distractor: mở port 22 trong security group – Session Manager không cần inbound.
+6. **"Instance không xuất hiện trong Fleet Manager"** → kiểm tra **SSM Agent, IAM (instance profile hoặc DHMC), đường tới endpoint ssm/ssmmessages (ec2messages theo điều kiện legacy/Region)** (NAT hoặc VPC interface endpoint). Distractor: mở port 22 trong security group – Session Manager không cần inbound.
 7. **"Nhận thông báo EC2 scheduled retirement và muốn tự động xử lý"** → **AWS Health event qua EventBridge** gọi Automation stop/start. Distractor: CloudWatch alarm StatusCheckFailed – chỉ kích hoạt sau khi đã lỗi, không phải sự kiện báo trước.
 8. **"Alarm trên Route 53 health check không bao giờ có dữ liệu"** → tạo alarm ở **us-east-1**. Distractor: thay đổi interval health check – không giải quyết sai Region của metric.
 9. **"Cần health check cho endpoint chỉ có IP private"** → **health check dựa trên CloudWatch alarm**. Distractor: endpoint health check tới IP private – health checker của Route 53 chạy ngoài VPC, không tới được.
@@ -399,7 +399,38 @@ Theo dõi chi phí theo số metric tùy chỉnh và dimension, lượng log n�
 | Route 53 không failover | Primary thiếu health check, Evaluate Target Health tắt, TTL cache ở client | Gắn health check, bật evaluate, giảm TTL |
 | Flow log REJECT giữa hai subnet | NACL stateless thiếu rule chiều về (ephemeral port) hoặc security group | Xem cả hai chiều, dùng Reachability Analyzer |
 
-## 8. Hands-on và tự kiểm tra
+## 8. Các delta vận hành từ khóa CloudOps
+
+**Nguồn:** CloudOps · Sections 03–05, 10–17, 20–23; đặc biệt Lectures 025, 029, 040, 137, 288 và các bài troubleshooting/Image Builder/SSM.
+
+### 8.1 Chọn đường cứu máy và quản lý image
+
+SSH timeout: lần theo DNS/IP → route/IGW/VPN/EIC Endpoint → SG/NACL → OS firewall/sshd. `Permission denied (publickey)` thường cho thấy đã tới SSH, cần xét user/key/file permissions. EC2 Instance Connect Endpoint đưa đường quản trị tới private instance mà không cần public IP/bastion; quyền mở tunnel, SG endpoint/target và cấu hình SSH/Instance Connect vẫn phải đúng. Khi boot/network hỏng, xem [Serial Console/EC2 Rescue](../Security/Security_Detection_Response_Services.md).
+
+AMI **No Reboot** giảm gián đoạn nhưng không bảo đảm filesystem/application consistency. Reboot mặc định giúp ổn định trạng thái filesystem; DB vẫn cần quy trình quiesce/backup phù hợp. Pipeline production: chọn base image → Image Builder components → test → scan/approve → distribute AMI → pin AMI ID trong launch template → instance refresh có health gates. Chỉ sửa AMI/launch-template default không tự cập nhật mọi instance đang chạy. Nếu approval dựa tag, kiểm soát cả quyền sửa tag đó.
+
+### 8.2 SSM DHMC, hybrid và patch workflow
+
+DHMC là theo account/Region, cần IMDSv2 và SSM Agent đáp ứng phiên bản hỗ trợ; instance profile cấp `ssm:UpdateInstanceInformation` có thể được ưu tiên khiến instance không dùng quyền DHMC như dự kiến. Không chép “bật DHMC là mọi instance tự hoạt động” mà bỏ agent, endpoint và bootstrap prerequisites. Hybrid activation dùng cho node ngoài EC2 và có vòng đời activation/registration riêng; quản lý edge device qua IoT Greengrass còn cần cấu hình tích hợp phù hợp, không tự coi Greengrass core là managed node.
+
+SSM Agent hiện ưu tiên `ssmmessages`; Region ra mắt từ 2024 không hỗ trợ `ec2messages`. Do đó danh sách “luôn cần đủ ba endpoint” trong hướng dẫn cũ là quá cứng. Bổ sung S3/CloudWatch/KMS endpoints hoặc egress khi tính năng dùng chúng. [Message APIs](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html)
+
+Patch AMI + ASG khác patch tại chỗ: Automation tạo/khởi chạy image nguồn, vá và test, tạo AMI mới, cập nhật launch template rồi refresh fleet. Đặt concurrency/error threshold, quyền từng bước và rollback AMI; trạng thái **Compliance** chỉ phản ánh lần scan/thực thi và baseline đã chọn, không tự chứng minh mọi CVE đã hết. OpsCenter gom OpsItems và ngữ cảnh/runbook; không thay raw log, telemetry hay approval cho thao tác tác động fleet.
+
+### 8.3 Kiểm tra S3, DNS và công cụ hỗ trợ
+
+| Triệu chứng | Kiểm tra | Bẫy |
+|---|---|---|
+| Versioning vừa bật lần đầu, object có hành vi bất thường | Theo dõi propagation; AWS khuyến nghị chờ 15 phút trước PUT/DELETE sau lần bật đầu | Không suy rộng thành S3 eventual consistency cho mọi GET/PUT |
+| File tải lên khác bản gốc | Dùng checksum algorithm/type được upload và GET hỗ trợ; so checksum đúng full-object/composite | ETag không luôn là MD5, nhất là multipart và SSE-KMS |
+| Muốn thấy log ngay khi rollout | CloudWatch Logs Live Tail, kiểm tra ingestion và filter | Live Tail có sampling/giới hạn; không thay bằng chứng log lưu trữ đầy đủ |
+| Log chứa PII | Data protection policy, quyền unmask và xử lý tại producer | Mask khi đọc không xóa raw data đã ingest hoặc log ở đích khác |
+| Mail tới sai nơi/bị giả mạo | MX chỉ mail destination; SPF TXT chỉ sender được phép; DKIM ký mail; DMARC dựa alignment và policy/reporting | Không dùng MX như cơ chế xác thực người gửi |
+| Redis replication/sharding | Cluster mode disabled: một shard có replica; enabled: nhiều shard, client phải hỗ trợ cluster | Thêm replica tăng khả năng đọc/HA, không tự chia hot write key |
+| Cần gắn tag hàng loạt | AWS Tag Editor theo Region/resource types được hỗ trợ; review tập tài nguyên trước áp dụng | Không phải mọi resource hỗ trợ Tag Editor; tag thay đổi có thể tác động ABAC |
+| IAM policy nhìn có vẻ Allow nhưng API vẫn Deny | Policy Simulator giúp thử identity policy với context; đối chiếu actual principal, resource policy và CloudTrail | Simulator không mô phỏng đầy đủ mọi lớp/cross-account/service behavior |
+
+## 9. Hands-on và tự kiểm tra
 
 **Bài thử đọc lại cấu hình bằng runbook.** Dùng một tài khoản lab với quyền tạo parameter, automation document và execution. Trong SSM Parameter Store tạo Standard String riêng, chẳng hạn `/lab-ops-<hậu-tố>/release` với giá trị `blue`. Trong Documents tạo **Automation** document bằng YAML dưới đây, đặt tên riêng `LabReadRelease-<hậu-tố>`. Chạy bằng quyền người gọi có `ssm:GetParameter` trên parameter lab.
 

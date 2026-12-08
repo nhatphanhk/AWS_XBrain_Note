@@ -23,4 +23,15 @@ Chọn dòng ứng với kỳ thi, đọc từ trái sang phải rồi thử gi�
 - **Độ tin cậy.** Dùng cùng một mã đơn cho hai lần gửi. Giải thích sự khác nhau giữa một lần giao lại, một đơn xử lý thất bại và một tác động nghiệp vụ bị thực hiện hai lần. [SDK và phát triển serverless](Development_and_Operations/Developer_SDK_Serverless_Dev.md)
 - **Dữ liệu và chi phí.** So sánh một truy vấn theo ngày trên CSV và Parquet có partition. Lưu kết quả nghiệp vụ, số byte quét và kế hoạch truy vấn trước khi chọn nguồn cho dashboard. [Glue và Athena](Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) · [OpenSearch, QuickSight và Grafana](Data_Engineering/OpenSearch_QuickSight_BI_Analytics.md)
 
+## Đọc phần bổ sung từ transcript
+
+| Nhóm kiến thức | Điểm bắt đầu | Các delta thực hành |
+|---|---|---|
+| Security Specialty (wave 2) | [Detection/response](Security/Security_Detection_Response_Services.md) · [Identity](Security/Identity_Federation_Access_Control_Advanced.md) · [KMS](KMS_Security_Encryption.md) | Pentest/DDoS policy hiện hành, EC2 Rescue/Serial Console, root S3 recovery, KMS grants, Signer |
+| Developer/CloudOps/DevOps (wave 3) | [Developer](Development_and_Operations/Developer_SDK_Serverless_Dev.md) · [CloudOps](Development_and_Operations/CloudOps_Operations_Automation.md) · [CI/CD](CI_CD_Developer_Tools.md) · [CloudFormation](CloudFormation_Systems_Manager.md) | Retry/idempotency, SAM/CDK, bootstrap/signals, artifact cross-account, rollout/rollback và telemetry |
+| Enterprise/SAA/SAP (wave 4) | [Hybrid network](Enterprise_Architecture/Hybrid_Advanced_Networking.md) · [Multi-account](Enterprise_Architecture/Multi_Account_Governance_ControlTower.md) · [Migration](Enterprise_Architecture/Migration_Modernization_Strategy.md) | IPAM/TGW, SAML/SCIM/OAuth/OIDC, Clean Rooms, 7 Rs/cutover, ECS native blue/green, case studies |
+| Data Engineering (wave 5) | [Data contract](Data_Engineering/Data_Engineering_Fundamentals.md) · [Glue](Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) · [Governance](Data_Engineering/Data_Governance_DataZone_UnifiedStudio.md) | Catalog/bookmark replay, DQDL, lineage/residency, salt/PII, streaming duplicates và BI grain |
+
+Tra theo tình huống/dịch vụ tại [Knowledge Map](./_KNOWLEDGE_MAP.md). Phần bổ sung ghi khóa/section/lecture hoặc tên chuỗi bài; các bài dùng chung được dẫn chéo thay vì chép lặp. Đọc [bản cập nhật dịch vụ 2024–2026](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md) cùng ghi chú hiệu chỉnh trong chuyên đề để tránh dùng số liệu/trạng thái cũ từ lecture. Tiến độ và kết quả kiểm tra của đợt tích hợp nằm trong [walkthrough](../walkthrough.md).
+
 Bảng trên ánh xạ tài liệu học theo kỹ năng. Trọng số domain, danh sách dịch vụ và phiên bản thi chính thức nằm trong [AWS Certification Exam Guides](https://docs.aws.amazon.com/aws-certification/latest/examguides/).

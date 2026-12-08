@@ -101,6 +101,18 @@
 
 ---
 
+## Quyền người dùng, nội dung và quan sát frontend
+
+Nguồn: [Developer/AppSync](../AWS_Services/Development_and_Operations/Developer_SDK_Serverless_Dev.md), [API/Cognito](../AWS_Services/APIGateway_Cognito_StepFunctions.md), [Network security](../AWS_Services/Security/Network_Security_WAF_Shield_Firewall.md), [Observability](../AWS_Services/Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md).
+
+| Từ khóa trong đề | Chọn / kiểm tra | Bẫy cần tránh |
+|---|---|---|
+| **"AppSync tenant isolation", "subscription authorization"** | Field/resolver/data-source authorization theo danh tính | GraphQL schema hoặc data-source IAM role không tự thực thi ACL từng user |
+| **"Cognito group role", "AWS credentials for mobile app"** | User-pool claims; identity pool/role mapping khi cần AWS credentials | Group membership không tự cấp credentials gọi mọi AWS API |
+| **"CloudFront Field-Level Encryption"** | Mã hóa field bằng public key, backend giữ private key | Bổ sung HTTPS; không thay quyền ứng dụng hoặc mã hóa toàn bộ request |
+| **"CORS preflight passes, real request fails"** | Header trên actual/error responses và authorizer/integration | CORS là browser policy, không phải authentication |
+| **"real browser latency/errors"** | **CloudWatch RUM**, kiểm tra sampling/consent | Synthetics dùng người dùng giả lập, không thay tập browser sessions thật |
+
 ## 🚀 BẢNG CHỌN NHANH MEDIA & FRONTEND
 
 | Tín Hiệu Đề Thi (Trigger Keywords) | ✅ Đáp Án Chuẩn |

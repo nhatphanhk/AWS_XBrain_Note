@@ -366,7 +366,43 @@ Nếu schema thay đổi, dùng **expand–migrate–contract**: thêm cấu tr�
 | Beanstalk immutable thất bại | Instance mới không qua health check | Xem log instance mới, `.ebextensions`, health enhanced |
 | Image Builder pipeline fail ở test | Component test lỗi hoặc instance không có quyền SSM | Log ở S3/CloudWatch, instance profile có AmazonSSMManagedInstanceCore và EC2InstanceProfileForImageBuilder |
 
-## 8. Tự kiểm tra
+## 8. Các cơ chế rollout và điều phối fleet từ DOP
+
+**Nguồn:** DOP · Sections 03–05 · CodeDeploy, Elastic Beanstalk, AppConfig và Lectures 157–160; DVA · Sections 17, 24.
+
+### 8.1 CodeDeploy không có cùng vòng đời trên mọi compute
+
+| Target | Artifact/hook | Điều cần kiểm tra khi fail |
+|---|---|---|
+| EC2/on-premises | `appspec.yml`, file mapping và lifecycle scripts chạy bởi agent; in-place hoặc blue/green theo cấu hình | Agent/IAM/artifact access, script timeout/user/permissions, healthy hosts và LB deregistration |
+| ECS với CodeDeploy controller | AppSpec chỉ task definition, container name/port; hai target groups và test/production listener khi dùng | Task set mới, health check, capacity, listener và hook validation |
+| Lambda | Published version + alias, Before/AfterAllowTraffic hooks | Execution role của hook, báo kết quả lifecycle event, alarm và lỗi chỉ ở version mới |
+
+EC2 `ApplicationStop` lấy script từ **revision đã deploy thành công trước đó**; sửa script trong revision mới không tự chữa lỗi stop cũ. Script cần idempotent. Rollback CodeDeploy là một deployment của revision tốt trước đó; không tự đảo DB migration, message đã gửi hay dữ liệu người dùng. Giữ schema backward compatible và test hỗn hợp hai version. [CodeDeploy lifecycle](https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html)
+
+### 8.2 Beanstalk và thay đổi cấu hình
+
+| Mode | Capacity khi rollout | Đánh đổi |
+|---|---|---|
+| All-at-once | Update cả fleet | Gián đoạn và rollback rộng |
+| Rolling | Từng batch của fleet hiện hữu | Giảm capacity trong batch, có thời gian trộn version |
+| Rolling with additional batch | Thêm batch trước | Giữ capacity, tăng chi phí tạm |
+| Immutable | Fleet tạm với version mới | Kiểm tra trước chuyển; cần quota/capacity cho fleet bổ sung |
+| Traffic splitting | Fleet mới nhận một phần traffic để đánh giá | Tách tỷ lệ traffic và thời gian đánh giá; cần metric đủ mẫu |
+
+`.ebextensions` chứa option settings và cấu hình resource theo platform; `.platform` hooks gắn giai đoạn platform provisioning/deploy trên nền tảng hỗ trợ. Không giả định một hook chạy duy nhất một lần hay thứ tự giống mọi đời platform. Lifecycle policy cho application versions chỉ dọn version theo điều kiện; kiểm tra riêng source bundles S3, logs, AMI/snapshot và phiên bản đang được dùng.
+
+**AWS AppConfig** tách rollout configuration/feature flag khỏi deploy binary: validator (JSON Schema/Lambda), deployment strategy (growth/bake) và alarm rollback. Validator kiểm tra cấu trúc/ngữ nghĩa lúc kiểm định, alarm kiểm tra tác động vận hành. Client cần agent/extension hoặc cơ chế polling/cache để nhận bản mới; cập nhật hosted configuration không có nghĩa mọi client đổi ngay.
+
+### 8.3 Auto Scaling và giới hạn rollout
+
+Lifecycle hooks giữ `Pending:Wait` để bootstrap/đăng ký hoặc `Terminating:Wait` để drain/thu log; worker gửi heartbeat nếu cần và complete lifecycle action. Thiết kế timeout/default result và xử lý event lặp; hook không thể giữ instance vô hạn. Event notifications SNS và EventBridge có format/phạm vi khác nhau, consumer phải xác định đúng transition.
+
+Termination policy xét AZ balance và cấu hình fleet trước tiêu chí chọn instance; “oldest instance luôn bị xóa trước” là sai. Warm pools giảm thời gian khởi tạo bằng instance pre-initialized ở trạng thái hỗ trợ; stopped/hibernated vẫn tốn storage, và phiên bản AMI/config có thể cũ khi đưa vào phục vụ. Kiểm tra health/bootstrap lại khi lấy từ pool.
+
+Application Auto Scaling điều chỉnh scalable target của dịch vụ như ECS/DynamoDB, khác EC2 ASG. Đừng để hai cơ chế cùng ghi desired capacity mà không xác định controller chính. Với Amplify, branch/backend environment và secret/access role phải được quản lý theo môi trường; build thành công không chứng minh backend production tương ứng đã được promote.
+
+## 9. Tự kiểm tra
 
 - [ ] Chọn chiến lược phát hành khi có thể nhân đôi compute trong 15 phút, còn lỗi chỉ biểu hiện sau 20 phút. Giải thích giả thiết nào phải thay đổi.
 - [ ] Nêu bằng chứng cho thấy một change set sửa tham số tại chỗ và một bằng chứng cho thấy bản thay đổi đã chạy.

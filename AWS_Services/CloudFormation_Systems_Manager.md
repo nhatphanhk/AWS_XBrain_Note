@@ -54,10 +54,10 @@ flowchart TD
 - **Tình huống thi**: Doanh nghiệp có chính sách an ninh mạng nghiêm ngặt: Toàn bộ máy chủ ứng dụng EC2 phải đặt trong Private Subnet, không được cấp Public IP và nghiêm cấm mở cổng SSH (Port 22) hoặc RDP (Port 3389). Kỹ sư vận hành vẫn cần quyền truy cập shell dòng lệnh để khắc phục sự cố khi cần thiết.
 - **Giải pháp tối ưu chuẩn AWS**:
   - Gắn IAM Role chứa policy **`AmazonSSMManagedInstanceCore`** vào các máy chủ EC2.
-  - Tạo 3 **Interface VPC Endpoints (AWS PrivateLink)** trong VPC trỏ tới các dịch vụ:
+  - Tạo **Interface VPC Endpoints (AWS PrivateLink)** theo Region/phiên bản agent và tính năng dùng:
     1. `com.amazonaws.<region>.ssm`
     2. `com.amazonaws.<region>.ssmmessages`
-    3. `com.amazonaws.<region>.ec2messages`
+    3. `com.amazonaws.<region>.ec2messages` chỉ cho trường hợp legacy phù hợp ở Region trước 2024; agent mới ưu tiên `ssmmessages`, Region từ 2024 không hỗ trợ `ec2messages`.
   - Kỹ sư sử dụng **AWS Systems Manager Session Manager** để mở phiên dòng lệnh trực tiếp trên trình duyệt mà không cần Bastion host, không cần mở bất kỳ cổng Inbound nào trên Security Group.
 
 #### 2. Tự Động Quét Và Cài Bản Vá OS Cho Đội Máy Chủ Lớn — (CM-PT3 Q17)
@@ -287,7 +287,7 @@ flowchart TD
 
 1. **Session Manager (Truy Cập Shell An Toàn)**:
    - Thay thế hoàn toàn Bastion Host và SSH Key pair.
-   - Kết nối qua HTTPS Port 443 outbound tới 3 Interface VPC Endpoints: `ssm`, `ssmmessages`, `ec2messages`.
+   - Kết nối HTTPS 443 outbound tới `ssm`, `ssmmessages`; `ec2messages` chỉ theo điều kiện legacy/Region. Xét thêm endpoint S3/Logs/KMS khi tính năng cần.
    - Ghi lại nhật ký phiên làm việc (Session Logs) và đẩy lên **Amazon S3** hoặc **CloudWatch Logs** để kiểm toán an ninh.
 2. **Patch Manager (Vá Lỗi Tự Động)**:
    - Sử dụng **Patch Baselines** để định nghĩa quy tắc phê duyệt bản vá lỗi (ví dụ: tự động duyệt các bản vá bảo mật nghiêm trọng sau 7 ngày phát hành).
@@ -360,7 +360,7 @@ Dưới đây là bảng phân biệt toàn diện giữa các công cụ tự �
 
 | Tình huống sự cố | Nguyên nhân khả dĩ | Phương pháp điều tra | Giải pháp xử lý |
 | :--- | :--- | :--- | :--- |
-| **EC2 Instance không hiển thị trong danh sách SSM Managed Instances** | 1. Chưa gắn IAM Role chứa quyền `AmazonSSMManagedInstanceCore`.<br>2. EC2 trong Private Subnet không có đường kết nối mạng tới endpoint SSM qua cổng 443.<br>3. SSM Agent chưa được cài hoặc bị crash. | 1. Kiểm tra IAM Role gắn trên instance.<br>2. Kiểm tra Security Group chiều Outbound có mở port 443 không.<br>3. Xem log file: `/var/log/amazon/ssm/amazon-ssm-agent.log`. | 1. Gắn IAM Instance Profile hợp lệ cho EC2 hoặc bật **DHMC** (`U-PT3 Q47`).<br>2. Tạo 3 **Interface VPC Endpoints** (`ssm`, `ssmmessages`, `ec2messages`) trong cùng VPC hoặc cấu hình route ra NAT Gateway.<br>3. Khởi động lại dịch vụ SSM Agent: `sudo systemctl restart amazon-ssm-agent`. |
+| **EC2 Instance không hiển thị trong danh sách SSM Managed Instances** | 1. Chưa gắn IAM Role chứa quyền `AmazonSSMManagedInstanceCore`.<br>2. EC2 trong Private Subnet không có đường kết nối mạng tới endpoint SSM qua cổng 443.<br>3. SSM Agent chưa được cài hoặc bị crash. | 1. Kiểm tra IAM Role gắn trên instance.<br>2. Kiểm tra Security Group chiều Outbound có mở port 443 không.<br>3. Xem log file: `/var/log/amazon/ssm/amazon-ssm-agent.log`. | 1. Gắn IAM Instance Profile hợp lệ cho EC2 hoặc bật **DHMC** (`U-PT3 Q47`).<br>2. Tạo **Interface VPC Endpoints** theo agent/Region (`ssm`, `ssmmessages`, legacy `ec2messages`) trong cùng VPC hoặc cấu hình route ra NAT Gateway.<br>3. Khởi động lại dịch vụ SSM Agent: `sudo systemctl restart amazon-ssm-agent`. |
 | **CloudFormation bị lỗi `UPDATE_ROLLBACK_FAILED`** | Một tài nguyên trong stack bị thay đổi thủ công bên ngoài hoặc bị kẹt trạng thái không thể xóa/khôi phục khi rollback. | Kiểm tra tab **Events** trên CloudFormation Console để xem tài nguyên cụ thể nào gây ra lỗi. | Sử dụng nút **Continue Update Rollback**, chọn bỏ qua tài nguyên bị kẹt (**Skip Resource**) để đưa Stack trở về trạng thái ổn định, sau đó sửa template và cập nhật lại. |
 | **Lỗi `Export cannot be updated or deleted because it is in use by another stack`** | Stack A xuất ra một giá trị (Export) đang được Stack B tham chiếu thông qua hàm `Fn::ImportValue`. | Tìm kiếm các Stack đang sử dụng giá trị xuất bằng lệnh `aws cloudformation list-imports`. | Bắt buộc phải cập nhật hoặc xóa Stack B trước để gỡ bỏ phụ thuộc tham chiếu, sau đó mới được phép cập nhật hoặc xóa Stack A! |
 | **`cfn-signal` Bị Timeout và Stack Rollback** | Script UserData bị lỗi hoặc không gọi lệnh `cfn-signal -e 0` gửi tín hiệu về CloudFormation trong thời gian `Timeout`. | Đọc log cài đặt phần mềm tại `/var/log/cfn-init.log` và `/var/log/cloud-init-output.log` trên máy chủ EC2. | Sửa lỗi script cài đặt, kiểm tra máy ảo có kết nối Internet/NAT Gateway để tải packages không, và tăng thời gian `Timeout` trong `CreationPolicy` (`TD-Set3 Q27`). |
@@ -368,7 +368,44 @@ Dưới đây là bảng phân biệt toàn diện giữa các công cụ tự �
 
 ---
 
-## 8. Tóm Tắt & Danh Mục Tự Kiểm Tra (Summary & Learning Checklist)
+## 8. Bootstrap, vòng đời stack và policy-as-code từ DOP
+
+**Nguồn:** DOP · Section 04 · Lectures 049–065; CloudOps · Section 07.
+
+### 8.1 cfn-init / cfn-signal / cfn-hup
+
+`cfn-init` đọc `AWS::CloudFormation::Init` metadata để cấu hình packages, files, commands và services; EC2 `running` không có nghĩa bootstrap thành công. `cfn-signal` báo kết quả cho resource có **CreationPolicy ResourceSignal** hoặc rolling update có `WaitOnResourceSignals`; **WaitCondition + WaitConditionHandle** là cơ chế khác, không phải luôn bắt buộc cho EC2/ASG signaling. Giữ exit code của bootstrap rồi truyền vào signal, thay vì luôn gửi success.
+
+Khi chờ signal hết hạn, kiểm tra helper scripts có được cài, đúng stack/logical ID/Region, số signal yêu cầu, timeout và đường tới endpoint; với WaitConditionHandle còn có đường tới S3 presigned URL. Xem `/var/log/cfn-init.log`, `/var/log/cfn-init-cmd.log` và cloud-init output. Giữ failed resource theo tùy chọn rollback phù hợp khi debug; tránh chỉ tăng timeout để che lỗi package/IAM/network.
+
+`cfn-hup` là daemon theo dõi metadata theo chu kỳ, hook `post.update` có thể gọi lại `cfn-init`. Cần cài/chạy daemon, cấu hình hook và command idempotent; CloudFormation không tự chạy lại user data trên instance mỗi khi template thay đổi. Metadata change có thể cập nhật tại chỗ mà không replace instance, nhưng không thay thế drift detection cho mọi cấu hình OS. [Helper scripts](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/cfn-helper-scripts-reference.html)
+
+### 8.2 Chọn đúng lớp bảo vệ stack
+
+| Cơ chế | Tác dụng | Không bảo vệ được |
+|---|---|---|
+| Stack policy | Giới hạn update/replace/delete resource trong **stack update** | Không chặn DeleteStack như termination protection |
+| Termination protection | Chặn xóa stack qua DeleteStack | Không ngăn resource bị replace/delete trong một update |
+| `DeletionPolicy` | Hành vi khi xóa stack hoặc bỏ resource khỏi template: Delete/Retain/Snapshot nếu hỗ trợ | Không điều khiển bản cũ khi resource bị replacement |
+| `UpdateReplacePolicy` | Hành vi của resource cũ sau replacement | Không tự migrate dữ liệu sang resource mới |
+| Change set | Xem thay đổi dự kiến, quyền và replacement trước execute | Không bảo đảm runtime bootstrap/health hay đủ capacity |
+| Drift detection | So sánh properties được hỗ trợ, đã khai báo với trạng thái resource | Không quét mọi nội dung code, OS hoặc secret value |
+
+`CAPABILITY_IAM`/`CAPABILITY_NAMED_IAM` là xác nhận template có IAM resources; `CAPABILITY_AUTO_EXPAND` liên quan macro/transform theo loại thao tác, không phải quyền IAM thực thi. Người deploy và CloudFormation service role vẫn cần quyền riêng. Nested stacks chia module trong một cây lifecycle; StackSets triển khai instances stack theo account/Region, cần xét execution role, trust và concurrency/failure tolerance.
+
+### 8.3 Custom resource và dynamic references
+
+Lambda-backed custom resource phải xử lý Create/Update/Delete và **gửi response tới ResponseURL**, với PhysicalResourceId ổn định theo ngữ nghĩa tài nguyên. Chỉ `return` khỏi Lambda không hoàn thành protocol. Retry có thể lặp; thao tác cần idempotent, Delete chịu được tài nguyên đã mất, Update xét replacement. ResponseURL và logs có thể chứa thông tin nhạy cảm. Không dùng ví dụ “empty S3 bucket” làm mặc định production nếu dữ liệu phải Retain/Object Lock.
+
+Dynamic references `ssm`, `ssm-secure`, `secretsmanager` được resolve khi CloudFormation cần tạo/cập nhật resource. **Chỉ đổi secret value không tự buộc resource đọc lại**; rotation thực sự phải phối hợp secret và hệ thống đích. Secure dynamic references có hạn chế theo property/resource, không hỗ trợ trong UserData/Init metadata; không chuyển secret vào Output hoặc primary identifier. [Dynamic references](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html) · [Secrets rotation và stack update](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references-secretsmanager.html)
+
+CloudFormation Guard kiểm tra rule trên template/config trong CI; cfn-lint kiểm tra cấu trúc/schema; Hooks kiểm định ở điểm provisioning được cấu hình, còn Config theo dõi trạng thái đã triển khai. Dùng chúng theo lớp, không coi Guard là một SCP. Ví dụ kiểm tra local, với rule/template thực sự đã có:
+
+```bash
+cfn-guard validate --rules rules.guard --data template.yaml
+```
+
+## 9. Tóm Tắt & Danh Mục Tự Kiểm Tra (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Kiến Trúc "Sống Còn" Của CloudFormation & Systems Manager
 
@@ -377,7 +414,7 @@ Dưới đây là bảng phân biệt toàn diện giữa các công cụ tự �
 3. **Khai tử Bastion Host - Thay bằng Session Manager**: Không bao giờ mở cổng SSH 22 ra Internet; luôn truy cập máy chủ bằng Session Manager qua mạng riêng Interface VPC Endpoints.
 4. **Nhớ chính xác tên policy: `AmazonSSMManagedInstanceCore`**: Bất kỳ máy chủ EC2 nào muốn kết nối với Systems Manager đều bắt buộc phải có IAM Role chứa policy này (`CM-PT4 Q59`), hoặc bật tính năng **DHMC** (`U-PT3 Q47`).
 5. **Secrets Manager để xoay vòng, Parameter Store để lưu cấu hình**: Cần tự động đổi pass DB $\rightarrow$ Secrets Manager. Cần biến môi trường, config app $\rightarrow$ Parameter Store (tiết kiệm chi phí).
-6. **Bộ ba VPC Endpoints cho Private EC2**: Khi EC2 ở private subnet muốn dùng Session Manager mà không có Internet $\rightarrow$ Tạo 3 endpoints: `ssm`, `ssmmessages`, và `ec2messages`.
+6. **VPC Endpoints cho Private EC2**: Session Manager cần đường tới `ssm`/`ssmmessages` theo agent/Region; không mặc định mọi Region cần/có `ec2messages`. Xem [SSM message APIs](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html).
 7. **StackSets cho tổ chức đa tài khoản**: Khi doanh nghiệp dùng AWS Organizations và muốn triển khai đồng loạt hạ tầng bảo mật sang mọi tài khoản con $\rightarrow$ Chọn CloudFormation StackSets với `AutoDeployment: Enabled` (`CM-PT2 Q34`, `U-PT4 Q34`).
 
 ---
@@ -391,7 +428,7 @@ Dưới đây là bảng phân biệt toàn diện giữa các công cụ tự �
 - [ ] Tôi biết cách dùng thuộc tính `DeletionPolicy: Retain` và `Snapshot` để chống mất dữ liệu khi xóa stack (`TD-Set1 Q53`, `CM-PT4 Q64`).
 - [ ] Tôi nắm vững nguyên lý hoạt động của CloudFormation StackSets và tính năng `AutoDeployment` cho AWS Organizations (`CM-PT2 Q34`, `U-PT4 Q34`).
 - [ ] Tôi hiểu cách khai báo tài nguyên trung gian `AWS::IAM::InstanceProfile` cho EC2 trong CloudFormation (`CM-PT2 Q46`).
-- [ ] Tôi biết cách thiết lập SSM Session Manager với 3 Interface VPC Endpoints (`ssm`, `ssmmessages`, `ec2messages`) để thay thế Bastion Host.
+- [ ] Tôi biết chọn VPC endpoints cho Session Manager theo agent/Region (`ssm`, `ssmmessages`, legacy `ec2messages`) và kiểm tra đường tới S3/Logs/KMS khi cần.
 - [ ] Tôi nắm vững quy trình vá lỗi an toàn không downtime cho máy sau ALB bằng SSM Automation `AWSEC2-PatchLoadBalancerInstance` (`U-PT4 Q02`).
 - [ ] Tôi phân biệt được vai trò của SSM Patch Manager (vá lỗi OS), SSM Run Command (chạy lệnh từ xa), và SSM State Manager (chống trôi cấu hình).
 - [ ] Tôi hiểu cách kích hoạt Systems Manager Default Host Management Configuration (DHMC) để tự động quản lý EC2 không cần tạo role thủ công (`U-PT3 Q47`).

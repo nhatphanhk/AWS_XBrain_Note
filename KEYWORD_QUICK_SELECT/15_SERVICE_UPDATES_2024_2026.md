@@ -140,7 +140,25 @@
 | S3 Select | Athena |
 | Kinesis Data Analytics for SQL | Managed Service for Apache Flink |
 | Migration Hub + Application Discovery Service | AWS Transform |
-| "SQS/Lambda async/EventBridge giới hạn 256 KB" | Nay là 1 MB/MiB — vẫn dùng pattern S3 + pointer cho payload lớn hơn |
+| "SQS/Lambda async/EventBridge giới hạn 256 KB" | SQS **1 MiB**, Lambda async/EventBridge **1 MB** — vẫn dùng pattern S3 + pointer khi vượt giới hạn tương ứng |
 | "Kinesis không nhận record > 1 MB → MSK" | KDS cấu hình được tới 10 MiB; MSK vẫn là đáp án khi đề nhấn mạnh **Kafka** |
 | "S3 object tối đa 5 TB" | 50 TB |
 | "Mỗi AZ một NAT Gateway để HA" | Vẫn đúng với zonal NAT GW; có thêm lựa chọn **Regional NAT Gateway** |
+
+## 6. Hiệu chỉnh cách hiểu từ AWS_Services
+
+Phần này đồng bộ **cơ chế và thuật ngữ** từ các chuyên đề trong repo, không phải danh sách ngày phát hành mới hay một lần xác minh lại toàn bộ mốc 11/2026 ở trên. Nguồn chi tiết nằm ở từng dòng.
+
+| Cách diễn đạt trong tài liệu/đề cũ | Cách đọc có điều kiện | Nguồn |
+|---|---|---|
+| **"NAT Gateway không hỗ trợ IPv6"** | IPv6 native ra đích IPv6 dùng Egress-Only IGW khi cần outbound-only; IPv6-only gọi đích IPv4 có DNS64/NAT64 | [VPC](../AWS_Services/VPC_Networking.md) |
+| **"Pentest không cần xin phép cho đúng 8 dịch vụ"** | 8 nhóm là mô tả khóa cũ; xem danh sách và loại hoạt động hiện hành. DDoS Simulation có policy riêng | [Detection/Response](../AWS_Services/Security/Security_Detection_Response_Services.md) |
+| **"Root bỏ qua mọi bucket Deny"** | Ngoại lệ chỉ các bucket-policy APIs cụ thể của bucket owner; Organizations/endpoint policy vẫn cần xét | [Identity](../AWS_Services/Security/Identity_Federation_Access_Control_Advanced.md) |
+| **"Đổi trust policy là hủy STS session"** | Chặn assume mới khác vô hiệu quyền của session đã cấp; dùng TokenIssueTime theo quy trình | [IAM](../AWS_Services/IAM_Identity_and_Access_Management.md) |
+| **"Session Manager luôn cần đủ 3 endpoints"** | Chọn theo agent/Region; ssmmessages hiện là đường ưu tiên, ec2messages là trường hợp legacy phù hợp | [CloudOps](../AWS_Services/Development_and_Operations/CloudOps_Operations_Automation.md) |
+| **"CodeDeploy là cách duy nhất để ECS blue/green"** | ECS native có controller/strategy riêng; không áp mọi giới hạn CODE_DEPLOY lên ECS native | [ECS](../AWS_Services/ECS_Fargate_Containers.md) |
+| **"CloudTrail data lake luôn là CloudTrail Lake"** | Pattern trail → S3 → Athena khác sản phẩm CloudTrail Lake có nhãn maintenance ở trên | [Detection](../AWS_Services/Security/Security_Detection_Response_Services.md) |
+| **"X-Ray daemon/SDK là lựa chọn mặc định cho instrumentation mới"** | Giữ trạng thái maintenance đã nêu; xem hướng OpenTelemetry/ADOT, dịch vụ X-Ray vẫn là backend riêng | [Observability](../AWS_Services/Development_and_Operations/Observability_XRay_OpenTelemetry_AppSignals.md) |
+| **"Q Business, Q Developer và Quick là cùng một công cụ"** | Đọc mapping trong nguồn: Amazon Quick cho trợ lý doanh nghiệp; Q Developer/AWS assistant/Kiro thuộc ngữ cảnh phát triển/console tương ứng | [Bedrock/Quick](../AWS_Services/GenAI_Bedrock_Agents_AgentCore.md) · [Developer/Kiro](../AWS_Services/Development_and_Operations/Developer_SDK_Serverless_Dev.md) |
+| **"DQDL composite khác SQL chỉ vì short-circuit"** | Phân biệt COLUMN với ROW evaluation, rule support và additional options | [Glue](../AWS_Services/Data_Engineering/Glue_LakeFormation_Athena_Iceberg.md) |
+| **"Salt/hash bảo đảm PII đã anonymous"** | Salt password khác Spark key salting; pseudonymization/hash có thể còn khả năng tái định danh | [Data fundamentals](../AWS_Services/Data_Engineering/Data_Engineering_Fundamentals.md) |

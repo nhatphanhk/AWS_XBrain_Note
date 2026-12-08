@@ -214,7 +214,47 @@ sequenceDiagram
 
 ---
 
-## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
+## 8. Pipeline chuyên sâu từ DVA/DOP
+
+**Nguồn:** DOP · Section 03 · Lectures 011–028; DVA · Section 24. **CodeCommit đã trở lại GA từ 11/2025** theo [bản cập nhật](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md); không lấy trạng thái hạn chế khách mới của khóa cũ làm trạng thái hiện tại.
+
+### 8.1 CodeBuild: buildspec, cache và VPC
+
+Buildspec phân biệt `install`, `pre_build`, `build`, `post_build`, artifacts và reports. Biến build/runtime có precedence riêng; secret dùng Secrets Manager/Parameter Store cùng quyền đọc/KMS, không in `env` hay bật shell trace làm lộ giá trị. Privileged mode chỉ bật cho job Docker cần daemon; tăng phạm vi tin cậy của build, không phải sửa mọi lỗi build bằng cách bật nó.
+
+```yaml
+version: 0.2
+phases:
+  build:
+    commands:
+      - npm ci
+      - npm test
+      - npm run build
+artifacts:
+  files:
+    - '**/*'
+  base-directory: dist
+```
+
+Ví dụ giả định repo Node có lockfile, scripts `test`/`build` và output `dist`; đó không phải template cho mọi ngôn ngữ. Cache phụ thuộc phải gắn lockfile/toolchain để tránh artifact cũ; cache không thay release artifact đã test. Với CodeBuild trong VPC, ENI không tự có public IP dù subnet có IGW route; cần NAT hoặc tập VPC endpoints phù hợp. Lỗi DOWNLOAD_SOURCE có thể do S3/KMS/source connection/network; tách chúng bằng phase log. [CodeBuild VPC](https://docs.aws.amazon.com/codebuild/latest/userguide/vpc-support.html)
+
+### 8.2 CodePipeline: quyền và revision
+
+Cross-account deployment có ba lớp độc lập: **artifact S3 bucket policy**, **customer managed KMS key policy + IAM decrypt**, và **action role/trust phía đích**. Dùng ARN key rõ ràng, không dựa alias để định danh key giữa account. CloudFormation deploy còn có service role riêng; quyền pipeline assume action role không cấp mọi quyền cho CloudFormation.
+
+Cross-Region action cần artifact store/key ở Region tương ứng. Trong cùng stage, action cùng `runOrder` chạy song song; khác runOrder tạo dependency. Không đồng nhất nhiều action chạy song song với execution mode cho nhiều lần chạy pipeline. Custom action worker nhận job, xử lý idempotent, gửi trạng thái thành công/thất bại; không tự hoàn tất chỉ vì job đã được lấy. Lambda action cũng phải báo kết quả cho CodePipeline theo integration tương ứng. [Cross-account pipeline](https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html)
+
+CloudFormation action có thể tạo change set → approval → execute; người duyệt phải thấy **đúng artifact/revision, parameter overrides, resource replacement và quyền tăng thêm**. Approval không có giá trị nếu action sau build lại source mới khác revision được duyệt. CodeConnections tạo từ IaC có thể ở PENDING tới khi hoàn tất liên kết OAuth trong console; không sửa bằng cách cấp admin cho build role.
+
+### 8.3 CodeArtifact và CodeCommit
+
+CodeArtifact **domain** là ranh giới quản trị/lưu trữ package và repository policy; **upstream repository** tạo chuỗi phân giải dependency sau một endpoint. External connection tới public registry không giống upstream nội bộ. Kiểm soát package origin và version để hạn chế dependency confusion; khóa dependency đã test. Token authorization có vòng đời riêng và cần quyền lấy token/domain/repository đúng; token đăng nhập không phải quyền publish mọi repo.
+
+CodeCommit branch protection phối hợp IAM condition trên ref và approval rule template; git credential helper/HTTPS hoặc SSH key là cơ chế truy cập khác nhau. Trigger SNS/Lambda và EventBridge phục vụ tự động hóa; branch approval không thay test trên revision merge cuối.
+
+Xem [CodeDeploy/Beanstalk/AppConfig](Development_and_Operations/DevOps_Deployment_Strategies_Advanced.md) cho traffic shifting và rollback.
+
+## 9. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Vàng Của Developer Tools & CI/CD Trên AWS
 1. **Access Keys là bí mật cá nhân** (tuyệt đối không dùng chung hay đưa lên Git); luôn ưu tiên **IAM Roles** (và IAM Identity Center) cho mọi dịch vụ AWS.
