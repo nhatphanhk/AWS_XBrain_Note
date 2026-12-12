@@ -352,9 +352,9 @@ forbid (
 * Bảo mật: dữ liệu training trong **S3 của bạn**, job có thể chạy trong **VPC**, model customized mã hóa bằng **KMS CMK**, chỉ tài khoản bạn dùng được.
 * **Thứ tự chọn (bẫy kinh điển)**: Prompt engineering $\rightarrow$ RAG (cần tri thức mới/riêng, cập nhật thường xuyên, cần citations) $\rightarrow$ Fine-tuning (cần thay đổi **hành vi/định dạng/phong cách** ổn định) $\rightarrow$ Continued pre-training (cần ngôn ngữ chuyên ngành sâu) $\rightarrow$ train từ đầu (hiếm, đắt nhất).
 
+Gọi `ApplyGuardrail` qua `bedrock-runtime` để kiểm tra đầu vào trước khi gọi mô hình.
+
 ```json
-// Mẫu gọi ApplyGuardrail API độc lập (bảo vệ model ngoài Bedrock hoặc pre-screen)
-// Endpoint: bedrock-runtime
 {
   "guardrailIdentifier": "gr-abc123xyz",
   "guardrailVersion": "1",

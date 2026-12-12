@@ -123,7 +123,7 @@ flowchart TD
   - Tự động điều chỉnh số lượng Task mong muốn (**Desired Task Count**) dựa trên các metric CloudWatch:
     1. *Target Tracking Scaling*: Duy trì mức tải CPU trung bình (`ECSServiceAverageCPUUtilization`) hoặc Memory ở mức mục tiêu (ví dụ 70%).
     2. *ALB RequestCountPerTarget*: Duy trì số lượng requests trung bình trên mỗi container task phía sau ALB, phản hồi ngay lập tức trước các đợt bùng nổ traffic (`TD-Set6 Q59`).
-    3. *Step Scaling theo SQS Queue Backlog*: Khi có tệp tin upload lên S3, S3 gửi thông báo vào SQS Queue; ECS Service Auto Scaling tăng số lượng Fargate batch worker tasks tương ứng với số lượng tin nhắn trong hàng đợi (`TD-Set1 Q59`).
+    3. *Task theo sự kiện S3*: Với yêu cầu kích hoạt batch job cho từng file mới (`TD-Set1 Q59`), bật sự kiện S3 tới EventBridge và đặt `ECS RunTask` làm target của rule. Dùng ECS Service Auto Scaling theo backlog cho nhóm worker đọc SQS.
 - **Amazon ECS Capacity Providers**:
   - Tự động đồng bộ giữa tầng Tasks và tầng EC2 Instances (Cluster Auto Scaling), đảm bảo khi Service cần scale out thêm tasks thì Capacity Provider sẽ tự động ra lệnh cho EC2 Auto Scaling Group bổ sung thêm máy ảo tương ứng.
 
@@ -418,9 +418,11 @@ sequenceDiagram
   - Cập nhật pipeline CI/CD biên dịch Docker image hỗ trợ đa nền tảng (`docker buildx --platform linux/arm64`).
   - Trong ECS Task Definition, cấu hình cờ:
     ```json
-    "runtimePlatform": {
+    {
+      "runtimePlatform": {
       "cpuArchitecture": "ARM64",
       "operatingSystemFamily": "LINUX"
+      }
     }
     ```
   - Đơn giá tài nguyên của kiến trúc Graviton Arm64 tự động rẻ hơn 20% so với x86:
@@ -435,7 +437,7 @@ sequenceDiagram
 - **Giải pháp tối ưu**:
   - Thiết lập **ECR Lifecycle Policy** trên toàn bộ các repositories:
     1. Xóa các bản build không có tag (`untagged`) sau **2 ngày**.
-    2. Chỉ giữ lại tối đa **10 image có tag gần nhất** cho mỗi service (`sinceImagePushed = 10`).
+    2. Chỉ giữ lại tối đa **10 image có tag gần nhất** cho mỗi service (`countType: imageCountMoreThan`, `countNumber: 10`).
   - Dung lượng lưu trữ thực tế giảm xuống chỉ còn khoảng 150 GB:
   $$\text{Cost}_{\text{ECR\_Optimized}} = 150 \text{ GB} \times \$0.10 = \$15/\text{tháng}$$
 - **Hiệu quả kinh tế**:

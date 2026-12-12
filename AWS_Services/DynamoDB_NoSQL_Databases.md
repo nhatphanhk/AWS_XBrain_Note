@@ -2,7 +2,7 @@
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AWS Solutions Architect & Senior Database Specialist (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu toàn bộ thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, Database Specialty**) và thiết kế kiến trúc NoSQL cấp độ doanh nghiệp (**Production-grade**).  
+> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C03**) và thiết kế kiến trúc NoSQL cấp độ doanh nghiệp (**Production-grade**).\
 > **Các bài giảng liên quan**: Chương 19 & 20 (Serverless, DynamoDB, API Gateway) & Chương 21 (Databases in AWS).
 
 ---

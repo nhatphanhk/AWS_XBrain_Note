@@ -483,6 +483,9 @@ Khi bạn cấp quyền cho một dịch vụ SaaS bên thứ 3 quản lý tài 
 - **Giải pháp ĐÚNG**: Tách rõ ràng 2 tài nguyên trong phần Resource (`TD-Set1 Q61`, `U-PT1 Q27`, `U-PT2 Q30`):
   ```json
   {
+    "Version": "2012-10-17",
+    "Statement": [
+  {
     "Effect": "Allow",
     "Action": "s3:ListBucket",
     "Resource": "arn:aws:s3:::production-analytics"
@@ -491,6 +494,8 @@ Khi bạn cấp quyền cho một dịch vụ SaaS bên thứ 3 quản lý tài 
     "Effect": "Allow",
     "Action": "s3:GetObject",
     "Resource": "arn:aws:s3:::production-analytics/*"
+  }
+    ]
   }
   ```
 

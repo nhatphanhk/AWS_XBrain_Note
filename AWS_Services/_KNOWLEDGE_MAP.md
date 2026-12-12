@@ -412,3 +412,7 @@ Danh mục đối chiếu nhanh 40+ dịch vụ cốt lõi và tài liệu chuy�
 - 🧮 [MLA: Chuẩn bị dữ liệu, feature engineering & training](./AI_ML/ML_Data_Prep_Feature_Engineering_Training.md)
 - ⚙️ [MLA: SageMaker ML Engineering & MLOps](./AI_ML/SageMaker_ML_Engineering_MLOps.md)
 
+## Chuyên đề đọc thêm
+
+- [Tài Liệu Học Tập Chuyên Sâu: Nền Tảng AI/ML, Generative AI & Responsible AI Trên AWS](AI_ML_Fundamentals_Responsible_AI.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Nền Tảng Đám Mây AWS, Global Infrastructure, Pricing, Billing & Support (Cloud Foundations)](Cloud_Foundations_Billing_Support.md)

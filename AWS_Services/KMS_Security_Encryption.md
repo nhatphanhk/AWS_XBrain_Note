@@ -62,7 +62,7 @@ flowchart TD
    - **Multi-Region Keys**: Gồm Primary Key và các Replica Keys sở hữu **cùng Key ID và cùng vật liệu khóa**, cho phép giải mã dữ liệu cục bộ tại Region đích mà không cần gọi API xuyên lục địa, giảm độ trễ từ 100ms xuống <5ms.
 4. **Theo nguồn gốc vật liệu khóa**:
    - **KMS HSM (Mặc định)**: AWS sinh vật liệu khóa ngẫu nhiên.
-   - **Imported Key Material (BYOK)**: Tự nạp khóa từ Data Center; hỗ trợ **Kill-Switch khẩn cấp** bằng lệnh `kms:DeleteKeyMaterial` xóa khóa sạch trong 1 giây để đóng băng dữ liệu tức thì.
+   - **Imported Key Material (BYOK)**: Tự nạp khóa từ Data Center; hỗ trợ **Kill-Switch khẩn cấp** bằng lệnh `kms:DeleteImportedKeyMaterial` xóa khóa sạch trong 1 giây để đóng băng dữ liệu tức thì.
    - **Custom Key Store (CloudHSM / XKS)**: Lưu khóa trong phần cứng CloudHSM chuyên dụng hoặc HSM on-premises ngoài đám mây để đáp ứng luật chủ quyền dữ liệu.
 
 ---
@@ -443,7 +443,7 @@ flowchart LR
 #### 🪤 Bẫy 20: Bắt Buộc Mã Hóa Dữ Liệu Trên Đường Truyền (Encryption In-Transit) Cho Cơ Sở Dữ Liệu — (TD-Set6 Q38, CM-PT5 Q16, TD-Set1 Q35, TD-Set6 Q65)
 - **Tình huống đề thi**: *"Quy định an ninh bắt buộc toàn bộ kết nối từ ứng dụng đến cơ sở dữ liệu phải được mã hóa bằng TLS/SSL, từ chối mọi kết nối PlainText."*
 - **Giải pháp ĐÚNG**:
-  - Đối với Amazon RDS: Cấu hình tham số DB Parameter Group: **`rds.force_ssl = 1`** (`TD-Set6 Q38`, `CM-PT5 Q16`). RDS sẽ từ chối bất kỳ kết nối client nào không sử dụng SSL/TLS.
+  - Đối với Amazon RDS: Cấu hình tham số DB Parameter Group: **`rds.force_ssl = 1`** (PostgreSQL/SQL Server) hoặc **`require_secure_transport = ON`** (MySQL/MariaDB) (`TD-Set6 Q38`, `CM-PT5 Q16`). RDS sẽ từ chối bất kỳ kết nối client nào không sử dụng SSL/TLS.
   - Đối với Amazon ElastiCache Redis: Kích hoạt tính năng **In-Transit Encryption** (TLS) khi tạo Replication Group và thiết lập **Redis AUTH Token** để bắt buộc xác thực mật khẩu trên kênh truyền được mã hóa (`TD-Set1 Q35`, `TD-Set6 Q65`).
 
 #### 🪤 Bẫy 21: Mô Hình Multi-Tenant KMS CMK Với Encryption Context & External Key Store (XKS) — (CM-PT5 Q53, CM-PT6 Q50, CM-PT2 Q31)
@@ -487,7 +487,7 @@ flowchart LR
 | **Mã hóa toàn diện EBS (at-rest, in-transit, snapshot)** | **Amazon EBS KMS Encryption** | Giải pháp mã hóa ứng dụng tầng OS (phức tạp, chậm) | `U-PT4 Q09` |
 | **Chặn một quốc gia nhưng ngoại lệ cho IP văn phòng** | **WAF Priority 1: IP Set Allow $\rightarrow$ Priority 2: Geo Block** | Đặt Geo Block trước IP Set (văn phòng bị chặn) | `TD-Set5 Q38`, `CM-PT5 Q11` |
 | **Hỗ trợ khẩn cấp 24/7 khi bị tấn công DDoS nặng** | **AWS Shield Advanced + Shield Response Team (SRT)** | AWS Shield Standard (không có đội phản ứng và bồi hoàn) | `TD-Set1 Q43`, `CM-PT5 Q48` |
-| **Bắt buộc kết nối RDS qua SSL/TLS** | **`rds.force_ssl = 1` trong DB Parameter Group** | Chỉ cấu hình Security Group (không kiểm tra mã hóa TLS) | `TD-Set6 Q38`, `CM-PT5 Q16` |
+| **Bắt buộc kết nối RDS qua SSL/TLS** | **`rds.force_ssl = 1`** (PostgreSQL/SQL Server) hoặc **`require_secure_transport = ON`** (MySQL/MariaDB) | Chỉ cấu hình Security Group (không kiểm tra mã hóa TLS) | `TD-Set6 Q38`, `CM-PT5 Q16` |
 | **Phân tách khách hàng trong SaaS Multi-tenant bằng KMS** | **KMS Encryption Context (`tenant_id`)** | Tạo hàng ngàn khóa CMK riêng biệt (tốn kém chi phí) | `CM-PT5 Q53` |
 | **Khóa mã hóa hoàn toàn nằm ngoài đám mây AWS** | **AWS KMS External Key Store (XKS)** | KMS Multi-Region Key (vật liệu khóa vẫn nằm trong KMS HSM) | `CM-PT6 Q50` |
 
@@ -634,7 +634,7 @@ sequenceDiagram
 | **Lỗi `AccessDeniedException` khi gọi `kms:Decrypt` từ IAM Role** | IAM Policy có quyền nhưng **KMS Key Policy** chưa cho phép IAM Role đó làm Principal. | - Tra cứu CloudTrail log tìm sự kiện `eventName: Decrypt` với mã lỗi `AccessDenied`.<br>- Kiểm tra ARN của IAM Role trong Key Policy. | Cập nhật **KMS Key Policy** để thêm IAM Role vào mệnh đề `Principal`, hoặc cấp quyền qua **KMS Grant**. | Ghi nhớ nguyên tắc: Đối với KMS, Key Policy là chốt chặn quyết định quyền tối cao (Root của Account cũng không bypass được nếu bị thiếu trong Key Policy). |
 | **Mất kết nối database sau khi Secrets Manager xoay vòng mật khẩu** | Ứng dụng lưu mật khẩu tĩnh trong RAM và không có cơ chế tự refresh khi gặp lỗi xác thực `401/403`. | - Kiểm tra application logs: `FATAL: password authentication failed for user`.<br>- Kiểm tra CloudTrail sự kiện `GetSecretValue` từ ứng dụng. | Cập nhật ứng dụng tích hợp thư viện **AWS Secrets Manager Caching Library** (tự động xóa cache và kéo secret mới khi kết nối thất bại). | Không bao giờ lưu trữ mật khẩu trong biến toàn cục tĩnh mà không có logic retry-refresh. |
 | **Khách hàng hợp lệ bị chặn truy cập bởi AWS WAF (`HTTP 403 Forbidden`)** | Luật **Rate-based Rule** đặt ngưỡng quá khắt khe hoặc địa chỉ IP nằm nhầm trong danh sách IP Reputation List. | - Xem tab **Sampled Requests** trên WAF Console.<br>- Kiểm tra CloudWatch metric `BlockedRequests` theo RuleName. | Tăng ngưỡng request (ví dụ từ 100 lên 500 req/5 phút) hoặc thêm IP đối tác vào Whitelist Rule có độ ưu tiên cao hơn. | Chạy luật WAF mới ở chế độ **Count** (chỉ đếm giám sát, không block) từ 3 - 7 ngày trước khi bật chế độ Block. |
-| **Không thể xóa KMS Key ngay lập tức trên AWS Console/CLI** | Cơ chế an toàn bắt buộc của KMS cấm xóa tức thì để phòng chống mất dữ liệu vĩnh viễn không thể phục hồi. | - Kiểm tra trạng thái khóa qua lệnh `aws iam/kms describe-key`.<br>- Thông báo `PendingDeletion`. | Đặt lịch xóa an toàn (**ScheduleKeyDeletion**) với thời gian chờ từ 7 đến 30 ngày. Nếu cần ngắt quyền gấp, hãy dùng lệnh `kms:DisableKey`. | Nếu bắt buộc cần Kill-Switch tức thì trong 1 giây, hãy thiết kế giải pháp bằng **Imported Key Material (BYOK)**. |
+| **Không thể xóa KMS Key ngay lập tức trên AWS Console/CLI** | Cơ chế an toàn bắt buộc của KMS cấm xóa tức thì để phòng chống mất dữ liệu vĩnh viễn không thể phục hồi. | - Kiểm tra trạng thái khóa qua lệnh `aws kms describe-key --key-id <key-id>`.<br>- Thông báo `PendingDeletion`. | Đặt lịch xóa an toàn (**ScheduleKeyDeletion**) với thời gian chờ từ 7 đến 30 ngày. Nếu cần ngắt quyền gấp, hãy dùng lệnh `kms:DisableKey`. | Nếu bắt buộc cần Kill-Switch tức thì trong 1 giây, hãy thiết kế giải pháp bằng **Imported Key Material (BYOK)**. |
 | **Lỗi `KMS ThrottlingException` khi hệ thống tăng tải đột biến** | Vượt quá hạn mức yêu cầu API mật mã của KMS Region (ví dụ 10,000 req/giây). | - Giám sát CloudWatch metric `ThrottledRequests` của namespace `AWS/KMS`. | Áp dụng kỹ thuật **Envelope Encryption** với Data Key Caching trên client, hoặc gửi yêu cầu nâng hạn mức Service Quotas. | Kích hoạt S3 Bucket Keys trên toàn bộ các S3 Buckets sử dụng SSE-KMS. |
 
 ---
@@ -685,7 +685,7 @@ ABAC theo tag/alias giảm số policy nhưng quyền sửa tag/alias trở thà
 4. **Phân tầng thông minh giữa Secrets Manager và Parameter Store**: Dùng Secrets Manager cho bí mật cần auto-rotate; dùng SSM Parameter Store `SecureString` cho tham số tĩnh để tiết kiệm 95% chi phí (`TD-Set2 Q10`, `TD-Set3 Q33`).
 5. **Đưa WAF ra biên mạng (Edge)**: Gắn WebACL tại CloudFront Distribution để chặn đứng tấn công Layer 7 sớm nhất và tiết kiệm chi phí inspection.
 6. **Không quét mở Amazon Macie**: Luôn thiết lập file exclusion/inclusion để tránh bẫy quét dữ liệu nhị phân hàng chục ngàn USD.
-7. **Cơ chế Kill-Switch với BYOK**: Sử dụng Imported Key Material khi kiến trúc yêu cầu khả năng đóng băng dữ liệu tức thì trong vòng 1 giây qua `kms:DeleteKeyMaterial`.
+7. **Cơ chế Kill-Switch với BYOK**: Sử dụng Imported Key Material khi kiến trúc yêu cầu khả năng đóng băng dữ liệu tức thì trong vòng 1 giây qua `kms:DeleteImportedKeyMaterial`.
 
 ---
 

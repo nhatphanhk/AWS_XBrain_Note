@@ -45,13 +45,13 @@ flowchart LR
 - **Thời gian thực thi tối đa (Execution Timeout)**: **Tối đa 15 phút (900 giây)** cho một lần gọi. Không dùng Lambda cho các tác vụ phân tích batch kéo dài hàng giờ (chuyển sang AWS Fargate hoặc AWS Batch).
 - **Cấp phát bộ nhớ RAM**: Từ **128 MB đến 10 GB**. Khi tăng RAM, AWS tự động tăng tuyến tính sức mạnh vCPU (tại 1,769 MB RAM, Lambda được cấp chính xác 1 vCPU đầy đủ).
 - **Ổ đĩa tạm thời (`/tmp`)**: Khởi tạo từ 512 MB lên tới 10 GB, có thể dùng để giải nén model AI hoặc cache dữ liệu lớn trong cùng một môi trường thực thi.
-- **Payload Limits**: 6 MB cho gọi đồng bộ (qua API Gateway / SDK invoke) và **1 MB** cho gọi bất đồng bộ (qua SNS / S3 / EventBridge) — tăng từ 256 KB vào 10/2025 (tài liệu/đề cũ ghi 256 KB). Phần payload async vượt 256 KB được tính thêm 1 request cho mỗi khối 64 KB.
+- **Payload Limits**: 6 MB cho request và response đồng bộ, **200 MB** cho response streaming và **1 MB** cho gọi bất đồng bộ (qua SNS / S3 / EventBridge) — tăng từ 256 KB vào 10/2025 (tài liệu/đề cũ ghi 256 KB). Phần payload async vượt 256 KB được tính thêm 1 request cho mỗi khối 64 KB.
 
 ---
 
 ### 2. Quản Trị Concurrency, Cold Start & SnapStart
 
-- **Cold Start (Khởi động lạnh)**: Khi có request mới mà chưa có môi trường thực thi nào sẵn sàng, Lambda phải tải code, khởi động container runtime, và chạy đoạn mã khởi tạo bên ngoài handler (`init code`). Gây độ trễ từ vài trăm ms đến vài giây (đặc biệt với ứng dụng Java/.NET và container image) (`TD-Set8 Q09`).
+- **Cold Start (Khởi động lạnh)**: Khi có request mới mà chưa có môi trường thực thi nào sẵn sàng, Lambda phải tải code, khởi động container runtime, và chạy đoạn mã khởi tạo bên ngoài handler (`init code`). Gây độ trễ từ vài trăm ms đến vài giây (đặc biệt với ứng dụng Java/.NET; hỗ trợ AWS Lambda base image tương ứng) (`TD-Set8 Q09`).
 - **Reserved Concurrency**: 
   - Cố định số lượng thực thi đồng thời tối đa dành riêng cho một hàm từ pool tài khoản (ví dụ: gán 200 execution slots) (`TD-Set1 Q39`).
   - **Mục đích kép sống còn**:
@@ -60,7 +60,7 @@ flowchart LR
 - **Provisioned Concurrency**:
   - Khởi tạo và "làm ấm" sẵn một số lượng môi trường thực thi cố định 24/7.
   - **Triệt tiêu hoàn toàn độ trễ Cold Start**, đảm bảo thời gian phản hồi ở mức 2 chữ số millisecond cho các workload nhạy cảm về độ trễ (như API tài chính, giao dịch chứng khoán, hoặc containerized Java microservices) (`TD-Set1 Q39`, `TD-Set8 Q09`).
-- **Lambda SnapStart (Java 11+; từ 11/2024 thêm Python và .NET)**: Chụp snapshot toàn bộ trạng thái bộ nhớ MicroVM sau khi hoàn tất init và cache lại; khi có request, Lambda khôi phục tức thời từ snapshot, giảm độ trễ khởi động tới **90%** mà không mất thêm chi phí duy trì.
+- **Lambda SnapStart (Java 11+, Python 3.12+, .NET 8+; ZIP và AWS Lambda base image tương ứng)**: Chụp snapshot toàn bộ trạng thái bộ nhớ MicroVM sau khi hoàn tất init và cache lại; khi có request, Lambda khôi phục tức thời từ snapshot, giảm độ trễ khởi động tới **90%**; Java không tính thêm phí SnapStart, còn Python và .NET tính phí cache và restore.
 - **Lambda Function URLs**:
   - Cung cấp một điểm cuối HTTPS chuyên dụng (Dedicated HTTPS Endpoint) trỏ trực tiếp vào hàm Lambda mà **KHÔNG CẦN tạo Amazon API Gateway hay Application Load Balancer** (`TD-Set2 Q56`, `TD-Set6 Q43`).
   - Hỗ trợ loại xác thực `AWS_IAM` (bảo vệ nội bộ) hoặc `NONE` (công khai internet) kết hợp CORS. Rất tối ưu chi phí và tinh gọn cho các kịch bản tiếp nhận **Webhook từ bên thứ ba** (như GitHub, Stripe, hoặc dịch vụ y tế gửi JSON payload) (`TD-Set6 Q43`).
@@ -311,7 +311,7 @@ flowchart TD
      - SnapStart nạp JVM và thực thi toàn bộ code khởi tạo, sau đó chụp một snapshot microVM lưu vào bộ nhớ cache đa tầng. Khi có invocation mới, Lambda khôi phục từ snapshot chỉ mất dưới 200ms.
      - Với runtime **Java**, tính năng này **không tính thêm phí**, không phát sinh chi phí duy trì 24/7! (Từ 11/2024 SnapStart hỗ trợ thêm **Python và .NET** — với hai runtime này có tính phí cache và khôi phục snapshot.)
      - *Lưu ý an ninh*: Cần dùng **CRaC (Coordinated Restore at Checkpoint) Pre-Snapshot Hook** để tránh trùng lặp các giá trị ngẫu nhiên hoặc UUID khởi tạo trước snapshot (`CM-PT1 Q27`).
-  2. **Khi đề bài dùng ngôn ngữ SnapStart không hỗ trợ (Node.js, Go/custom runtime, Container Images) hoặc đề bài không có phương án SnapStart** $\rightarrow$ Chọn **Provisioned Concurrency** (`CM-PT4 Q18`, `U-PT3 Q43`). *(Đề cũ xếp cả Python vào nhóm này vì trước 11/2024 SnapStart chỉ hỗ trợ Java.)*
+  2. **Khi đề bài dùng ngôn ngữ SnapStart không hỗ trợ (Node.js hoặc Go/custom runtime) hoặc đề bài không có phương án SnapStart** $\rightarrow$ Chọn **Provisioned Concurrency** (`CM-PT4 Q18`, `U-PT3 Q43`). *(Đề cũ xếp cả Python vào nhóm này vì trước 11/2024 SnapStart chỉ hỗ trợ Java.)*
      - AWS duy trì sẵn một số lượng execution environments ấm 24/7.
      - Có tính phí duy trì concurrency theo giờ (\$0.015 / GB-giờ) kể cả khi không có traffic.
 
@@ -410,7 +410,7 @@ flowchart TD
 | Tình huống / Yêu cầu trong đề thi | Giải pháp chuẩn AWS | Giải pháp bị loại & Lý do | Tham chiếu đề thi |
 |:---|:---|:---|:---|
 | **Giảm Cold Start Java trên Lambda chi phí tối ưu nhất** | **AWS Lambda SnapStart (CRaC API - Miễn phí)** | Provisioned Concurrency (phát sinh chi phí duy trì 24/7) | `TD-Set8 Q09`, `CM-PT5 Q63` |
-| **Triệt tiêu Cold Start cho Node.js/Python/Container** | **Lambda Provisioned Concurrency** | SnapStart (chỉ hỗ trợ Java, Python, .NET — **không hỗ trợ Node.js** và container image) | `CM-PT4 Q18`, `U-PT3 Q43` |
+| **Giảm độ trễ Cold Start cho Node.js hoặc duy trì môi trường khởi tạo sẵn** | **Lambda Provisioned Concurrency** | SnapStart (chỉ hỗ trợ Java, Python, .NET — **không hỗ trợ Node.js**; hỗ trợ AWS Lambda base image tương ứng) | `CM-PT4 Q18`, `U-PT3 Q43` |
 | **Lỗi cạn kiệt IP khi Lambda kết nối Private Subnet** | **Mở rộng Subnet lên `/24` đa AZ (`EC2ThrottledException`)** | Tăng RAM Lambda (không sinh thêm IP mạng) | `TD-Set3 Q59` |
 | **Tự động che giấu thông tin nhạy cảm PII khi đọc S3** | **Amazon S3 Object Lambda Access Point** | Nhân bản dữ liệu sang bucket mới (tốn chi phí và khó đồng bộ) | `TD-Set3 Q36`, `CM-PT5 Q04` |
 | **Xác thực JWT / Xử lý ảnh động tại biên mạng CDN** | **Lambda@Edge** (Viewer/Origin Request/Response) | CloudFront Functions (không hỗ trợ gọi mạng ngoài / đọc body) | `TD-Set1 Q60`, `CM-PT3 Q19` |
@@ -501,7 +501,7 @@ sequenceDiagram
 
 | Thành phần Dịch Vụ | Đơn giá AWS niêm yết | Cơ chế đo lường | Ghi chú tối ưu hóa chi phí FinOps |
 | :--- | :--- | :--- | :--- |
-| **AWS Lambda (x86_64)** | **\$0.0000166667 / GB-s** | Tính theo mili-giây (1 ms) thực thi | 1 triệu request và 3.2 triệu GB-s miễn phí mỗi tháng (Free Tier vĩnh viễn). |
+| **AWS Lambda (x86_64)** | **\$0.0000166667 / GB-s** | Tính theo mili-giây (1 ms) thực thi | 1 triệu request và 400,000 GB-s miễn phí mỗi tháng (Free Tier vĩnh viễn). |
 | **AWS Lambda (Arm64 Graviton)** | **\$0.0000133334 / GB-s** | Rẻ hơn **20%** so với x86 | Chuyển đổi kiến trúc sang Arm64 cho Python, Node.js, Go để tiết kiệm ngay 20%. |
 | **Amazon API Gateway (HTTP API)** | **\$1.00 / 1 triệu requests** | Tính trên mỗi request nhận được | Rẻ hơn 71% so với REST API (\$3.50/triệu requests). |
 | **Amazon DynamoDB (On-Demand)** | **\$1.25 / 1M WRU** & **\$0.25 / 1M RRU** | Tính trên lượt đọc/ghi thực tế | Phù hợp cho tải khó đoán hoặc mới ra mắt; chuyển sang Provisioned khi tải ổn định. |
@@ -528,7 +528,7 @@ sequenceDiagram
 - **Tính toán chi phí 128 MB**:
   $$\text{Cost}_{128\text{MB}} = 5{,}000{,}000 \times 8.0 \text{ s} \times \left( \frac{128}{1024} \text{ GB} \right) \times \$0.0000166667 = \$83.33/\text{tháng}$$
 - **Giải pháp tối ưu**:
-  - Dùng công cụ **AWS Lambda Power Tuning** nâng RAM lên **1,024 MB (1 GB)**. Tại mức này, hàm được cấp 1 vCPU trọn vẹn, thời gian xử lý giảm mạnh xuống chỉ còn **0.4 giây (400 ms)**:
+  - Dùng công cụ **AWS Lambda Power Tuning** nâng RAM lên **1,024 MB (1 GB)**. Tại mức này, hàm có công suất CPU tương đương khoảng 0.58 vCPU. Giả sử phép đo cho thấy thời gian xử lý giảm còn **0.4 giây (400 ms)**:
   $$\text{Cost}_{1024\text{MB}} = 5{,}000{,}000 \times 0.4 \text{ s} \times \left( \frac{1024}{1024} \text{ GB} \right) \times \$0.0000166667 = \$33.33/\text{tháng}$$
 - **Hiệu quả kinh tế**:
   $$\text{Tiết kiệm} = \$83.33 - \$33.33 = \$50.00/\text{tháng} \quad (\$600/\text{năm}) \implies \text{Tiết kiệm } 60\% \text{ chi phí, tăng tốc } 20\text{ lần}$$

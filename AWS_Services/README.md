@@ -35,3 +35,16 @@ Chọn dòng ứng với kỳ thi, đọc từ trái sang phải rồi thử gi�
 Tra theo tình huống/dịch vụ tại [Knowledge Map](./_KNOWLEDGE_MAP.md). Phần bổ sung ghi khóa/section/lecture hoặc tên chuỗi bài; các bài dùng chung được dẫn chéo thay vì chép lặp. Đọc [bản cập nhật dịch vụ 2024–2026](../KEYWORD_QUICK_SELECT/15_SERVICE_UPDATES_2024_2026.md) cùng ghi chú hiệu chỉnh trong chuyên đề để tránh dùng số liệu/trạng thái cũ từ lecture. Tiến độ và kết quả kiểm tra của đợt tích hợp nằm trong [walkthrough](../walkthrough.md).
 
 Bảng trên ánh xạ tài liệu học theo kỹ năng. Trọng số domain, danh sách dịch vụ và phiên bản thi chính thức nằm trong [AWS Certification Exam Guides](https://docs.aws.amazon.com/aws-certification/latest/examguides/).
+
+## Chuyên đề đọc thêm
+
+- [Tài Liệu Học Tập Chuyên Sâu: Các Dịch Vụ Trí Tuệ Nhân Tạo & Học Máy Trên AWS (AI & Machine Learning Services)](AI_Machine_Learning_Services.md)
+- [Tài Liệu Học Tập Chuyên Sâu: AWS Analytics & Big Data Services (Athena, Glue, Lake Formation, EMR, Kinesis, Redshift, OpenSearch, QuickSight, Timestream)](Analytics_Big_Data_Services.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Amazon API Gateway, Amazon Cognito & AWS Step Functions (Serverless Integration & Orchestration)](APIGateway_Cognito_StepFunctions.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Tối Ưu Chi Phí, Cơ Sở Dữ Liệu Chuyên Dụng & Di Chuyển Dữ Liệu](Cost_Optimization_Database_Migration.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Amazon EBS, Amazon EFS & EC2 Instance Store (Lưu Trữ Khối & Tệp Tin Đám Mây)](EBS_EFS_Storage.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Amazon EC2 (Elastic Compute Cloud) & Kiến Trúc Máy Chủ Ảo Đám Mây](EC2_Elastic_Compute_Cloud.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Amazon ECS, AWS Fargate, ECR & EKS (Công Nghệ Điều Phối Container Đám Mây)](ECS_Fargate_Containers.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Amazon FSx & AWS Storage Gateway (Hệ Thống Lưu Trữ Lai & Tệp Tin Chuyên Biệt Doanh Nghiệp)](FSx_StorageGateway_HybridStorage.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Dịch Vụ Triển Khai, Nhắn Tin & Ứng Dụng Hiện Đại AWS](Other_Services_Deployment_Management.md)
+- [Tài Liệu Học Tập Chuyên Sâu: Amazon Route 53 (Dịch Vụ Phân Giải Tên Miền & Định Tuyến Toàn Cầu)](Route53_DNS.md)

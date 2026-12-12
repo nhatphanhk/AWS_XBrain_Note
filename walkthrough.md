@@ -115,3 +115,14 @@ Chạy lại từ repo root:
 | Scoped git diff --check | Qua đối với 35 file đích và 2 file điều hướng |
 
 Kết quả máy đọc: [verification JSON](scratch/transcript-enrichment-verification.json). Tổng kết kiểm tra: **0 errors, 0 warnings**. Nội dung snippet/lab được rà soát tĩnh; chưa chạy SAM/CDK/Glue/DQDL hoặc lời gọi AWS trên tài khoản thật. Các giới hạn/states giữ theo reference repo và đối chiếu AWS docs ở những điểm hiệu chỉnh, không phải một cuộc xác minh lại toàn bộ mốc 11/2026 của mọi file cũ.
+
+## Hiệu chỉnh AWS Services theo kế hoạch sáu bước — tiến độ kiểm chứng
+
+- Bước 1: Chỉnh IMDSv2, hibernation, EBS, IP của NLB, xác thực API Gateway, lifecycle ECR, SQS FIFO và tham chiếu câu TD-Set1 Q59 giữa ECS và SQS.
+- Bước 2: Chỉnh quy tắc tham chiếu Security Group xuyên Region và tham số TLS theo engine RDS.
+- Bước 3: Chỉnh tên quyền và cú pháp CLI của KMS, đồng thời sửa ví dụ JSON policy IAM.
+- Bước 4: Chỉnh hàm CloudFormation Ref và thuật toán xác thực tệp log CloudTrail.
+- Bước 5: Chỉnh ví dụ Comprehend và Redshift COPY, đồng thời sửa ví dụ JSON ApplyGuardrail.
+- Bước 6: Hai trang điều hướng trỏ đến đủ 51 chuyên đề. Quét 53 tệp không phát hiện ký tự điều khiển ngoài CR/LF/TAB hoặc liên kết Markdown tương đối tới tệp .md không tồn tại. Cả 19 khối JSON dò được phân tích cú pháp thành công.
+
+Các cổng kiểm chứng đầy đủ của sáu bước vẫn còn mở. Kết quả hiện tại chưa bao gồm kiểm tra anchor hoặc chạy trình phân tích Mermaid cho 193 khối. Hai nhóm heading trùng, các công thức LaTeX và các mục dịch vụ cũ còn lại cần được rà soát.

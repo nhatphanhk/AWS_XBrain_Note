@@ -2,7 +2,7 @@
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AWS Solutions Architect & Senior Big Data Engineer (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu toàn bộ thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, Data Engineer Associate DEA-C01**) và thiết kế Data Lake / Data Warehouse cấp độ doanh nghiệp (**Production-grade**).  
+> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C03, Data Engineer Associate DEA-C01**) và thiết kế Data Lake / Data Warehouse cấp độ doanh nghiệp (**Production-grade**).\
 > **Nguồn trích xuất thực chứng**: Tổng hợp từ hệ thống đề thi thực chiến **Cloud Mentor (PT1 - PT6)**, **Udemy (Stephane Maarek)**, và **Tutorials Dojo (Set 1 - Set 6, Set 8)**.  
 > **Các bài giảng liên quan**: Chương 17 (Decoupling & Kinesis), Chương 22 (Data & Analytics), Chương 32 (Preparing for the Exam), và **316 bài giảng DEA-C01** trong `AWS_Resources/aws-data-engineer_transcripts/`.
 
@@ -167,7 +167,7 @@ Athena tính phí dựa trên **dung lượng dữ liệu quét qua đĩa S3 (\$
 
 ```mermaid
 flowchart TD
-    S3Files[S3 Bucket: Nhiều file nén gzip/snappy phân vùng] -->|Lệnh COPY song song| RedshiftNodes[Amazon Redshift Cluster Fleet\nLeader Node phân phối công việc cho Compute Nodes]
+    S3Files[S3 Bucket: Nhiều file đầu vào chia nhỏ (ví dụ CSV nén gzip)] -->|Lệnh COPY song song| RedshiftNodes[Amazon Redshift Cluster Fleet\nLeader Node phân phối công việc cho Compute Nodes]
     RedshiftNodes --> LocalStorage[(Columnar Disk Storage 16KB Blocks)]
 
     S3ExternalData[S3 Curated Lake: Tệp Parquet lịch sử 10 năm] -.->|Truy vấn trực tiếp không cần LOAD| Spectrum[Redshift Spectrum Layer\nHàng ngàn worker nodes serverless]
@@ -298,7 +298,7 @@ flowchart TD
 - **Tình huống thi**: Một ứng dụng thương mại điện tử cần nạp hàng trăm Gigabytes dữ liệu giao dịch hàng ngày từ Amazon S3 vào Amazon Redshift để phục vụ báo cáo buổi sáng. Việc chạy các câu lệnh `INSERT` truyền thống diễn ra quá chậm và làm treo hệ thống.
 - **Giải pháp chuẩn**:
   - Sử dụng lệnh **`COPY` của Amazon Redshift**.
-  - Chia nhỏ dữ liệu thành nhiều file nén (gzip/snappy) tương ứng với số slices của cụm Redshift.
+  - Chia nhỏ dữ liệu thành nhiều file đầu vào (ví dụ CSV nén gzip) tương ứng với số slices của cụm Redshift.
   - Lệnh `COPY` đọc trực tiếp từ S3 song song trên tất cả các compute nodes, đạt tốc độ nạp hàng triệu bản ghi trong vài phút.
 
 #### 3. Truy Vấn Dữ Liệu Trực Tiếp Trên S3 Không Cần Nạp Vào Redshift Bằng Redshift Spectrum — (TD-Set1 Q36, U-PT1 Q24)

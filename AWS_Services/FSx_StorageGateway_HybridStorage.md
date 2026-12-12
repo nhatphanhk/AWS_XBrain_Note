@@ -1,8 +1,8 @@
-﻿# Tài Liệu Học Tập Chuyên Sâu: Amazon FSx & AWS Storage Gateway (Hệ Thống Lưu Trữ Lai & Tệp Tin Chuyên Biệt Doanh Nghiệp)
+# Tài Liệu Học Tập Chuyên Sâu: Amazon FSx & AWS Storage Gateway (Hệ Thống Lưu Trữ Lai & Tệp Tin Chuyên Biệt Doanh Nghiệp)
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal Storage & Hybrid Cloud Solutions Architect (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu 100% thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, Storage Specialty**) và thiết kế kiến trúc lưu trữ lai (**Hybrid Cloud Storage**) cấp độ doanh nghiệp lớn.  
+> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C03**) và thiết kế kiến trúc lưu trữ lai (**Hybrid Cloud Storage**) cấp độ doanh nghiệp lớn.\
 > **Các bài giảng liên quan**: Chương 16 (AWS Storage Extras: Snow Family, FSx, Storage Gateway) & Đề thi thực hành Udemy SAA-C03 (PT1, PT2, PT3, PT6).
 
 ---

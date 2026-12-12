@@ -81,7 +81,7 @@ flowchart TD
 ### 3. Phân Tích Chuyên Sâu AWS CloudTrail
 
 - **Event History**: Mặc định lưu giữ lịch sử các sự kiện quản trị (Management Events) trong vòng **90 ngày** hoàn toàn miễn phí trên Console (`TD-Set5 Q47`). Sau 90 ngày hoặc khi cần lưu trữ lâu dài phục vụ kiểm toán tài chính/pháp lý, **bắt buộc phải tạo CloudTrail Trail** để xuất log về **Amazon S3 Bucket** (`TD-Set5 Q28`, `TD-Set5 Q47`).
-- **CloudTrail Trails**: Tạo Trail xuất toàn bộ nhật ký nén dạng JSON về **Amazon S3 Bucket** lưu trữ vĩnh viễn, kết hợp tính năng **CloudTrail Log File Integrity Validation** (sử dụng chữ ký số SHA-256 HMAC) để chứng minh trước tòa án rằng file log không bị kẻ tấn công sửa đổi hay xóa dấu vết (`TD-Set5 Q28`).
+- **CloudTrail Trails**: Tạo Trail xuất toàn bộ nhật ký nén dạng JSON về **Amazon S3 Bucket** lưu trữ vĩnh viễn, kết hợp tính năng **CloudTrail Log File Integrity Validation** (băm tệp log bằng SHA-256 và ký tệp digest bằng SHA-256 với RSA) để chứng minh trước tòa án rằng file log không bị kẻ tấn công sửa đổi hay xóa dấu vết (`TD-Set5 Q28`).
 - **Phân loại sự kiện (Event Types)**:
   - *Management Events*: Các thao tác cấu hình tài nguyên mặt phẳng điều khiển (`RunInstances`, `CreateBucket`, `AttachRolePolicy`).
   - *Data Events*: Các thao tác mức đối tượng dữ liệu (**mặc định bị tắt** do lưu lượng khổng lồ): `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `lambda:Invoke`. Khi cần kiểm toán chi tiết ai tải/xóa từng object trong S3 bucket nhạy cảm, phải chủ động kích hoạt S3 Data Events (`TD-Set5 Q07`).
@@ -338,7 +338,7 @@ flowchart TD
 | **Tìm nút thắt cổ chai độ trễ microservices/Lambda/DynamoDB** | **AWS X-Ray** (`Tracing: Active`) | CloudWatch Logs thông thường (khó tái tạo Service Map phân tán) | `TD-Set3 Q60`, `TD-Set4 Q51` |
 | **Kiểm tra tuân thủ chính sách mật khẩu IAM Password Policy** | **AWS Config Managed Rule `iam-password-policy`** | Viết script quét thủ công (tốn công, không liên tục) | `TD-Set4 Q45` |
 | **Tự động vá lỗi tài nguyên lệch chuẩn cấu hình** | **AWS Config + SSM Automation Remediation** | Thông báo email chờ con người xử lý thủ công | `TD-Set5 Q04` |
-| **Bảo vệ tính toàn vẹn file log kiểm toán trước tòa án** | **CloudTrail Log File Integrity Validation (SHA-256 HMAC)** | Lưu text file thông thường (dễ bị nghi ngờ chỉnh sửa) | `TD-Set5 Q28` |
+| **Bảo vệ tính toàn vẹn file log kiểm toán trước tòa án** | **CloudTrail Log File Integrity Validation (SHA-256 và chữ ký RSA)** | Lưu text file thông thường (dễ bị nghi ngờ chỉnh sửa) | `TD-Set5 Q28` |
 | **Cảnh báo cuộc gọi API trái phép/Root login** | **CloudTrail + CloudWatch Metric Filter + SNS** | Chỉ dùng CloudWatch Logs (thiếu bộ lọc sự kiện API) | Chuẩn AWS |
 | **Kiểm tra chứng chỉ ACM bên thứ 3 sắp hết hạn** | **AWS Config managed rule `acm-certificate-expiration-check`** | Tự động gia hạn của ACM (không áp dụng cho imported certs) | `U-PT2 Q35`, `TD-Set6 Q03` |
 | **Tự động phục hồi máy ảo khi lỗi phần cứng AWS** | **CloudWatch Alarm trên `StatusCheckFailed_System` + EC2 Auto-Recovery** | Can thiệp thủ công (downtime kéo dài) | `CM-PT5 Q03` |

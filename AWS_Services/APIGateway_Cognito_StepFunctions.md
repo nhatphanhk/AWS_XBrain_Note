@@ -2,7 +2,7 @@
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal Serverless Solutions Architect (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu 100% thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, Developer Associate**) và thiết kế kiến trúc Serverless Microservices cấp độ doanh nghiệp (**Enterprise-grade**).  
+> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C03, DVA-C03**) và thiết kế kiến trúc Serverless Microservices cấp độ doanh nghiệp (**Enterprise-grade**).\
 > **Các bài giảng liên quan**: Chương 19 & 20 (Serverless Deep-Dive: Lambda, API Gateway, Cognito, Step Functions, AppSync).
 
 ---
@@ -62,7 +62,7 @@ flowchart TD
 | **Giao thức** | HTTP/1.1, HTTP/2 | HTTP/1.1 | WebSocket (Hai chiều - Duplex) |
 | **Độ trễ (Latency)** | **Cực thấp (Siêu nhẹ)** | Trung bình | Thời gian thực (Persistent connection) |
 | **Chi phí** | **Rẻ hơn 71%** (\$1.00 / 1 triệu reqs) | Đắt hơn (\$3.50 / 1 triệu reqs) | Tính theo phút kết nối + tin nhắn |
-| **Xác thực (Auth)** | OIDC, OAuth 2.0, Lambda Authorizer | Cognito User Pools, Lambda, IAM, API Keys | IAM, Cognito, Lambda Authorizer |
+| **Xác thực (Auth)** | JWT (OIDC/OAuth 2.0), IAM, Lambda Authorizer | Cognito User Pools, Lambda, IAM, API Keys | IAM hoặc Lambda Authorizer trên route `$connect` |
 | **Tích hợp AWS WAF** | **Hỗ trợ đầy đủ** (Cập nhật mới) | **Hỗ trợ đầy đủ** | Chưa hỗ trợ trực tiếp |
 | **API Caching tích hợp** | ❌ Không hỗ trợ tích hợp |  **Có hỗ trợ** (Cụm Cache riêng) | ❌ Không |
 | **Usage Plans & API Keys** | ❌ Không hỗ trợ |  **Hỗ trợ đầy đủ** (Bán gói API) | ❌ Không |
@@ -105,7 +105,7 @@ flowchart LR
 
 ### 2.3. Amazon Cognito: User Pools vs Identity Pools (Phân Biệt Cốt Lõi)
 
-Đây là chủ đề xuất hiện với tần suất cực lớn trong các kỳ thi AWS (SAA-C03 & SAP-C02):
+Đây là chủ đề xuất hiện với tần suất cực lớn trong các kỳ thi AWS (SAA-C03 & SAP-C03):
 
 ```mermaid
 classDiagram
@@ -454,7 +454,7 @@ sequenceDiagram
 
 ### 1. Phép tính so sánh: HTTP API vs REST API
 * **Tình huống thực tế**:
-  Một ứng dụng Fintech nhận 50 triệu yêu cầu API mỗi tháng. Yêu cầu chỉ cần xác thực bằng JWT Token và gọi các hàm Lambda xử lý nghiệp vụ, không cần tính năng API Caching hay WTL transformation.
+  Một ứng dụng Fintech nhận 50 triệu yêu cầu API mỗi tháng. Yêu cầu chỉ cần xác thực bằng JWT Token và gọi các hàm Lambda xử lý nghiệp vụ, không cần tính năng API Caching hay VTL transformation.
 * **Phương án 1: Sử dụng REST API**:
   - Đơn giá: \$3.50 cho mỗi 1 triệu requests đầu tiên.
   - Chi phí = \$50 \times 3.50\$ = \mathbf{175.00\$/\text{tháng}}$.

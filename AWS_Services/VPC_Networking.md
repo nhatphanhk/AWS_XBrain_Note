@@ -2,7 +2,7 @@
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AWS Solutions Architect & Senior Cloud DevOps Engineer (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu toàn bộ thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, DOP-C02**) và vận hành hệ thống cấp độ doanh nghiệp (**Production-grade**).  
+> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C03, DOP-C02**) và vận hành hệ thống cấp độ doanh nghiệp (**Production-grade**).\
 > **Các bài giảng liên quan**: Chương 27 (Networking - VPC: Bài 313 đến Bài 350).
 
 ---
@@ -477,7 +477,7 @@ flowchart TD
 - **TUYỆT ĐỐI KHÔNG THỂ** điền Gateway ID (`igw-xxx`), Subnet ID (`subnet-xxx`) hay VPC ID (`vpc-xxx`) vào trường Source của Security Group!
 
 #### 🪤 Bẫy 26: Inter-Region VPC Peering & Bẫy Kết Nối Hình Sao Không Bắc Cầu (Non-Transitive Hub-and-Spoke) — (TD-Set5 Q39, CM-PT4 Q09, CM-PT4 Q25, U-PT1 Q25, U-PT4 Q31, U-PT6 Q61)
-- **Đặc điểm Inter-Region VPC Peering**: Toàn bộ dữ liệu đi qua hạ tầng mạng backbone riêng của AWS, được mã hóa tự động ở tầng vật lý, không đi qua Internet công cộng (`TD-Set5 Q39`, `U-PT1 Q25`). Hỗ trợ tham chiếu Security Group xuyên Region (`CM-PT4 Q09`).
+- **Đặc điểm Inter-Region VPC Peering**: Toàn bộ dữ liệu đi qua hạ tầng mạng backbone riêng của AWS, được mã hóa tự động ở tầng vật lý, không đi qua Internet công cộng (`TD-Set5 Q39`, `U-PT1 Q25`). Dùng CIDR của VPC đối tác trong quy tắc Security Group. Tham chiếu trực tiếp Security Group của VPC ngang hàng chỉ áp dụng trong cùng Region.
 - **Bẫy mô hình Hub-and-Spoke bằng VPC Peering** (`U-PT4 Q31`, `U-PT6 Q61`): Nếu VPC A kết nối Peering với VPC B (Hub), và VPC B kết nối Peering với VPC C (Spoke), thì **VPC A KHÔNG THỂ giao tiếp với VPC C qua VPC B** vì VPC Peering **không có tính chất bắc cầu (Non-Transitive)**. Gói tin sẽ bị drop tại VPC B. Để khắc phục, bắt buộc phải tạo Peering trực tiếp giữa A và C, hoặc chuyển sang dùng **AWS Transit Gateway**.
 
 #### 🪤 Bẫy 27: Giám Sát Mạng Lai Bằng Amazon CloudWatch Network Monitor & Pipeline VPC Flow Logs Thời Gian Thực — (CM-PT1 Q47, CM-PT6 Q19)

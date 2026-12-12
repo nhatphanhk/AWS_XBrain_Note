@@ -2,7 +2,7 @@
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AWS Solutions Architect & Senior Cloud DevOps Engineer (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu toàn bộ thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, DOP-C02**) và vận hành hệ thống cấp độ doanh nghiệp (**Production-grade**).  
+> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C03, DOP-C02**) và vận hành hệ thống cấp độ doanh nghiệp (**Production-grade**).\
 > **Các bài giảng liên quan**: Chương 05 (EC2 Fundamentals) & Chương 06 (EC2 Solutions Architect Associate).
 
 ---
@@ -112,7 +112,7 @@ flowchart LR
 * **Public IPv4**: Cấp phát động từ pool chung của AWS khi bật tùy chọn `Auto-assign Public IP`.  
   ⚠️ **ĐIỂM SỐNG CÒN TRONG VẬN HÀNH & THI CỬ**: Khi bạn **Stop** máy ảo và **Start** lại, địa chỉ Public IPv4 sẽ **BỊ THU HỒI VÀ THAY ĐỔI THÀNH ĐỊA CHỈ MỚI**.
 * **Elastic IP (EIP)**: Địa chỉ IPv4 tĩnh công khai cố định do tài khoản của bạn sở hữu; không thay đổi khi Stop/Start. Có thể tháo rời và gán lại tức thì sang instance khác để khắc phục sự cố.  
-  ⚠️ **Cập nhật tính phí 2024–2026**: AWS tính phí **\$1.005/giờ/IP** (~\$1.65/tháng) cho **MỌI địa chỉ Public IPv4** (kể cả đang gắn vào máy ảo EC2 đang chạy lẫn EIP để nhàn rỗi).
+  ⚠️ **Cập nhật tính phí 2024–2026**: AWS tính phí **\$0.005/giờ/IP** (~\$1.65/tháng) cho **MỌI địa chỉ Public IPv4** (kể cả đang gắn vào máy ảo EC2 đang chạy lẫn EIP để nhàn rỗi).
 
 #### B. EC2 Placement Groups (Nhóm Đặt Vị Trí Máy Chủ Vật Lý)
 
@@ -159,7 +159,7 @@ flowchart TD
 #### A. Kiến trúc bảo mật tầng sâu: IMDSv2 vs IMDSv1
 * Dịch vụ **Instance Metadata Service (IMDS)** tại địa chỉ IP liên kết nội bộ `http://169.254.169.254/latest/meta-data/` cung cấp thông tin về instance (IP, AMI ID, IAM Security Credentials tạm thời).
 * **IMDSv1 `[Deprecated - Khuyến nghị tắt hoàn toàn]`**: Sử dụng phương thức HTTP `GET` đơn giản, dễ bị tin tặc khai thác thông qua lỗ hổng **Server-Side Request Forgery (SSRF)** để đánh cắp IAM Role credentials.
-* **IMDSv2 (Bắt buộc chuẩn an ninh 2026)**: Sử dụng cơ chế session-oriented dựa trên token. Bắt buộc phải thực hiện yêu cầu HTTP `PUT` kèm header `X-aws-ec2-metadata-token-ttl-seconds` để nhận Token, sau đó mới được truyền Token trong header `X-aws-ec2-metadata-token` để đọc dữ liệu. Thiết lập `http_put_response_hop_limit = 1` chặn đứng việc chuyển tiếp gói tin ra ngoài container hoặc reverse proxy.
+* **IMDSv2 (Bắt buộc chuẩn an ninh 2026)**: Sử dụng cơ chế session-oriented dựa trên token. Bắt buộc phải thực hiện yêu cầu HTTP `PUT` kèm header `X-aws-ec2-metadata-token-ttl-seconds` để nhận Token, sau đó mới được truyền Token trong header `X-aws-ec2-metadata-token` để đọc dữ liệu. Dùng `http_put_response_hop_limit = 1` khi chỉ tiến trình trên host cần IMDS. Dùng `2` nếu container cần gọi IMDSv2 qua thêm một network hop.
 
 #### B. Quản trị truy cập an toàn không mở cổng: AWS Systems Manager & EC2 Instance Connect Endpoint
 * **Loại bỏ SSH (Port 22) và RDP (Port 3389) công khai**: Không bao giờ mở cổng 22/3389 tới `0.0.0.0/0` trên Security Group.
@@ -170,7 +170,7 @@ flowchart TD
 * Khi **Stop** thông thường: Dữ liệu trên RAM bị xóa sạch; khi Start lại phải boot lại toàn bộ OS và nạp lại ứng dụng vào RAM (tốn từ 1–3 phút).
 * Khi **Hibernate** (*TD-Set3 Q52*): Trạng thái bộ nhớ RAM được ghi tức thời vào ổ đĩa **EBS Root Volume**. Khi Start lại, nội dung RAM được nạp ngược lại, ứng dụng tiếp tục xử lý ngay tại trạng thái trước đó chỉ trong vài giây.
   - *Ứng dụng thực tiễn trong đề thi*: Các ứng dụng Windows Server kết nối FSx hoặc cơ sở dữ liệu mất từ 5 đến 10 phút để khởi động lại dịch vụ; doanh nghiệp muốn tắt máy ngoài giờ để tiết kiệm chi phí tính toán nhưng yêu cầu khi bật lại phải sẵn sàng tức thì $\rightarrow$ Bật **EC2 Hibernation**.
-* *Điều kiện kỹ thuật bắt buộc*: Ổ đĩa Root EBS **phải được mã hóa (KMS Encrypted)**; máy ảo dùng Instance Store **không thể** Hibernate; dung lượng trống của EBS Root phải lớn hơn dung lượng RAM; hỗ trợ các dòng máy có dung lượng RAM dưới 150 GiB; thời gian ngủ đông có thể duy trì tối đa lên tới **60 ngày**.
+* *Điều kiện kỹ thuật bắt buộc*: Ổ đĩa Root EBS **phải được mã hóa (KMS Encrypted)**; máy ảo dùng Instance Store **không thể** Hibernate; dung lượng trống của EBS Root phải lớn hơn dung lượng RAM; RAM phải dưới 150 GiB với Linux và tối đa 16 GiB với Windows; thời gian ngủ đông có thể duy trì tối đa lên tới **60 ngày**.
 
 #### D. EC2 Trong Big Data & Bộ Vi Xử Lý AWS Graviton *(DEA-C01)*
 * **Chiến lược Purchasing Options cho Big Data (EMR / Spark / Hadoop)**:
@@ -397,7 +397,7 @@ flowchart TD
 - **Quy tắc thi cử bất biến về AMI**:
   1. **Phạm vi tài nguyên (U-PT1 Q51)**: Khi tạo 1 AMI tại us-east-1, sao chép sang us-west-2 và khởi chạy 1 EC2 instance từ AMI đó tại us-west-2 $\rightarrow$ Tại us-west-2 sẽ tồn tại: **1 EC2 Instance, 1 AMI, và 1 EBS Snapshot**!
   2. **Quy tắc mã hóa khi copy (U-PT3 Q01)**: Có thể copy snapshot/AMI không mã hóa thành bản mã hóa; nhưng **KHÔNG THỂ copy snapshot/AMI đã mã hóa thành bản không mã hóa**.
-  3. **Chia sẻ AMI mã hóa xuyên tài khoản / OU (CM-PT4 Q48)**: Bắt buộc phải (1) Cấp quyền LaunchPermission cho Account ID/OU mục tiêu, VÀ (2) **Chia sẻ Customer Managed KMS Key (CMK)** dùng để mã hóa snapshot trong Key Policy (bản sao lưu dùng AWS Managed Key ws/ebs không thể chia sẻ xuyên tài khoản).
+  3. **Chia sẻ AMI mã hóa xuyên tài khoản / OU (CM-PT4 Q48)**: Bắt buộc phải (1) Cấp quyền LaunchPermission cho Account ID/OU mục tiêu, VÀ (2) **Chia sẻ Customer Managed KMS Key (CMK)** dùng để mã hóa snapshot trong Key Policy (bản sao lưu dùng AWS Managed Key aws/ebs không thể chia sẻ xuyên tài khoản).
 
 #### 🪤 Bẫy 25: Đồng Bộ Vị Trí Vật Lý Availability Zone Bằng AZ ID — (U-PT3 Q11)
 - **Tình huống đề thi**: *"Doanh nghiệp có 2 tài khoản AWS (Account A và Account B) cần triển khai cụm ứng dụng giao tiếp với nhau qua VPC Peering yêu cầu độ trễ dưới 1ms. Kỹ sư khởi tạo máy tại subnet có tên us-west-2a ở cả 2 tài khoản nhưng độ trễ đo được lại lên tới 2-3ms."*
@@ -591,7 +591,7 @@ sequenceDiagram
 | **Compute Savings Plans** | • Cam kết chi tiêu tính bằng **USD/giờ** trong 1 hoặc 3 năm.<br>• Tự động áp dụng xuyên suốt: EC2, Fargate, Lambda. | Giảm tới **66%** so với On-Demand. | Mua cam kết vượt quá mức tải sàn (Baseline Workload) tối thiểu của hệ thống. |
 | **Spot Instances** | • Tận dụng tài nguyên nhàn rỗi còn thừa của AWS.<br>• Bị thu hồi với thông báo trước 2 phút khi nhu cầu thị trường tăng. | Giảm tới **70% – 90%** so với On-Demand. | Dùng Spot cho cơ sở dữ liệu quan trọng hoặc các ứng dụng Stateful không thể chịu ngắt quãng. |
 | **Địa chỉ Public IPv4** | • Áp dụng từ 2024–2026: AWS tính phí **\$1.005 / giờ / IP** cho TẤT CẢ các Public IPv4 (cả đang gắn vào EC2 lẫn nhàn rỗi). | ~\$1.65 / tháng cho mỗi Public IP. | Bật `Auto-assign Public IP` tràn lan cho hàng trăm máy ảo backend nằm trong Public Subnet thay vì để trong Private Subnet. |
-| **Lưu trữ Amazon EBS đính kèm** | • Tính phí theo GB dung lượng ổ đĩa, IOPS và Throughput cấp phát (ngay cả khi EC2 đang ở trạng thái **Stopped**). | `gp3`: \$1.08 / GiB / tháng.<br>`io2`: \$1.125 / GiB + \$1.065 / IOPS. | Xóa máy ảo EC2 nhưng quên bỏ chọn tùy chọn `DeleteOnTermination = true`, khiến ổ cứng EBS vô chủ (Orphaned EBS) vẫn âm thầm tính tiền hàng tháng. |
+| **Lưu trữ Amazon EBS đính kèm** | • Tính phí theo GB dung lượng ổ đĩa, IOPS và Throughput cấp phát (ngay cả khi EC2 đang ở trạng thái **Stopped**). | `gp3`: \$0.08 / GiB / tháng.<br>`io2`: \$0.125 / GiB + \$0.065 / IOPS. | Xóa máy ảo EC2 nhưng để `DeleteOnTermination = false`, khiến ổ cứng EBS vô chủ (Orphaned EBS) vẫn âm thầm tính tiền hàng tháng. |
 
 ---
 
@@ -661,7 +661,7 @@ sequenceDiagram
 
 #### Kịch bản 5: Thu Hồi Địa Chỉ Public IPv4 và Dọn Dẹp Ổ Đĩa EBS Vô Chủ (Orphaned EBS)
 * **Bối cảnh thực tế**:
-  Một tài khoản AWS có 50 máy ảo backend nằm trong Public Subnet được bật cờ `Auto-assign Public IP` (\$1.005/giờ/IP). Ngoài ra, sau nhiều lần xóa máy ảo EC2 mà không bật cờ `DeleteOnTermination`, tài khoản còn tồn đọng **40 ổ đĩa EBS gp2 vô chủ** (mỗi ổ 100 GiB = 4,000 GiB) đang bị bỏ quên.
+  Một tài khoản AWS có 50 máy ảo backend nằm trong Public Subnet được bật cờ `Auto-assign Public IP` (\$0.005/giờ/IP). Ngoài ra, sau nhiều lần xóa máy ảo EC2 mà không bật cờ `DeleteOnTermination`, tài khoản còn tồn đọng **40 ổ đĩa EBS gp2 vô chủ** (mỗi ổ 100 GiB = 4,000 GiB) đang bị bỏ quên.
   $$\text{Chi phí Public IPv4 lãng phí} = 50 \times 0.005\$ \times 720 = 180.00\$/\text{tháng}$$
   $$\text{Chi phí EBS vô chủ lãng phí} = 4,000 \text{ GiB} \times 0.10\$ = 400.00\$/\text{tháng}$$
   $$\text{Tổng lãng phí thụ động} = 180.00\$ + 400.00\$ = \mathbf{580.00\$/\text{tháng}}$$
@@ -691,7 +691,7 @@ sequenceDiagram
 ## 8. Tóm Tắt và Danh Mục Kiểm Tra Kiến Thức (Summary & Learning Checklist)
 
 ### 7 Nguyên Tắc Kiến Trúc "Sống Còn" Của Amazon EC2 (Golden Rules)
-1. **Quản lý địa chỉ IP chuẩn xác**: Public IP của EC2 sẽ thay đổi sau mỗi lần Stop/Start; chỉ sử dụng **Elastic IP** khi thực sự cần IP tĩnh công khai (lưu ý phí \$1.005/giờ/IP).
+1. **Quản lý địa chỉ IP chuẩn xác**: Public IP của EC2 sẽ thay đổi sau mỗi lần Stop/Start; chỉ sử dụng **Elastic IP** khi thực sự cần IP tĩnh công khai (lưu ý phí \$0.005/giờ/IP).
 2. **Quy tắc chọn Placement Group**:  
    - Cần độ trễ mạng < 1ms cho HPC $\rightarrow$ **Cluster Placement Group** (cùng 1 rack trong 1 AZ).  
    - Cần chịu lỗi tối đa cho Quorum/Database $\rightarrow$ **Spread Placement Group** (khác rack, tối đa 7 máy/AZ).  
@@ -699,7 +699,7 @@ sequenceDiagram
 3. **Bảo mật không cổng mở (Zero-Open-Port Security)**:  
    Không mở cổng SSH 22 hay RDP 3389 ra Internet; sử dụng **AWS Systems Manager Session Manager** hoặc **EC2 Instance Connect Endpoint** để truy cập nội bộ an toàn.
 4. **Bắt buộc bật IMDSv2**:  
-   Luôn cấu hình `http_tokens = required` và `hop_limit = 1` trên mọi EC2 Launch Template để chặn đứng nguy cơ rò rỉ quyền IAM qua lỗ hổng SSRF.
+   Luôn cấu hình `http_tokens = required` và chọn `hop_limit` phù hợp trên Launch Template (1 cho host, 2 khi container cần IMDSv2).
 5. **Chiến lược FinOps đa tầng**:  
    Dùng **Compute Savings Plans** cho tải nền ổn định 24/7 (tiết kiệm tới 66%), và dùng **Spot Instances** cho tải đột biến/batch jobs trong ASG (tiết kiệm tới 90%).
 6. **Tối ưu hóa hiệu năng với AWS Graviton**:  

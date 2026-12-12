@@ -2,7 +2,7 @@
 
 > **Tài liệu chuẩn hóa kiến trúc đám mây**: Hướng dẫn toàn diện theo tiêu chuẩn Principal AWS Solutions Architect & Senior Cloud DevOps Engineer (Cập nhật phiên bản kiến trúc mới nhất 2026).  
 > **Ngôn ngữ**: Tiếng Việt chuyên ngành (Bảo lưu toàn bộ thuật ngữ chuyên ngành tiếng Anh chuẩn AWS).  
-> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C02, DOP-C02**) và vận hành hệ thống cấp độ doanh nghiệp (**Production-grade**).  
+> **Mục tiêu**: Phục vụ thi chứng chỉ cấp độ Professional/Specialty (**SAA-C03, SAP-C03, DOP-C02**) và vận hành hệ thống cấp độ doanh nghiệp (**Production-grade**).\
 > **Các bài giảng liên quan**: Chương 09 (RDS, Aurora & ElastiCache) & Chương 21 (Databases in AWS).
 
 ---
@@ -324,7 +324,7 @@ sequenceDiagram
 #### B. Bảo mật truyền tải (Encryption in Transit)
 * Toàn bộ dữ liệu kết nối từ ứng dụng đến RDS/Aurora phải được mã hóa qua giao thức **SSL/TLS**.
 * Khách hàng tải chứng chỉ bảo mật **AWS Root CA Certificate** nạp vào client để xác thực máy chủ.
-* Thiết lập tham số bắt buộc kết nối bảo mật: Trong **DB Parameter Group**, đặt thuộc tính `rds.force_ssl = 1` (đối với PostgreSQL/MySQL) để từ chối mọi kết nối dùng PlainText không an toàn.
+* Thiết lập tham số bắt buộc kết nối bảo mật: Trong **DB Parameter Group**, đặt thuộc tính `rds.force_ssl = 1` cho PostgreSQL và SQL Server, hoặc `require_secure_transport = ON` cho MySQL và MariaDB để từ chối mọi kết nối dùng PlainText không an toàn.
 
 #### C. Quản lý danh tính và Thông tin bí mật (IAM Database Auth & Secrets Manager)
 

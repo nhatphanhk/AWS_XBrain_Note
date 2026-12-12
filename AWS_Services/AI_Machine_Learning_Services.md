@@ -330,7 +330,7 @@ sequenceDiagram
 | **Amazon Textract** | **Amazon A2I (Augmented AI)** | Tích hợp con người vào quy trình đánh giá (**Human-in-the-loop**): Nếu độ tự tin của Textract < 80%, tự động gửi tài liệu đến nhân viên duyệt thủ công. | Chuẩn AWS |
 | **Amazon Textract** | **Amazon Comprehend Medical** | Đọc báo cáo bệnh án PDF scan, sau đó trích xuất thông tin định danh y tế (PHI) và đơn thuốc theo chuẩn HIPAA. | `TD-Set4 Q46` |
 | **Amazon Lex** | **AWS Lambda** | Đóng vai trò là Fulfillment Code: Khi người dùng cung cấp đủ thông tin (Slots) cho Chatbot, Lex kích hoạt Lambda để truy vấn DB backend. | `TD-Set5 Q35` |
-| **Amazon Comprehend** | **Amazon EventBridge + SNS** | Tự động phát hiện các phản hồi có mức độ "VERY_NEGATIVE" từ khách hàng để gửi cảnh báo khẩn cấp qua SNS tới đội CSKH VIP. | `U-PT4 Q59` |
+| **Amazon Comprehend** | **Amazon EventBridge + SNS** | Tự động phát hiện các phản hồi được gắn nhãn `NEGATIVE` và có điểm tin cậy vượt ngưỡng do ứng dụng đặt từ khách hàng để gửi cảnh báo khẩn cấp qua SNS tới đội CSKH VIP. | `U-PT4 Q59` |
 | **Amazon Redshift ML** | **Amazon SageMaker Autopilot** | Cho phép Data Analysts chạy lệnh SQL để huấn luyện và suy luận mô hình học máy trực tiếp trên cụm Redshift. | `U-PT1 Q11`, `TD-Set8 Q21` |
 
 ---

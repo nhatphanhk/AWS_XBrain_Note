@@ -35,7 +35,7 @@ flowchart TD
         direction TB
         F_Order[Thứ tự: First-In-First-Out chính xác tuyệt đối]
         F_Deliv[Giao nhận: Exactly-once, tự động chống trùng lặp]
-        F_TP[Thông lượng: 300 msg/s hoặc 3000 msg/s batching\nLên tới 70,000 msg/s với High Throughput Mode]
+        F_TP[Thông lượng: 300 msg/s hoặc 3000 msg/s batching\nTối đa 70,000 TPS hoặc 700,000 msg/s khi batch 10 (tùy Region)]
     end
 ```
 
@@ -150,7 +150,7 @@ flowchart LR
 | Tiêu chí | Amazon EventBridge | Amazon AppFlow |
 | :--- | :--- | :--- |
 | **Bản chất** | Serverless **Event Bus** chuyên định tuyến các **sự kiện (Events)** nhỏ thời gian thực | Dịch vụ tích hợp truyền tải **luồng dữ liệu lớn (Bulk / Incremental Data Transfer)** 2 chiều |
-| **Quy mô dữ liệu** | Payload nhỏ (tối đa 1 MB cho mỗi sự kiện JSON — tăng từ 256 KB vào 10/2025) | Dữ liệu lớn (hàng Gigabytes / Terabytes dữ liệu bảng, đối tượng) |
+| **Quy mô dữ liệu** | Payload nhỏ (tối đa 1 MB cho mỗi sự kiện JSON) | Dữ liệu lớn (hàng Gigabytes / Terabytes dữ liệu bảng, đối tượng) |
 | **Mục đích chính** | Kích hoạt tác vụ (Event-driven): Lambda, Step Functions, SNS khi có sự kiện thay đổi trạng thái | Đồng bộ và nạp dữ liệu (Data Ingestion/Sync): Ingest dữ liệu SaaS vào S3 Data Lake, Redshift Data Warehouse |
 | **Bảo mật kết nối** | HTTPS / VPC Endpoints | Tích hợp gốc với **AWS PrivateLink** cho kết nối SaaS riêng tư không qua Internet |
 | **Lập trình** | Yêu cầu định nghĩa JSON filter patterns | Giao diện kéo thả No-Code: mapping trường, filtering, data masking tự động |
@@ -160,7 +160,7 @@ flowchart LR
 ### 6. Đối Chiếu Chuyên Sâu: Amazon Kinesis Data Streams vs Amazon SQS & Giới Thiệu Amazon MWAA *(DEA-C01 / 2025)*
 * **Amazon Kinesis Data Streams vs Amazon SQS**:
   * **Kinesis Data Streams**: Công cụ Big Data Streaming — **nhiều consumer đọc độc lập**, lưu giữ **24 giờ – 365 ngày**, hỗ trợ **Replay**, giữ thứ tự theo Shard/Partition Key, At-least-once; từ **10/2025** hỗ trợ kích thước record mặc định 1 MiB và **tối đa 10 MiB** (xem sâu tại [RealTime_Streaming_Kinesis_MSK_Flink.md](./Data_Engineering/RealTime_Streaming_Kinesis_MSK_Flink.md)).
-  * **Amazon SQS**: Hàng đợi tách rời microservices — **1 consumer đọc rồi xóa**, lưu tối đa **14 ngày**, không Replay; **SQS Standard** (At-least-once, không bảo đảm thứ tự, scale không giới hạn) vs **SQS FIFO** (**Exactly-once**, thứ tự theo `MessageGroupId`, 3,000 msg/s batch hoặc 30,000–70,000 msg/s High Throughput Mode); từ **08/2025** kích thước message tối đa tăng từ 256 KiB lên **1 MiB** (tới 2 GB qua S3 Extended Client Library).
+  * **Amazon SQS**: Hàng đợi tách rời microservices — **1 consumer đọc rồi xóa**, lưu tối đa **14 ngày**, không Replay; **SQS Standard** (At-least-once, không bảo đảm thứ tự, scale không giới hạn) vs **SQS FIFO** (**Exactly-once**, thứ tự theo `MessageGroupId`, 3,000 msg/s batch hoặc tới 70,000 TPS hoặc 700,000 msg/s khi batch 10 ở các Region có hạn mức cao nhất); từ **08/2025** kích thước message tối đa là **1 MiB** (tới 2 GB qua S3 Extended Client Library).
 * **Amazon MWAA (Managed Workflows for Apache Airflow)**: Nền tảng điều phối workflow batch hướng dữ liệu viết bằng **Python DAGs** lưu trên S3 (chạy trên Fargate trong Customer VPC kết hợp Service VPC). Xem phân tích kiến trúc đầy đủ & so sánh với Step Functions tại [EMR_Spark_MWAA_Orchestration.md](./Data_Engineering/EMR_Spark_MWAA_Orchestration.md).
 
 ---
@@ -174,11 +174,11 @@ flowchart LR
   - **Cơ chế chống trùng lặp (Exactly-Once Processing)**: Sử dụng **Message Deduplication ID** (hoặc kích hoạt tính năng Content-Based Deduplication sử dụng thuật toán hash SHA-256). Các tin nhắn gửi trong khoảng thời gian cửa sổ 5 phút (5-minute deduplication interval) mang cùng deduplication ID sẽ bị loại bỏ tự động.
   - **Cơ chế gom nhóm xử lý tuần tự**: Sử dụng **Message Group ID**: Các tin nhắn trong cùng một Group ID sẽ được xử lý tuần tự nghiêm ngặt, trong khi các Group ID khác nhau có thể được xử lý song song đồng thời bởi nhiều worker.
 
-#### 2. Tăng Tốc Thông Lượng SQS FIFO Lên Tới 70,000 Tin Nhắn/Giây
+#### 2. Tăng Thông Lượng SQS FIFO Với High Throughput Mode
 - **Tình huống thi**: Ứng dụng thanh toán quy mô lớn sử dụng SQS FIFO nhưng gặp giới hạn thông lượng mặc định của hàng đợi FIFO là 300 giao dịch/giây (Transactions Per Second - TPS).
 - **Giải pháp chuẩn**:
   - **Kỹ thuật Batching**: Gửi hoặc nhận tin nhắn theo lô (tối đa 10 tin nhắn/lô) -> Nâng thông lượng lên **3,000 tin nhắn/giây**.
-  - **Kích hoạt High Throughput Mode for FIFO Queues**: Chuyển đổi sang chế độ Deduplication Scope theo Group ID và FIFO Throughput Limit theo từng Message Group ID -> Mở rộng thông lượng co giãn lên tới **70,000 tin nhắn/giây**!
+  - **Kích hoạt High Throughput Mode for FIFO Queues**: Chuyển đổi sang chế độ Deduplication Scope theo Group ID và FIFO Throughput Limit theo từng Message Group ID -> Mở rộng thông lượng co giãn lên tới **70,000 TPS** hoặc **700,000 tin nhắn/giây khi mỗi request xử lý 10 tin** ở các Region có hạn mức cao nhất.
 
 #### 3. Mô Hình Kiến Trúc Fan-Out (Amazon SNS + Nhiều Hàng Đợi Amazon SQS)
 - **Tình huống thi**: Khi người dùng tải lên một video mới, video đó cần được xử lý đồng thời bởi 3 dịch vụ độc lập: (1) Dịch vụ tạo ảnh đại diện Thumbnail, (2) Dịch vụ trích xuất phụ đề AI, và (3) Dịch vụ quét nội dung vi phạm bản quyền. Nếu 1 dịch vụ bị lỗi, 2 dịch vụ còn lại không được phép bị ảnh hưởng.
@@ -248,12 +248,12 @@ flowchart LR
   - Thiết lập **`MessageGroupId`** gán theo Customer ID hoặc Order ID (`TD-Set4 Q14`): Cho phép nhiều consumers xử lý song song các nhóm khách hàng khác nhau mà vẫn đảm bảo 100% thứ tự chuẩn xác cho từng khách hàng riêng biệt.
   - Cấu hình **`MessageDeduplicationId`** (hoặc Content-Based Deduplication băm SHA-256) để tự động loại bỏ mọi tin nhắn trùng lặp gửi vào trong cửa sổ 5 phút (`TD-Set1 Q40`).
 
-#### 🪤 Bẫy 8: Tăng Tốc Độ Xử Lý SQS FIFO Lên 3,000 TPS Bằng Batching — (TD-Set1 Q40, U-PT1 Q43)
+#### 🪤 Bẫy 8: Tăng Tốc Độ Xử Lý SQS FIFO Lên 3,000 Tin Nhắn/Giây Bằng Batching — (TD-Set1 Q40, U-PT1 Q43)
 - **Tình huống đề thi**: *"Hệ thống sử dụng SQS FIFO Queue để bảo toàn thứ tự, nhưng lưu lượng giao dịch tăng cao vượt quá giới hạn 300 transactions/second gây ứ đọng hàng đợi. Làm cách nào để tăng thông lượng lên tới 3,000 tin nhắn/giây mà vẫn giữ nguyên SQS FIFO?"*
 - **Các phương án bẫy**:
   - ❌ *Chuyển sang SQS Standard*: Sẽ làm mất tính năng bảo toàn thứ tự nghiêm ngặt và có thể gây xử lý trùng lặp giao dịch!
   - ❌ *Tạo thêm hàng chục SQS FIFO Queues độc lập*: Phức tạp trong việc điều phối và gom nhóm dữ liệu.
-- **Giải pháp ĐÚNG**: Sử dụng kỹ thuật **Batching (gửi và nhận theo lô)** thông qua các API `SendMessageBatch` và `ReceiveMessageBatch` (tối đa 10 tin nhắn/batch), hoặc bật tính năng **High Throughput for FIFO Queues**.
+- **Giải pháp ĐÚNG**: Sử dụng kỹ thuật **Batching (gửi và nhận theo lô)** thông qua các API `SendMessageBatch` và `ReceiveMessage (MaxNumberOfMessages=10)` (tối đa 10 tin nhắn/batch), hoặc bật tính năng **High Throughput for FIFO Queues**.
   - Bằng cách gửi theo lô 10 tin nhắn/request, thông lượng của SQS FIFO tăng vọt gấp 10 lần: từ **300 msgs/s lên tới 3,000 msgs/s** mà vẫn đảm bảo 100% thứ tự chuẩn xác (`TD-Set1 Q40`)!
 
 #### 🪤 Bẫy 9: Tự Động Co Giãn Đội Worker Theo Độ Dài Hàng Đợi SQS: Backlog per Instance — (TD-Set1 Q04, TD-Set6 Q60, U-PT6 Q41)
@@ -296,7 +296,7 @@ flowchart LR
 #### 🪤 Bẫy 14: Tối Ưu Chi Phí Và Thông Lượng SQS Bằng Message Batching — (U-PT4 Q23)
 - **Tình huống đề thi**: *"Hệ thống thương mại điện tử gửi và nhận hàng triệu tin nhắn mỗi giờ qua Amazon SQS. Chi phí gọi API của SQS bắt đầu tăng cao. Doanh nghiệp muốn tăng thông lượng truyền tải tin nhắn và cắt giảm chi phí gọi API mà không làm thay đổi kiến trúc cơ bản."*
 - **Giải pháp ĐÚNG**: Sử dụng tính năng **Batch Messages (Gửi và nhận theo lô)**:
-  - Sử dụng các API lô: `SendMessageBatch`, `ReceiveMessageBatch`, và `DeleteMessageBatch`.
+  - Sử dụng các API lô: `SendMessageBatch`, `ReceiveMessage (MaxNumberOfMessages=10)`, và `DeleteMessageBatch`.
   - Mỗi mẻ (batch) cho phép gom tối đa **10 tin nhắn** (tổng dung lượng batch không vượt quá giới hạn kích thước message — nay là **1 MiB**, trước 08/2025 là 256 KiB).
   - AWS tính phí API của 1 batch (10 tin nhắn) như **1 request** (mỗi khối 64 KB payload tính là 1 request) $\rightarrow$ Giúp giảm tới **~10 lần chi phí gọi API SQS** với message nhỏ và tăng đáng kể thông lượng I/O cho worker!
 
@@ -346,7 +346,7 @@ flowchart LR
 - **Quy trình 3 bước chuẩn**:
   1. Xóa hàng đợi Standard cũ và tạo một hàng đợi mới có đuôi tên bắt buộc là **`.fifo`**.
   2. Cập nhật mã nguồn ứng dụng producer để gửi kèm `MessageGroupId` và `MessageDeduplicationId`.
-  3. Đảm bảo thông lượng thiết kế nằm trong giới hạn của FIFO: **300 transactions/second** (hoặc **3,000 transactions/second khi dùng batching** 10 tin nhắn/request).
+  3. Đảm bảo thông lượng thiết kế nằm trong giới hạn của FIFO: **300 transactions/second** (hoặc **3,000 tin nhắn/giây khi dùng batching** 10 tin nhắn/request).
 
 #### 🪤 Bẫy 23: SQS Delay Queues vs Message Timers — (U-PT6 Q37)
 - **SQS Delay Queues (Cấp độ toàn hàng đợi)**: Đặt tham số `DelaySeconds` (từ 0 đến 900 giây / 15 phút) trên cấu hình hàng đợi. Mọi tin nhắn mới gửi vào hàng đợi này đều bị ẩn đi trong khoảng thời gian delay trước khi hiển thị cho consumer poll (`U-PT6 Q37`).
@@ -357,9 +357,9 @@ flowchart LR
   - *Giải pháp*: Chèn một **hàng đợi Amazon SQS vào giữa SNS và Lambda (SNS $\rightarrow$ SQS $\rightarrow$ Lambda)**. SQS đóng vai trò là bộ đệm làm mịn lưu lượng (rate-limiting buffer) và Lambda Event Source Mapping sẽ lấy dữ liệu theo từng lô có kiểm soát mà không làm ngập lụt tài khoản!
 - **Cấu hình Cross-Account SNS-to-Lambda** (`CM-PT1 Q61`): Khi SNS Topic ở Account A đẩy sang Lambda ở Account B, cần cấu hình 2 chiều: (1) Resource-based Policy trên Lambda cho phép `sns.amazonaws.com` gọi `lambda:InvokeFunction`, và (2) Topic Policy trên SNS cho phép Account B subscribe.
 
-#### 🪤 Bẫy 25: Tin Nhắn SMS Hai Chiều Với AWS End User Messaging SMS (Amazon Pinpoint) + SNS — (TD-Set6 Q61)
+#### 🪤 Bẫy 25: Tin Nhắn SMS Hai Chiều Với AWS End User Messaging SMS + SNS — (TD-Set6 Q61)
 - **Tình huống đề thi**: Ứng dụng ngân hàng muốn gửi mã OTP hoặc thông báo nhắc nợ qua SMS cho khách hàng, đồng thời cho phép khách hàng phản hồi lại bằng tin nhắn (ví dụ: soạn `YES` để xác nhận giao dịch).
-- **Giải pháp ĐÚNG**: Sử dụng **Amazon SNS kết hợp AWS End User Messaging SMS (trước đây là Amazon Pinpoint)**.
+- **Giải pháp ĐÚNG**: Sử dụng **Amazon SNS kết hợp AWS End User Messaging SMS**.
   - Cấu hình số điện thoại chuyên dụng (Dedicated Long Code hoặc Short Code) hỗ trợ **Two-Way SMS**.
   - Khi khách hàng nhắn tin phản hồi, tin nhắn đến được chuyển tiếp vào một SNS Topic hoặc Amazon SQS Queue để backend tự động xử lý.
 
@@ -377,15 +377,15 @@ flowchart LR
 | Tình huống / Yêu cầu trong đề thi | Giải pháp chuẩn AWS | Giải pháp bị loại & Lý do | Tham chiếu đề thi |
 |:---|:---|:---|:---|
 | **Đảm bảo thứ tự tuyệt đối & chống trùng lặp theo nhóm đơn** | **SQS FIFO Queue (`.fifo`) + `MessageGroupId` & `MessageDeduplicationId`** | SQS Standard (chỉ đảm bảo Best-effort, At-Least-Once) | `TD-Set1 Q40`, `TD-Set4 Q14` |
-| **Tăng thông lượng SQS FIFO từ 300 lên 3,000 TPS** | **Batching (`SendMessageBatch` 10 msgs) / High Throughput Mode** | Đổi sang SQS Standard (mất thứ tự nghiêm ngặt) | `TD-Set1 Q40`, `U-PT1 Q43` |
-| **Tối ưu chi phí và thông lượng gọi API SQS hàng loạt** | **Message Batching (`SendMessageBatch`, `ReceiveMessageBatch`)** | Gửi/nhận từng message đơn lẻ (tốn gấp 10 lần phí API) | `U-PT4 Q23` |
+| **Tăng thông lượng SQS FIFO từ 300 lên 3,000 tin nhắn/giây** | **Batching (`SendMessageBatch` 10 msgs) / High Throughput Mode** | Đổi sang SQS Standard (mất thứ tự nghiêm ngặt) | `TD-Set1 Q40`, `U-PT1 Q43` |
+| **Tối ưu chi phí và thông lượng gọi API SQS hàng loạt** | **Message Batching (`SendMessageBatch`, `ReceiveMessage (MaxNumberOfMessages=10)`)** | Gửi/nhận từng message đơn lẻ (tốn gấp 10 lần phí API) | `U-PT4 Q23` |
 | **Phân tách 2 giai đoạn xử lý đơn hàng và scale worker** | **2 Hàng đợi SQS độc lập + ASG co giãn theo SQS Backlog** | Dùng 1 hàng đợi chung (gây nghẽn và lẫn lộn trạng thái) | `U-PT4 Q04` |
 | **Nhiều consumer cùng đọc 1 shard Kinesis không bị nghẽn** | **Kinesis Enhanced Fan-Out (2MB/s chuyên dụng/consumer)** | Standard Consumer (bị giới hạn chia sẻ 2MB/s toàn shard) | `U-PT4 Q33` |
 | **Làm sạch PII từ streaming data trước khi lưu kho** | **Kinesis Data Streams + Lambda Masking + DynamoDB** | Lưu raw vào DB rồi quét batch (đối tác đọc phải PII) | `U-PT4 Q30` |
 | **Xử lý tin nhắn lỗi liên tục làm sập worker (Poison Pill)** | **SQS Dead-Letter Queue (DLQ) + `maxReceiveCount`** | Để tin nhắn lặp lại vô tận trong hàng đợi chính | `TD-Set2 Q47`, `U-PT4 Q47` |
 | **Worker xử lý tác vụ lâu hơn visibility timeout mặc định** | **Gọi API `ChangeMessageVisibility` để gia hạn thời gian ẩn** | Xóa tin nhắn trước khi xử lý (mất dữ liệu nếu worker crash) | `TD-Set3 Q10` |
 | **Scale ASG worker EC2 theo độ dài hàng đợi SQS** | **Target Tracking / Step Scaling theo Backlog per Instance** | Target Tracking theo CPU (không phản ánh đúng tải I/O hàng đợi) | `TD-Set1 Q04`, `TD-Set6 Q60` |
-| **Kích hoạt batch job container Fargate khi có file S3 mới** | **S3 Event Notification $\rightarrow$ SQS Queue $\rightarrow$ ECS Fargate Auto Scaling** | Polling S3 định kỳ bằng cronjob (chậm, tốn chi phí API S3) | `TD-Set1 Q59`, `TD-Set1 Q15` |
+| **Kích hoạt batch job container Fargate khi có file S3 mới** | **S3 Object Created $\rightarrow$ EventBridge Rule $\rightarrow$ ECS RunTask** | Polling S3 định kỳ bằng cronjob (chậm, tốn chi phí API S3) | `TD-Set1 Q59` |
 | **1 sự kiện xuất bản cần đẩy đồng thời tới nhiều dịch vụ độc lập** | **Mô hình Fan-Out: Amazon SNS Topic + Nhiều SQS Queues** | Gửi tuần tự từ ứng dụng (dễ lỗi, chậm trễ, nghẽn mạng) | `TD-Set5 Q64` |
 | **Định tuyến tin nhắn SNS vào từng SQS Queue theo loại dữ liệu** | **SNS Subscription Filter Policy trên Message Attributes** | Dựng hàm Lambda trung gian để phân loại payload JSON | `TD-Set2 Q36` |
 | **Tách rời kiến trúc lai giữa EC2/Fargate và On-Premises data center** | **Amazon SQS Queue (hỗ trợ polling an toàn qua HTTPS) & Amazon SWF** | Mở cổng socket TCP trực tiếp qua Internet (kém an toàn) | `TD-Set2 Q13` |
@@ -399,7 +399,7 @@ flowchart LR
 | **Batch job 2 tuần/lần bị mất dữ liệu tuần đầu** | **Tăng SQS `MessageRetentionPeriod` lên 14 ngày (tối đa)** | Giữ mặc định 4 ngày (bị xóa mất sau 4 ngày) | `TD-Set5 Q43` |
 | **Chuyển đổi Standard Queue sang FIFO** | **Xóa Standard, tạo mới với hậu tố `.fifo`** | Đổi trực tiếp trên hàng đợi hiện có (AWS không hỗ trợ) | `U-PT3 Q02` |
 | **SNS đẩy quá tải làm cạn kiệt Concurrency của Lambda** | **Chèn SQS Queue ở giữa (SNS $\rightarrow$ SQS $\rightarrow$ Lambda)** | Để SNS đẩy trực tiếp không giới hạn rate | `U-PT1 Q34` |
-| **Tin nhắn SMS tương tác 2 chiều với khách hàng** | **Amazon SNS + AWS End User Messaging SMS (Pinpoint)** | SNS SMS thông thường (chỉ gửi 1 chiều ra ngoài) | `TD-Set6 Q61` |
+| **Tin nhắn SMS tương tác 2 chiều với khách hàng** | **Amazon SNS + AWS End User Messaging SMS** | SNS SMS thông thường (chỉ gửi 1 chiều ra ngoài) | `TD-Set6 Q61` |
 | **Tự động hủy lịch xóa khóa KMS khi có người kích hoạt** | **EventBridge Rule (ScheduleKeyDeletion) $\rightarrow$ SSM Automation** | Đợi admin kiểm tra console thủ công (dễ trễ hạn xóa) | `TD-Set8 Q05` |
 
 ---
@@ -439,7 +439,7 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | **AWS Lambda** | Tự động xử lý tin nhắn ngay khi xuất hiện trong queue | Event Source Mapping | Lambda tự động poll SQS theo từng batch (10-100 tin nhắn) và tự động scale concurrency theo độ dài hàng đợi. |
 | **Amazon EC2 Auto Scaling** | Co giãn số lượng máy chủ worker dựa trên tải công việc thực tế | Custom Metric `BacklogPerInstance` | Tự động tăng số lượng máy ảo chuyển đổi video khi số lượng video chờ trong SQS vượt quá 500 file. |
-| **Amazon S3** | Xử lý tin nhắn vượt quá dung lượng tối đa của SQS (1 MiB; đề cũ: 256 KB) | **Amazon SQS Extended Client** | Tin nhắn nặng 5 MB được lưu vào S3, SQS chỉ mang chuỗi con trỏ (S3 Pointer Payload), client tự động tải file từ S3. |
+| **Amazon S3** | Xử lý tin nhắn vượt quá dung lượng tối đa của SQS (1 MiB) | **Amazon SQS Extended Client** | Tin nhắn nặng 5 MB được lưu vào S3, SQS chỉ mang chuỗi con trỏ (S3 Pointer Payload), client tự động tải file từ S3. |
 | **AWS Step Functions** | Điều phối các quy trình nghiệp vụ bất đồng bộ phức tạp | Task Token Integration (`.waitForTaskToken`) | Step Functions gửi tin nhắn vào SQS kèm Task Token và tạm dừng; khi nhân viên duyệt đơn xong, gửi token về để tiếp tục luồng. |
 | **AWS KMS** | Mã hóa an toàn nội dung thông điệp trong hàng đợi và topic | Server-Side Encryption (SSE-KMS) | Tự động mã hóa dữ liệu thẻ tín dụng trong SQS bằng Customer Managed Key (CMK) tuân thủ tiêu chuẩn PCI-DSS. |
 | **Amazon CloudWatch** | Giám sát độ sâu hàng đợi và phát hiện tắc nghẽn | CloudWatch Alarms & Metrics | Bắn cảnh báo cho đội ngũ trực ban nếu chỉ số `ApproximateAgeOfOldestMessage` vượt quá 1,800 giây (30 phút). |
@@ -456,7 +456,7 @@ sequenceDiagram
 | **Cơ chế truyền dữ liệu** | **Pull Model**: Consumer chủ động thăm dò và kéo tin nhắn về. | **Push Model**: SNS tự động đẩy tin nhắn tới HTTP, SQS, Lambda, Email, SMS. | **Push Model**: EventBridge tự động đẩy tới hơn 20 đích AWS và API Destinations. | **Pull Model**: Các consumer độc lập chủ động đọc qua Shard Iterator. | Hỗ trợ cả **Push và Pull** tùy theo giao thức (JMS, AMQP, STOMP). |
 | **Thời gian lưu giữ dữ liệu**| Từ 1 phút đến **14 ngày** (mặc định 4 ngày). | **Không lưu trữ**: Tin nhắn biến mất nếu không có subscriber sẵn sàng. | Lưu trữ sự kiện qua tính năng **Event Archive & Replay**. | Từ **1 ngày đến 365 ngày** (mặc định 24 giờ). | Lưu trữ theo cấu hình hàng đợi của broker engine. |
 | **Khả năng đọc lại (Replay)** | ❌ Không (tin nhắn bị xóa vĩnh viễn sau khi xử lý). | ❌ Không hỗ trợ đọc lại tin cũ. |  **Hỗ trợ Event Replay** từ Event Archive. |  **Đọc lại tùy ý** trong khoảng thời gian retention window. | ❌ Phụ thuộc vào tính năng của RabbitMQ/ActiveMQ. |
-| **Thông lượng (Throughput)** | Standard: Gần như vô hạn.<br>FIFO: Lên tới 70,000 msg/s. | Gần như vô hạn (hàng triệu tin nhắn/giây). | Rất lớn (hàng chục ngàn events/giây, nâng hạn mức linh hoạt). | 1 MB/s in và 2 MB/s out trên mỗi Shard (co giãn bằng số lượng shards). | Giới hạn bởi cấu hình phần cứng của broker instance. |
+| **Thông lượng (Throughput)** | Standard: Gần như vô hạn.<br>FIFO high throughput: tới 70,000 TPS hoặc 700,000 msg/s khi batch 10, tùy Region. | Gần như vô hạn (hàng triệu tin nhắn/giây). | Rất lớn (hàng chục ngàn events/giây, nâng hạn mức linh hoạt). | 1 MB/s in và 2 MB/s out trên mỗi Shard (co giãn bằng số lượng shards). | Giới hạn bởi cấu hình phần cứng của broker instance. |
 | **Khuyến nghị sử dụng** | Tách rời các microservices, xử lý tác vụ nền, hấp thụ lưu lượng đỉnh đột biến. | Phát tán thông báo, gửi email/SMS, kiến trúc Fan-Out tới SQS/Lambda. | Kiến trúc hướng sự kiện trung tâm, định tuyến sự kiện SaaS và AWS services. | Thu thập log dung lượng lớn, clickstream người dùng, cảm biến IoT thời gian thực. | Di chuyển ứng dụng legacy từ on-prem lên AWS mà không sửa đổi giao thức mã nguồn. |
 
 ---
